@@ -44,7 +44,7 @@ public final class Hero {
     private int facing = 1;
     private int health = MAX_HEALTH;
     private float time, timeSinceGrounded, stepDistance, accelY;
-    private boolean jumpConsumed, jumpCutArmed, airDashUsed, dead;
+    private boolean jumpConsumed, jumpCutArmed, airDashUsed;
     private float dashCooldown, invulnerableTimer;
     private Slash activeSlash;
 
@@ -71,17 +71,12 @@ public final class Hero {
         time += dt;
         dashCooldown -= dt;
         invulnerableTimer -= dt;
-        if (dead) {
-            applyGravity(dt);
-            moveAndCollide(dt);
-            return;
-        }
         state.update(this, input, dt);
     }
 
     /** Takes a hit unless dead, invulnerable or dashing. Returns true when the hit landed. */
     public boolean hurt(int damage, float sourceX) {
-        if (dead || invulnerableTimer > 0 || state.blocksDamage()) return false;
+        if (invulnerableTimer > 0 || state.blocksDamage()) return false;
         health = Math.max(0, health - damage);
         invulnerableTimer = INVULNERABLE_AFTER_HURT;
         float away = body.x == sourceX ? -facing : Math.signum(body.x - sourceX);
@@ -90,9 +85,8 @@ public final class Hero {
         body.grounded = false;
         events.publish(new HeroHurt(damage, health, body.x, body.y));
         if (health == 0) {
-            dead = true;
-            activeSlash = null;
             events.publish(new HeroDied(body.x, body.y));
+            changeState(new DeadState());
         } else {
             changeState(new BaState());
         }
@@ -101,7 +95,6 @@ public final class Hero {
 
     public void respawn() {
         health = MAX_HEALTH;
-        dead = false;
         invulnerableTimer = 0;
         dashCooldown = 0;
         airDashUsed = false;
@@ -156,7 +149,7 @@ public final class Hero {
     }
 
     public boolean isDead() {
-        return dead;
+        return state.form() == HeroForm.DEAD;
     }
 
     public float time() {

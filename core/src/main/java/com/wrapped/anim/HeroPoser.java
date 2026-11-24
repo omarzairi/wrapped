@@ -89,6 +89,8 @@ public final class HeroPoser {
         if (form == HeroForm.BA) {
             tLean = -18;
             tArm = -30;
+        } else if (form == HeroForm.DEAD) {
+            tLegB = 20; tLegF = -15; tLiftB = tLiftF = 0; tBob = -25; tHead = -10; tArm = -45; tLean = -32;
         }
 
         float k = 1 - (float) Math.exp(-22 * dt);
