@@ -1,0 +1,43 @@
+{
+  "clips": [
+    {
+      "name": "slash_overhead", "duration": 0.30, "fadeIn": 0.02, "fadeOut": 0.10,
+      "tracks": [
+        {"bone": "arm", "property": "rotation", "mode": "override", "keys": [
+          {"t": 0, "v": 0, "ease": "easeOut"}, {"t": 0.06, "v": -150, "ease": "easeOutCubic"},
+          {"t": 0.13, "v": 42, "ease": "smooth"}, {"t": 0.30, "v": 0, "ease": "linear"}]},
+        {"bone": "body", "property": "rotation", "mode": "add", "keys": [
+          {"t": 0, "v": 0, "ease": "easeOut"}, {"t": 0.06, "v": -7, "ease": "easeOutCubic"},
+          {"t": 0.13, "v": 15, "ease": "smooth"}, {"t": 0.30, "v": 0, "ease": "linear"}]},
+        {"bone": "head", "property": "rotation", "mode": "add", "keys": [
+          {"t": 0, "v": 0, "ease": "easeOut"}, {"t": 0.06, "v": -5, "ease": "easeOutCubic"},
+          {"t": 0.13, "v": 6, "ease": "smooth"}, {"t": 0.30, "v": 0, "ease": "linear"}]}
+      ]
+    },
+    {
+      "name": "slash_upswing", "duration": 0.30, "fadeIn": 0.02, "fadeOut": 0.10,
+      "tracks": [
+        {"bone": "arm", "property": "rotation", "mode": "override", "keys": [
+          {"t": 0, "v": 0, "ease": "easeOut"}, {"t": 0.06, "v": 55, "ease": "easeOutCubic"},
+          {"t": 0.13, "v": -128, "ease": "smooth"}, {"t": 0.30, "v": 0, "ease": "linear"}]},
+        {"bone": "body", "property": "rotation", "mode": "add", "keys": [
+          {"t": 0, "v": 0, "ease": "easeOut"}, {"t": 0.06, "v": -7, "ease": "easeOutCubic"},
+          {"t": 0.13, "v": 15, "ease": "smooth"}, {"t": 0.30, "v": 0, "ease": "linear"}]},
+        {"bone": "head", "property": "rotation", "mode": "add", "keys": [
+          {"t": 0, "v": 0, "ease": "easeOut"}, {"t": 0.06, "v": -5, "ease": "easeOutCubic"},
+          {"t": 0.13, "v": 6, "ease": "smooth"}, {"t": 0.30, "v": 0, "ease": "linear"}]}
+      ]
+    },
+    {
+      "name": "slash_downward", "duration": 0.30, "fadeIn": 0.02, "fadeOut": 0.10,
+      "tracks": [
+        {"bone": "arm", "property": "rotation", "mode": "override", "keys": [
+          {"t": 0, "v": 0, "ease": "easeOut"}, {"t": 0.06, "v": -60, "ease": "easeOutCubic"},
+          {"t": 0.13, "v": 95, "ease": "smooth"}, {"t": 0.30, "v": 0, "ease": "linear"}]},
+        {"bone": "body", "property": "rotation", "mode": "add", "keys": [
+          {"t": 0, "v": 0, "ease": "easeOut"}, {"t": 0.06, "v": -5, "ease": "easeOutCubic"},
+          {"t": 0.13, "v": 10, "ease": "smooth"}, {"t": 0.30, "v": 0, "ease": "linear"}]}
+      ]
+    }
+  ]
+}

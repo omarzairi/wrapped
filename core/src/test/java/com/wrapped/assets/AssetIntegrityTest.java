@@ -1,0 +1,58 @@
+package com.wrapped.assets;
+
+import com.wrapped.anim.AnimationClip;
+import com.wrapped.anim.ClipLoader;
+import com.wrapped.anim.ClipTrack;
+import com.wrapped.anim.Skeleton;
+import com.wrapped.anim.rig.BoneDef;
+import com.wrapped.anim.rig.PieceDef;
+import com.wrapped.anim.rig.RigDefinition;
+import com.wrapped.anim.rig.RigLoader;
+import com.badlogic.gdx.math.Vector2;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class AssetIntegrityTest {
+    private static final Path ASSETS = Path.of(System.getProperty("wrapped.assets"));
+
+    private static String read(String path) throws IOException {
+        return Files.readString(ASSETS.resolve(path));
+    }
+
+    @Test
+    void heroRigParsesAndEveryPieceImageExists() throws IOException {
+        RigDefinition rig = RigLoader.parse(read("hero/hero.rig.json"));
+        for (PieceDef piece : rig.pieces()) {
+            assertTrue(Files.isRegularFile(ASSETS.resolve(piece.image())), "missing image " + piece.image());
+        }
+    }
+
+    @Test
+    void heroRigHasRequiredAnchors() throws IOException {
+        Skeleton skeleton = Skeleton.build(RigLoader.parse(read("hero/hero.rig.json")), image -> null);
+        for (String anchor : new String[]{"eyeLeft", "eyeRight", "headCenter", "shoulder", "swordTip", "tailHead", "tailWaist", "tailKilt"}) {
+            assertDoesNotThrow(() -> skeleton.anchor(anchor, new Vector2()), anchor);
+        }
+    }
+
+    @Test
+    void heroClipsExistAndOnlyReferenceRigBones() throws IOException {
+        Set<String> bones = RigLoader.parse(read("hero/hero.rig.json")).bones().stream().map(BoneDef::name).collect(Collectors.toSet());
+        Map<String, AnimationClip> clips = ClipLoader.parse(read("hero/hero.clips.json"));
+        assertTrue(clips.keySet().containsAll(Set.of("slash_overhead", "slash_upswing", "slash_downward")), clips.keySet().toString());
+        for (AnimationClip clip : clips.values()) {
+            for (ClipTrack track : clip.tracks()) {
+                assertTrue(bones.contains(track.bone()), clip.name() + " uses unknown bone " + track.bone());
+            }
+        }
+    }
+}

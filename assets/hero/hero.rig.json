@@ -1,0 +1,29 @@
+{
+  "imageScale": 0.165,
+  "origin": [665, 1215],
+  "bones": [
+    {"name": "root", "pivot": [665, 1215]},
+    {"name": "legBack", "parent": "root", "pivot": [545, 1112]},
+    {"name": "legFront", "parent": "root", "pivot": [775, 1112]},
+    {"name": "body", "parent": "root", "pivot": [655, 1090]},
+    {"name": "head", "parent": "body", "pivot": [620, 690]},
+    {"name": "arm", "parent": "body", "pivot": [510, 805]}
+  ],
+  "pieces": [
+    {"name": "leg_back", "bone": "legBack", "image": "hero/leg_back.png", "rect": [462, 1108, 166, 122], "z": 0},
+    {"name": "leg_front", "bone": "legFront", "image": "hero/leg_front.png", "rect": [688, 1108, 180, 120], "z": 1},
+    {"name": "body", "bone": "body", "image": "hero/body.png", "rect": [470, 684, 410, 434], "z": 2},
+    {"name": "head", "bone": "head", "image": "hero/head.png", "rect": [255, 115, 710, 583], "z": 3},
+    {"name": "sword_arm", "bone": "arm", "image": "hero/sword_arm.png", "rect": [425, 785, 547, 339], "z": 4}
+  ],
+  "anchors": [
+    {"name": "eyeLeft", "bone": "head", "at": [735, 535]},
+    {"name": "eyeRight", "bone": "head", "at": [868, 545]},
+    {"name": "headCenter", "bone": "head", "at": [800, 540]},
+    {"name": "shoulder", "bone": "body", "at": [510, 805]},
+    {"name": "swordTip", "bone": "arm", "at": [945, 1025]},
+    {"name": "tailHead", "bone": "head", "at": [400, 668]},
+    {"name": "tailWaist", "bone": "body", "at": [498, 848]},
+    {"name": "tailKilt", "bone": "body", "at": [492, 1040]}
+  ]
+}
