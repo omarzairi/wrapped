@@ -31,14 +31,15 @@ public final class AutoplayScripts {
     /** Milestone 1 showcase: run, jump, a 3-hit combo kill, a dash, a pogo, a contact hit, and a window resize. */
     public static AutoplayScript m1() {
         List<ScriptStep> steps = List.of(
-                new ScriptStep(1.0f, 3.25f, RIGHT),
+                new ScriptStep(1.0f, 3.33f, RIGHT),
                 new ScriptStep(2.0f, 2.35f, JUMP),
                 tap(3.40f, SLASH), tap(3.62f, SLASH), tap(3.95f, SLASH),
                 tap(4.40f, DASH),
                 new ScriptStep(6.30f, 6.60f, JUMP),
-                new ScriptStep(6.30f, 6.50f, LEFT),
-                new ScriptStep(6.50f, 6.75f, DOWN),
-                tap(6.55f, SLASH),
+                new ScriptStep(6.30f, 6.70f, LEFT),
+                new ScriptStep(6.60f, 6.80f, DOWN),
+                tap(6.66f, SLASH),
+                new ScriptStep(6.80f, 7.10f, RIGHT),
                 new ScriptStep(7.5f, 9.0f, RIGHT),
                 tap(9.3f, RESIZE_SMALL),
                 tap(9.9f, RESIZE_RESTORE));
