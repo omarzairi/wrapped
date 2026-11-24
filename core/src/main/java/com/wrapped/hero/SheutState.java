@@ -12,8 +12,8 @@ public final class SheutState implements HeroState {
     private float elapsed;
 
     @Override
-    public String id() {
-        return "SHEUT";
+    public HeroForm form() {
+        return HeroForm.SHEUT;
     }
 
     @Override

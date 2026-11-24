@@ -5,7 +5,12 @@ package com.wrapped.hero;
  * (Ka = normal, Sheut = shadow dash, Ba = stunned), and the Hero just delegates to whichever state is active.
  */
 public interface HeroState {
-    String id();
+    HeroForm form();
+
+    /** Display name of the form, used in events and the debug HUD. */
+    default String id() {
+        return form().name();
+    }
 
     void enter(Hero hero);
 

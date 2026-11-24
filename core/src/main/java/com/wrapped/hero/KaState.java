@@ -23,8 +23,8 @@ public final class KaState implements HeroState {
     private boolean slashQueued;
 
     @Override
-    public String id() {
-        return "KA";
+    public HeroForm form() {
+        return HeroForm.KA;
     }
 
     @Override

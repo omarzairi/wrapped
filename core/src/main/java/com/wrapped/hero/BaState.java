@@ -7,8 +7,8 @@ public final class BaState implements HeroState {
     private float elapsed;
 
     @Override
-    public String id() {
-        return "BA";
+    public HeroForm form() {
+        return HeroForm.BA;
     }
 
     @Override

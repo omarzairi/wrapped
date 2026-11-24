@@ -48,6 +48,7 @@ import com.wrapped.fx.ParticleSystem;
 import com.wrapped.fx.SlashArcs;
 import com.wrapped.fx.SoftTextures;
 import com.wrapped.hero.Hero;
+import com.wrapped.hero.HeroForm;
 import com.wrapped.hero.HeroInput;
 import com.wrapped.input.KeyboardInput;
 import com.wrapped.record.ThothRecord;
@@ -195,7 +196,7 @@ public final class ArenaScreen extends ScreenAdapter {
             skeleton.anchor(ROPE_ANCHORS[i], v);
             ropes[i].update(v.x, v.y, dt, hero.time(), hero.facing(), arena.floorY());
         }
-        if (hero.state().id().equals("SHEUT")) {
+        if (hero.state().form() == HeroForm.SHEUT) {
             ghostTimer -= dt;
             if (ghostTimer <= 0) {
                 ghostTimer = GHOST_INTERVAL;

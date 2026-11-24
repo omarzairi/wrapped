@@ -5,6 +5,7 @@ import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.HeroJumped;
 import com.wrapped.events.Events.HeroLanded;
 import com.wrapped.hero.Hero;
+import com.wrapped.hero.HeroForm;
 import com.wrapped.hero.HeroTuning;
 
 /**
@@ -42,7 +43,7 @@ public final class HeroPoser {
         if (dt > 0) updateTargets(hero, dt);
         float t = hero.time();
         float bodyRot = lean.value();
-        boolean hurt = hero.state().id().equals("BA");
+        boolean hurt = hero.state().form() == HeroForm.BA;
         set("legBack", BoneProperty.ROTATION, legBack);
         set("legBack", BoneProperty.OFFSET_Y, -liftBack);
         set("legFront", BoneProperty.ROTATION, legFront);
@@ -58,11 +59,11 @@ public final class HeroPoser {
     private void updateTargets(Hero hero, float dt) {
         float t = hero.time(), vx = hero.body().vx, vy = hero.body().vy;
         float speed = Math.min(1, Math.abs(vx) / HeroTuning.RUN_SPEED);
-        String state = hero.state().id();
+        HeroForm form = hero.state().form();
         float tLegB, tLegF, tLiftB = 0, tLiftF = 0, tBob, tHead, tArm, tLean;
         float tSquashX = 1, tSquashY = 1;
 
-        if (state.equals("SHEUT")) {
+        if (form == HeroForm.SHEUT) {
             tLegB = 34; tLegF = 18; tBob = 10; tHead = 0; tArm = 40; tLean = 24;
             tSquashX = 1.22f;
             tSquashY = 0.86f;
@@ -85,7 +86,7 @@ public final class HeroPoser {
             tLegB = 14 + 5 * flutter; tLegF = -10 - 5 * flutter; tBob = 0; tHead = 8; tArm = 14;
             tLean = MathUtils.clamp(vx * hero.facing() / HeroTuning.RUN_SPEED * 8, -8, 8);
         }
-        if (state.equals("BA")) {
+        if (form == HeroForm.BA) {
             tLean = -18;
             tArm = -30;
         }
