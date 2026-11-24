@@ -14,6 +14,7 @@ public final class BaState implements HeroState {
     @Override
     public void enter(Hero hero) {
         hero.setActiveSlash(null);
+        hero.clearJumpBuffer();
     }
 
     @Override

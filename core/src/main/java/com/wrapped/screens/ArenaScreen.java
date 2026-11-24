@@ -50,6 +50,7 @@ import com.wrapped.fx.SoftTextures;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroForm;
 import com.wrapped.hero.HeroInput;
+import com.wrapped.input.InputLatch;
 import com.wrapped.input.KeyboardInput;
 import com.wrapped.record.ThothRecord;
 import com.wrapped.render.Backdrop;
@@ -96,6 +97,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final Backdrop backdrop = new Backdrop(wall);
     private final KeyboardInput keyboard = new KeyboardInput();
     private final HeroInput input = new HeroInput();
+    private final InputLatch inputLatch = new InputLatch();
     private final Vector2 v = new Vector2();
 
     private final AutoplayScript script;
@@ -143,7 +145,7 @@ public final class ArenaScreen extends ScreenAdapter {
         float dt = hitStop.filter(realDt);
         readInput(realDt);
 
-        hero.update(input, dt);
+        hero.update(inputLatch.next(input, dt > 0), dt);
         for (Enemy e : enemies) e.update(dt);
         combat.resolve(hero, enemies);
         if (hero.isDead()) {

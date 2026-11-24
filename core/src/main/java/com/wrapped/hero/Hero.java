@@ -45,7 +45,7 @@ public final class Hero {
     private int health = MAX_HEALTH;
     private float time, timeSinceGrounded, stepDistance, accelY;
     private boolean jumpConsumed, jumpCutArmed, airDashUsed;
-    private float dashCooldown, invulnerableTimer;
+    private float dashCooldown, invulnerableTimer, jumpBuffer;
     private Slash activeSlash;
 
     public Hero(EventBus events, Arena arena, float spawnX) {
@@ -71,6 +71,7 @@ public final class Hero {
         time += dt;
         dashCooldown -= dt;
         invulnerableTimer -= dt;
+        jumpBuffer -= dt;
         state.update(this, input, dt);
     }
 
@@ -102,6 +103,19 @@ public final class Hero {
         placeAtSpawn();
         changeState(new KaState());
         events.publish(new HeroRespawned(body.x, body.y));
+    }
+
+    /** Remembers a jump press for a short window so it still fires if pressed slightly early (before landing or during a dash). */
+    public void bufferJump() {
+        jumpBuffer = HeroTuning.JUMP_BUFFER;
+    }
+
+    public boolean jumpBuffered() {
+        return jumpBuffer > 0;
+    }
+
+    public void clearJumpBuffer() {
+        jumpBuffer = 0;
     }
 
     public boolean isInvulnerable() {

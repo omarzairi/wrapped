@@ -28,6 +28,7 @@ public final class SheutState implements HeroState {
     @Override
     public void update(Hero hero, HeroInput input, float dt) {
         elapsed += dt;
+        if (input.jumpPressed) hero.bufferJump();
         hero.body().vx = hero.facing() * DASH_SPEED;
         hero.body().vy = 0;
         hero.moveAndCollide(dt);

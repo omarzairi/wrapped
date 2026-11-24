@@ -10,6 +10,7 @@ public final class DeadState implements HeroState {
     @Override
     public void enter(Hero hero) {
         hero.setActiveSlash(null);
+        hero.clearJumpBuffer();
     }
 
     @Override

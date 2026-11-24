@@ -7,7 +7,6 @@ import com.wrapped.events.Events.SlashStruck;
 
 import static com.wrapped.hero.HeroTuning.COMBO_WINDOW;
 import static com.wrapped.hero.HeroTuning.COYOTE_TIME;
-import static com.wrapped.hero.HeroTuning.JUMP_BUFFER;
 import static com.wrapped.hero.HeroTuning.JUMP_CUT_MULTIPLIER;
 import static com.wrapped.hero.HeroTuning.JUMP_VELOCITY;
 import static com.wrapped.hero.HeroTuning.SLASH_LUNGE_AIR;
@@ -17,7 +16,7 @@ import static com.wrapped.hero.HeroTuning.SLASH_WINDUP;
 
 /** Ka, the living body: the normal form where the prince runs, jumps and fights. */
 public final class KaState implements HeroState {
-    private float jumpBuffer, comboTimer;
+    private float comboTimer;
     private Slash slash;
     private SlashKind lastKind;
     private boolean slashQueued;
@@ -50,13 +49,12 @@ public final class KaState implements HeroState {
         hero.runToward(dir, dt);
         hero.applyGravity(dt);
 
-        if (input.jumpPressed) jumpBuffer = JUMP_BUFFER;
+        if (input.jumpPressed) hero.bufferJump();
         boolean canJump = hero.grounded() || (hero.timeSinceGrounded() <= COYOTE_TIME && !hero.jumpConsumed());
-        if (jumpBuffer > 0 && canJump) {
-            jumpBuffer = 0;
+        if (hero.jumpBuffered() && canJump) {
+            hero.clearJumpBuffer();
             hero.jump(JUMP_VELOCITY);
         }
-        jumpBuffer -= dt;
 
         if (hero.jumpCutArmed() && !input.jumpHeld && hero.body().vy > 0) {
             hero.body().vy *= JUMP_CUT_MULTIPLIER;
