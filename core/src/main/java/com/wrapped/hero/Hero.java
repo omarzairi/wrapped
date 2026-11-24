@@ -4,8 +4,11 @@ import com.badlogic.gdx.math.Rectangle;
 import com.wrapped.combat.Slash;
 import com.wrapped.combat.SlashKind;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.HeroDied;
+import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.events.Events.HeroJumped;
 import com.wrapped.events.Events.HeroLanded;
+import com.wrapped.events.Events.HeroRespawned;
 import com.wrapped.events.Events.HeroStateChanged;
 import com.wrapped.events.Events.HeroStepped;
 import com.wrapped.world.Arena;
@@ -13,6 +16,10 @@ import com.wrapped.world.Body;
 import com.wrapped.world.Physics;
 
 import static com.wrapped.hero.HeroTuning.AIR_ACCEL;
+import static com.wrapped.hero.HeroTuning.DASH_COOLDOWN;
+import static com.wrapped.hero.HeroTuning.HURT_KNOCKBACK_X;
+import static com.wrapped.hero.HeroTuning.HURT_KNOCKBACK_Y;
+import static com.wrapped.hero.HeroTuning.INVULNERABLE_AFTER_HURT;
 import static com.wrapped.hero.HeroTuning.FALL_GRAVITY_MULTIPLIER;
 import static com.wrapped.hero.HeroTuning.GRAVITY;
 import static com.wrapped.hero.HeroTuning.GROUND_ACCEL;
@@ -37,7 +44,8 @@ public final class Hero {
     private int facing = 1;
     private int health = MAX_HEALTH;
     private float time, timeSinceGrounded, stepDistance, accelY;
-    private boolean jumpConsumed, jumpCutArmed;
+    private boolean jumpConsumed, jumpCutArmed, airDashUsed, dead;
+    private float dashCooldown, invulnerableTimer;
     private Slash activeSlash;
 
     public Hero(EventBus events, Arena arena, float spawnX) {
@@ -61,7 +69,59 @@ public final class Hero {
     public void update(HeroInput input, float dt) {
         if (dt <= 0) return;
         time += dt;
+        dashCooldown -= dt;
+        invulnerableTimer -= dt;
+        if (dead) {
+            applyGravity(dt);
+            moveAndCollide(dt);
+            return;
+        }
         state.update(this, input, dt);
+    }
+
+    /** Takes a hit unless dead, invulnerable or dashing. Returns true when the hit landed. */
+    public boolean hurt(int damage, float sourceX) {
+        if (dead || invulnerableTimer > 0 || state.blocksDamage()) return false;
+        health = Math.max(0, health - damage);
+        invulnerableTimer = INVULNERABLE_AFTER_HURT;
+        float away = body.x == sourceX ? -facing : Math.signum(body.x - sourceX);
+        body.vx = away * HURT_KNOCKBACK_X;
+        body.vy = HURT_KNOCKBACK_Y;
+        body.grounded = false;
+        events.publish(new HeroHurt(damage, health, body.x, body.y));
+        if (health == 0) {
+            dead = true;
+            activeSlash = null;
+            events.publish(new HeroDied(body.x, body.y));
+        } else {
+            changeState(new BaState());
+        }
+        return true;
+    }
+
+    public void respawn() {
+        health = MAX_HEALTH;
+        dead = false;
+        invulnerableTimer = 0;
+        dashCooldown = 0;
+        airDashUsed = false;
+        activeSlash = null;
+        placeAtSpawn();
+        changeState(new KaState());
+        events.publish(new HeroRespawned(body.x, body.y));
+    }
+
+    public boolean isInvulnerable() {
+        return invulnerableTimer > 0 || state.blocksDamage();
+    }
+
+    public boolean canDash() {
+        return dashCooldown <= 0 && (body.grounded || !airDashUsed);
+    }
+
+    public void startDashCooldown() {
+        dashCooldown = DASH_COOLDOWN;
+        if (!body.grounded) airDashUsed = true;
     }
 
     public void changeState(HeroState next) {
@@ -96,7 +156,7 @@ public final class Hero {
     }
 
     public boolean isDead() {
-        return false;
+        return dead;
     }
 
     public float time() {
@@ -146,6 +206,7 @@ public final class Hero {
 
         if (landed) {
             jumpCutArmed = false;
+            airDashUsed = false;
             events.publish(new HeroLanded(body.x, body.y, Math.min(1f, -endVy / 1400f)));
         }
         if (body.grounded) {

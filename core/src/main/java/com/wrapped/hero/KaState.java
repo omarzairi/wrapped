@@ -37,6 +37,11 @@ public final class KaState implements HeroState {
         boolean facingLocked = slash != null && slash.elapsed() < SLASH_WINDUP + SLASH_STRIKE;
         if (dir != 0 && !facingLocked) hero.setFacing(dir);
 
+        if (input.dashPressed && hero.canDash()) {
+            hero.changeState(new SheutState());
+            return;
+        }
+
         if (input.slashPressed) {
             if (slash == null) startSlash(hero, input);
             else slashQueued = true;
