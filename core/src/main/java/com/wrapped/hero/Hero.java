@@ -1,6 +1,8 @@
 package com.wrapped.hero;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.wrapped.combat.Slash;
+import com.wrapped.combat.SlashKind;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.HeroJumped;
 import com.wrapped.events.Events.HeroLanded;
@@ -19,6 +21,9 @@ import static com.wrapped.hero.HeroTuning.HALF_WIDTH;
 import static com.wrapped.hero.HeroTuning.HEIGHT;
 import static com.wrapped.hero.HeroTuning.MAX_FALL_SPEED;
 import static com.wrapped.hero.HeroTuning.MAX_HEALTH;
+import static com.wrapped.hero.HeroTuning.POGO_VELOCITY;
+import static com.wrapped.hero.HeroTuning.RECOIL_AIR;
+import static com.wrapped.hero.HeroTuning.RECOIL_GROUND;
 import static com.wrapped.hero.HeroTuning.RUN_SPEED;
 import static com.wrapped.hero.HeroTuning.STEP_DISTANCE;
 
@@ -33,6 +38,7 @@ public final class Hero {
     private int health = MAX_HEALTH;
     private float time, timeSinceGrounded, stepDistance, accelY;
     private boolean jumpConsumed, jumpCutArmed;
+    private Slash activeSlash;
 
     public Hero(EventBus events, Arena arena, float spawnX) {
         this.events = events;
@@ -165,6 +171,38 @@ public final class Hero {
 
     public void consumeJump() {
         jumpConsumed = true;
+    }
+
+    public Slash activeSlash() {
+        return activeSlash;
+    }
+
+    void setActiveSlash(Slash slash) {
+        this.activeSlash = slash;
+    }
+
+    /** Fills out with the area the current slash can hit; false when no slash is in its strike window. */
+    public boolean slashHitbox(Rectangle out) {
+        if (activeSlash == null || !activeSlash.isStriking()) return false;
+        if (activeSlash.kind() == SlashKind.DOWNWARD) {
+            out.set(body.x - 60, body.y - 110, 120, 130);
+        } else {
+            float reach = 175;
+            out.set(facing > 0 ? body.x : body.x - reach, body.y + 10, reach, 160);
+        }
+        return true;
+    }
+
+    /** Called when a slash connects: a down-slash bounces the hero up (pogo), other slashes push him back. */
+    public void onSlashLanded(SlashKind kind) {
+        if (kind == SlashKind.DOWNWARD) {
+            body.vy = POGO_VELOCITY;
+            body.grounded = false;
+            jumpCutArmed = false;
+        } else {
+            body.vx = -facing * (body.grounded ? RECOIL_GROUND : RECOIL_AIR);
+            if (!body.grounded) body.vy = Math.max(body.vy, 140);
+        }
     }
 
     boolean jumpCutArmed() {

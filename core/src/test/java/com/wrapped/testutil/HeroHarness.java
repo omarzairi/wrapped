@@ -49,6 +49,10 @@ public final class HeroHarness {
         return hold(input(), seconds);
     }
 
+    public HeroHarness idleAt(float seconds, float dt) {
+        return hold(input(), seconds, dt);
+    }
+
     public boolean stepUntil(Predicate<Hero> condition, float maxSeconds) {
         return stepUntil(input(), condition, maxSeconds);
     }
