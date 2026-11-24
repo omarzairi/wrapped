@@ -6,13 +6,16 @@ import com.badlogic.gdx.math.Vector2;
 
 /** A loose bandage strip simulated with Verlet physics and pinned at its first point. */
 public final class BandageRope {
-    private static final float DAMPING = 0.965f;
+    private static final float STEP = 1 / 120f;
+    /** Per-step damping equal to the approved 0.965 per 1/60 s frame. */
+    private static final float DAMPING = (float) Math.sqrt(0.965);
     private static final int CONSTRAINT_PASSES = 6;
 
     private final int n;
     private final float segment, widthStart, widthEnd;
     private final float[] px, py, ox, oy;
     private boolean initialised;
+    private float accumulator, lastAnchorX, lastAnchorY;
     private final Vector2 l1 = new Vector2(), r1 = new Vector2(), l2 = new Vector2(), r2 = new Vector2();
 
     public BandageRope(int segments, float segmentLength, float widthStart, float widthEnd) {
@@ -30,6 +33,11 @@ public final class BandageRope {
         return n;
     }
 
+    /** Forgets the simulation so the next update lays the strip out fresh at its anchor (e.g. after a respawn). */
+    public void reset() {
+        initialised = false;
+    }
+
     public float pointX(int i) {
         return px[i];
     }
@@ -44,13 +52,34 @@ public final class BandageRope {
                 px[i] = ox[i] = anchorX - facing * i * segment * 0.6f;
                 py[i] = oy[i] = anchorY - i * segment * 0.8f;
             }
+            lastAnchorX = anchorX;
+            lastAnchorY = anchorY;
+            accumulator = 0;
             initialised = true;
+        }
+        if (dt > 0) {
+            accumulator += dt;
+            int steps = (int) (accumulator / STEP);
+            accumulator -= steps * STEP;
+            for (int s = 1; s <= steps; s++) {
+                float k = s / (float) steps;
+                simulate(lastAnchorX + (anchorX - lastAnchorX) * k, lastAnchorY + (anchorY - lastAnchorY) * k,
+                        time - (steps - s) * STEP, facing, floorY);
+            }
+            if (steps > 0) {
+                lastAnchorX = anchorX;
+                lastAnchorY = anchorY;
+            }
         }
         px[0] = ox[0] = anchorX;
         py[0] = oy[0] = anchorY;
-        if (dt <= 0) return;
+    }
 
-        float dt2 = dt * dt;
+    /** One fixed physics step; stepping at a fixed rate keeps the swing identical at every frame rate. */
+    private void simulate(float anchorX, float anchorY, float time, int facing, float floorY) {
+        px[0] = ox[0] = anchorX;
+        py[0] = oy[0] = anchorY;
+        float dt2 = STEP * STEP;
         for (int i = 1; i < n; i++) {
             float vx = (px[i] - ox[i]) * DAMPING, vy = (py[i] - oy[i]) * DAMPING;
             ox[i] = px[i];
