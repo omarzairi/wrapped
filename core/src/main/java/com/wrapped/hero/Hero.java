@@ -1,0 +1,177 @@
+package com.wrapped.hero;
+
+import com.badlogic.gdx.math.Rectangle;
+import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.HeroJumped;
+import com.wrapped.events.Events.HeroLanded;
+import com.wrapped.events.Events.HeroStateChanged;
+import com.wrapped.events.Events.HeroStepped;
+import com.wrapped.world.Arena;
+import com.wrapped.world.Body;
+import com.wrapped.world.Physics;
+
+import static com.wrapped.hero.HeroTuning.AIR_ACCEL;
+import static com.wrapped.hero.HeroTuning.FALL_GRAVITY_MULTIPLIER;
+import static com.wrapped.hero.HeroTuning.GRAVITY;
+import static com.wrapped.hero.HeroTuning.GROUND_ACCEL;
+import static com.wrapped.hero.HeroTuning.GROUND_DECEL;
+import static com.wrapped.hero.HeroTuning.HALF_WIDTH;
+import static com.wrapped.hero.HeroTuning.HEIGHT;
+import static com.wrapped.hero.HeroTuning.MAX_FALL_SPEED;
+import static com.wrapped.hero.HeroTuning.MAX_HEALTH;
+import static com.wrapped.hero.HeroTuning.RUN_SPEED;
+import static com.wrapped.hero.HeroTuning.STEP_DISTANCE;
+
+/** State pattern context: owns the body, health and timers, and delegates each frame to the current {@link HeroState}. */
+public final class Hero {
+    private final EventBus events;
+    private final Arena arena;
+    private final float spawnX;
+    private final Body body = new Body();
+    private HeroState state;
+    private int facing = 1;
+    private int health = MAX_HEALTH;
+    private float time, timeSinceGrounded, stepDistance, accelY;
+    private boolean jumpConsumed, jumpCutArmed;
+
+    public Hero(EventBus events, Arena arena, float spawnX) {
+        this.events = events;
+        this.arena = arena;
+        this.spawnX = spawnX;
+        body.halfWidth = HALF_WIDTH;
+        body.height = HEIGHT;
+        placeAtSpawn();
+        state = new KaState();
+        state.enter(this);
+    }
+
+    private void placeAtSpawn() {
+        body.x = spawnX;
+        body.y = arena.floorY();
+        body.vx = body.vy = 0;
+        body.grounded = true;
+    }
+
+    public void update(HeroInput input, float dt) {
+        if (dt <= 0) return;
+        time += dt;
+        state.update(this, input, dt);
+    }
+
+    public void changeState(HeroState next) {
+        String from = state.id();
+        state = next;
+        events.publish(new HeroStateChanged(from, next.id()));
+        next.enter(this);
+    }
+
+    public HeroState state() {
+        return state;
+    }
+
+    public Body body() {
+        return body;
+    }
+
+    public int facing() {
+        return facing;
+    }
+
+    public void setFacing(int facing) {
+        this.facing = facing < 0 ? -1 : 1;
+    }
+
+    public boolean grounded() {
+        return body.grounded;
+    }
+
+    public int health() {
+        return health;
+    }
+
+    public boolean isDead() {
+        return false;
+    }
+
+    public float time() {
+        return time;
+    }
+
+    public EventBus events() {
+        return events;
+    }
+
+    public Arena arena() {
+        return arena;
+    }
+
+    public Rectangle bodyBox(Rectangle out) {
+        return body.box(out);
+    }
+
+    /** Registers this frame's gravity; it is integrated exactly in {@link #moveAndCollide} so jump height ignores frame rate. */
+    public void applyGravity(float dt) {
+        accelY = body.vy < 0 ? -GRAVITY * FALL_GRAVITY_MULTIPLIER : -GRAVITY;
+    }
+
+    public void runToward(int dir, float dt) {
+        float target = dir * RUN_SPEED;
+        float rate = !body.grounded ? AIR_ACCEL : dir != 0 ? GROUND_ACCEL : GROUND_DECEL;
+        float step = rate * dt;
+        body.vx = body.vx < target ? Math.min(body.vx + step, target) : Math.max(body.vx - step, target);
+    }
+
+    public void jump(float velocity) {
+        body.vy = velocity;
+        body.grounded = false;
+        jumpConsumed = true;
+        jumpCutArmed = true;
+        events.publish(new HeroJumped(body.x, body.y));
+    }
+
+    public void moveAndCollide(float dt) {
+        float startVy = body.vy;
+        float endVy = startVy + accelY * dt;
+        accelY = 0;
+        float prevX = body.x;
+        body.vy = (startVy + endVy) / 2;
+        boolean landed = Physics.move(body, arena, dt);
+        if (!body.grounded) body.vy = Math.max(endVy, -MAX_FALL_SPEED);
+
+        if (landed) {
+            jumpCutArmed = false;
+            events.publish(new HeroLanded(body.x, body.y, Math.min(1f, -endVy / 1400f)));
+        }
+        if (body.grounded) {
+            timeSinceGrounded = 0;
+            jumpConsumed = false;
+            stepDistance += Math.abs(body.x - prevX);
+            while (stepDistance >= STEP_DISTANCE) {
+                stepDistance -= STEP_DISTANCE;
+                events.publish(new HeroStepped(body.x, body.y, facing));
+            }
+        } else {
+            timeSinceGrounded += dt;
+        }
+    }
+
+    public float timeSinceGrounded() {
+        return timeSinceGrounded;
+    }
+
+    public boolean jumpConsumed() {
+        return jumpConsumed;
+    }
+
+    public void consumeJump() {
+        jumpConsumed = true;
+    }
+
+    boolean jumpCutArmed() {
+        return jumpCutArmed;
+    }
+
+    void disarmJumpCut() {
+        jumpCutArmed = false;
+    }
+}
