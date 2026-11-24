@@ -1,0 +1,48 @@
+package com.wrapped.testutil;
+
+import com.wrapped.events.EventBus;
+import com.wrapped.events.Events;
+import com.wrapped.events.GameEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Test helper that records every event of the given types published on a bus. */
+public final class EventRecorder {
+    @SuppressWarnings("unchecked")
+    public static final Class<? extends GameEvent>[] ALL = new Class[]{
+            Events.HeroJumped.class, Events.HeroLanded.class, Events.HeroStepped.class, Events.HeroDashed.class,
+            Events.HeroStateChanged.class, Events.SlashStarted.class, Events.SlashStruck.class, Events.HeroHurt.class,
+            Events.HeroDied.class, Events.HeroRespawned.class, Events.EnemyHit.class};
+
+    private final List<GameEvent> events = new ArrayList<>();
+
+    private EventRecorder() {
+    }
+
+    @SafeVarargs
+    public static EventRecorder on(EventBus bus, Class<? extends GameEvent>... types) {
+        EventRecorder recorder = new EventRecorder();
+        for (Class<? extends GameEvent> type : types) recorder.listen(bus, type);
+        return recorder;
+    }
+
+    private <E extends GameEvent> void listen(EventBus bus, Class<E> type) {
+        bus.subscribe(type, events::add);
+    }
+
+    public int count(Class<? extends GameEvent> type) {
+        return (int) events.stream().filter(type::isInstance).count();
+    }
+
+    public <E extends GameEvent> E last(Class<E> type) {
+        for (int i = events.size() - 1; i >= 0; i--) {
+            if (type.isInstance(events.get(i))) return type.cast(events.get(i));
+        }
+        return null;
+    }
+
+    public List<GameEvent> all() {
+        return List.copyOf(events);
+    }
+}
