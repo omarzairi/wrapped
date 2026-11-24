@@ -34,6 +34,7 @@ import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.EnemyHit;
+import com.wrapped.events.Events.HeroRespawned;
 import com.wrapped.events.Events.SlashStarted;
 import com.wrapped.events.Events.SlashStruck;
 import com.wrapped.fx.Afterimages;
@@ -120,6 +121,11 @@ public final class ArenaScreen extends ScreenAdapter {
             lighting.flash(v.x + 70 * e.facing(), v.y, 0.7f);
         });
         bus.subscribe(EnemyHit.class, e -> lighting.flash(e.x(), e.y() + 20, 1f));
+        bus.subscribe(HeroRespawned.class, e -> {
+            for (BandageRope rope : ropes) rope.reset();
+            clips.stop();
+            afterimages.clear();
+        });
         bus.subscribe(SlashStarted.class, e -> {
             AnimationClip clip = clipLibrary.get("slash_" + e.kind().name().toLowerCase(Locale.ROOT));
             if (clip != null) clips.play(clip);

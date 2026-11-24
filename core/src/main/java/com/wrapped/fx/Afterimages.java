@@ -37,6 +37,10 @@ public final class Afterimages {
         }
     }
 
+    public void clear() {
+        ghosts.clear();
+    }
+
     public int count() {
         return ghosts.size;
     }
