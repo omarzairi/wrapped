@@ -40,4 +40,28 @@ public final class Events {
 
     public record EnemyHit(float x, float y, int facing, boolean killed) implements GameEvent {
     }
+
+    public record WaveStarted(int index, int total) implements GameEvent {
+    }
+
+    public record BossAppeared(String name, int maxHp) implements GameEvent {
+    }
+
+    public record BossHit(int hpLeft, int maxHp) implements GameEvent {
+    }
+
+    public record BossPhaseChanged(String phase) implements GameEvent {
+    }
+
+    public record BossDefeated(String name) implements GameEvent {
+    }
+
+    public record GateCleared(String gate, String relicId) implements GameEvent {
+    }
+
+    public record HeroBlocked(float x, float y) implements GameEvent {
+    }
+
+    public record RelicGained(String relicId, String description) implements GameEvent {
+    }
 }

@@ -63,4 +63,12 @@ class EventBusTest {
         bus.publish(new HeroDied(0, 0));
         assertEquals(1, late.size());
     }
+
+    @Test
+    void newGateEventsDeliver() {
+        List<Object> got = new ArrayList<>();
+        bus.subscribe(Events.BossPhaseChanged.class, got::add);
+        bus.publish(new Events.BossPhaseChanged("ENRAGED"));
+        assertEquals(List.of(new Events.BossPhaseChanged("ENRAGED")), got);
+    }
 }
