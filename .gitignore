@@ -1,0 +1,12 @@
+# Throwaway animation prototype, kept locally for reference only
+spike-animation/
+
+# Gradle / IDE
+.gradle/
+build/
+out/
+.idea/
+*.iml
+
+# Autoplay screenshots
+shots/
