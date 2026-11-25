@@ -8,17 +8,35 @@ import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.wrapped.anim.PriestPoser;
+import com.wrapped.anim.RigAssets;
+import com.wrapped.anim.Skeleton;
+import com.wrapped.boss.Boss;
+import com.wrapped.events.EventBus;
+import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.render.MinionSprites;
+import com.wrapped.world.Arena;
+import com.wrapped.world.Solid;
+
+import java.util.List;
 
 /**
  * A close-up sheet of the minion puppets, both facings and several moments of their animation, with their
- * hitboxes or water lines outlined: {@code -Ppreview=minions} saves one page per minion to
- * {@code shots/preview/} and quits. It is how the pieces' joints are checked by eye.
+ * hitboxes or water lines outlined, and a filmstrip of one Drowned Priest attack: {@code -Ppreview=minions} saves one
+ * page each to {@code shots/preview/} and quits. It is how the pieces' joints are checked by eye.
  */
 public final class PuppetPreviewScreen extends ScreenAdapter {
     private static final float VW = 640, VH = 360;
-    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers"};
+    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "priest"};
+    private static final float DT = 1 / 60f, PRIEST_FLOOR = 40;
+    /** Which priest attack the priest page films ({@code -Ppreview=priest:water_volley}), and at how many seconds after it starts. */
+    private static final String PRIEST_STRIP = System.getProperty("wrapped.preview", "").startsWith("priest:")
+            ? System.getProperty("wrapped.preview").substring("priest:".length()) : "staff_sweep";
+    private static final float[] PRIEST_MOMENTS = {0.15f, 0.4f, 0.6f, 0.7f, 0.95f};
+    private final RigAssets rigs = new RigAssets();
+    private Skeleton[] priests;
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final MinionSprites sprites = new MinionSprites();
@@ -48,7 +66,8 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
         switch (page) {
             case 0 -> scarabs();
             case 1 -> hatchlings();
-            default -> lurkers();
+            case 2 -> lurkers();
+            default -> priests();
         }
         batch.end();
         shapes.end();
@@ -95,6 +114,39 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
         }
     }
 
+    /** A filmstrip of one priest attack: the same attack caught at moments after it starts (see {@link #PRIEST_STRIP}). */
+    private void priests() {
+        if (priests == null) {
+            priests = new Skeleton[PRIEST_MOMENTS.length];
+            for (int i = 0; i < PRIEST_MOMENTS.length; i++) priests[i] = posedPriest(70 + i * 125, PRIEST_STRIP, PRIEST_MOMENTS[i]);
+        }
+        for (Skeleton s : priests) s.draw(batch);
+        shapes.line(0, PRIEST_FLOOR, VW, PRIEST_FLOOR);
+    }
+
+    /** A priest run until the named attack starts (or, for null, left standing), then on for the given seconds. */
+    private Skeleton posedPriest(float x, String attack, float seconds) {
+        Arena room = Arena.room(VW, VH, List.of(new Solid(0, 0, VW, PRIEST_FLOOR)), List.of());
+        Boss priest = new SobekArenaFactory().createMiniBoss(new EventBus(), new RandomXS128(3), room, x, PRIEST_FLOOR);
+        if ("summon_hatchlings".equals(attack)) priest.takeHit(priest.maxHp() / 2, 1);
+        Skeleton skeleton = rigs.loadSkeleton(Gdx.files.internal("boss/priest.rig.json"));
+        PriestPoser poser = new PriestPoser(skeleton);
+        poser.reset(priest);
+        float left = attack == null ? seconds : -1;
+        for (int i = 0; i < 60 * 30 && (left < 0 || left > 0); i++) {
+            priest.track(x + 200, PRIEST_FLOOR);
+            priest.update(DT);
+            poser.pose(priest, DT);
+            if (left > 0) left = Math.max(0, left - DT);
+            else if (priest.currentAttack() != null && priest.currentAttack().name().equals(attack)) left = Math.max(DT, seconds);
+        }
+        skeleton.resetPose();
+        poser.pose(priest, 0);
+        skeleton.setPlacement(priest.x(), priest.y(), poser.facing(priest.body()), 1, 1);
+        skeleton.update();
+        return skeleton;
+    }
+
     private static void capture(String path) {
         Pixmap pm = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
         PixmapIO.writePNG(Gdx.files.local(path), pm, 6, true);
@@ -106,5 +158,6 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
         batch.dispose();
         shapes.dispose();
         sprites.dispose();
+        rigs.dispose();
     }
 }
