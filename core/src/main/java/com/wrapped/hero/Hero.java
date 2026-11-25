@@ -26,6 +26,8 @@ import static com.wrapped.hero.HeroTuning.DASH_COOLDOWN;
 import static com.wrapped.hero.HeroTuning.HURT_KNOCKBACK_X;
 import static com.wrapped.hero.HeroTuning.HURT_KNOCKBACK_Y;
 import static com.wrapped.hero.HeroTuning.INVULNERABLE_AFTER_HURT;
+import static com.wrapped.hero.HeroTuning.KA_HITS_PER_CHARGE;
+import static com.wrapped.hero.HeroTuning.MAX_KA;
 import static com.wrapped.hero.HeroTuning.FALL_GRAVITY_MULTIPLIER;
 import static com.wrapped.hero.HeroTuning.GRAVITY;
 import static com.wrapped.hero.HeroTuning.GROUND_ACCEL;
@@ -51,6 +53,7 @@ public final class Hero {
     private RandomXS128 random = new RandomXS128();
     private int facing = 1;
     private int health = stats.maxHealth();
+    private int kaCharges = MAX_KA, kaHits;
     private float time, timeSinceGrounded, stepDistance, accelY;
     private boolean jumpConsumed, jumpCutArmed, airDashUsed;
     private float dashCooldown, invulnerableTimer, jumpBuffer;
@@ -110,6 +113,9 @@ public final class Hero {
 
     public void respawn() {
         health = stats.maxHealth();
+        kaCharges = MAX_KA;
+        kaHits = 0;
+        projectiles.clear();
         invulnerableTimer = 0;
         dashCooldown = 0;
         airDashUsed = false;
@@ -295,8 +301,27 @@ public final class Hero {
         return true;
     }
 
-    /** Called when a slash connects: a down-slash bounces the hero up (pogo), other slashes push him back. */
+    /** Ka charges left for the Scarab Bolt. */
+    public int kaCharges() {
+        return kaCharges;
+    }
+
+    /** Spends one Ka charge; false (and nothing spent) when there is none. */
+    public boolean spendKa() {
+        if (kaCharges <= 0) return false;
+        kaCharges--;
+        return true;
+    }
+
+    /**
+     * Called when a slash connects: a down-slash bounces the hero up (pogo), other slashes push him back.
+     * Every few melee hits refill a Ka charge; hits made while full are not banked.
+     */
     public void onSlashLanded(SlashKind kind) {
+        if (kaCharges < MAX_KA && ++kaHits >= KA_HITS_PER_CHARGE) {
+            kaHits = 0;
+            kaCharges++;
+        }
         if (kind == SlashKind.DOWNWARD) {
             body.vy = POGO_VELOCITY;
             body.grounded = false;
