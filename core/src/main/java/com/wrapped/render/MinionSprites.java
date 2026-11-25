@@ -5,6 +5,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Disposable;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
@@ -16,6 +17,9 @@ import com.wrapped.enemy.Scarab;
  * {@code assets/enemies/}; when they are missing, {@link MinionRenderer}'s drawn shapes stand in.
  */
 public final class MinionSprites implements Disposable {
+    /** Drawn a little larger than their hitboxes so they read clearly in the dark rooms. */
+    private static final float SCALE = 1.6f;
+    private final Matrix4 saved = new Matrix4(), scaled = new Matrix4();
     private final Texture scarabBody, wingFront, wingBack, head, jaw, body, tailBase, tailTip, legFront, legBack;
 
     public MinionSprites() {
@@ -46,10 +50,13 @@ public final class MinionSprites implements Disposable {
 
     public void draw(SpriteBatch batch, Enemy e) {
         if (!e.isAlive() || !draws(e)) return;
+        saved.set(batch.getTransformMatrix());
+        batch.setTransformMatrix(scaled.set(saved).translate(e.x(), e.y(), 0).scale(SCALE, SCALE, 1).translate(-e.x(), -e.y(), 0));
         if (e.flash() > 0) batch.setColor(1f, 0.55f, 0.5f, 1);
         if (e instanceof Scarab s) drawScarab(batch, s);
         else if (e instanceof CrocHatchling c) drawHatchling(batch, c);
         batch.setColor(1, 1, 1, 1);
+        batch.setTransformMatrix(saved);
     }
 
     private void drawScarab(SpriteBatch batch, Scarab s) {

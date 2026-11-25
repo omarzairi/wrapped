@@ -267,6 +267,7 @@ public final class ArenaScreen extends ScreenAdapter {
         backdrop.addLights(lights, camera.x(), time, arena.floorY());
         heroView.addLights(lights, hero);
         SpellRenderer.addLights(lights, hero.projectiles());
+        for (Enemy e : gate.enemies()) if (e.isAlive() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, 0.55f, 0.95f, 0.85f, 0.6f);
         Boss boss = gate.boss();
         if (bossVisible(boss)) {
             float tele = boss.currentAttack() == null ? 0 : boss.currentAttack().telegraph();

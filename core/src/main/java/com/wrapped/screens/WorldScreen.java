@@ -291,6 +291,7 @@ public final class WorldScreen extends ScreenAdapter {
         lights.clear();
         heroView.addLights(lights, hero);
         SpellRenderer.addLights(lights, hero.projectiles());
+        for (Enemy e : world.stage().enemies()) if (e.isAlive() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, 0.55f, 0.95f, 0.85f, 0.6f);
         List<PropDef> props = room().props();
         for (int i = 0; i < props.size(); i++) PropRenderer.addLight(lights, props.get(i), time, i);
         lighting.contribute(lights);
