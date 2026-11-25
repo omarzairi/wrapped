@@ -48,6 +48,8 @@ import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroInput;
 import com.wrapped.input.InputLatch;
 import com.wrapped.input.KeyboardInput;
+import com.wrapped.record.RunMemento;
+import com.wrapped.record.SaveFile;
 import com.wrapped.record.ThothRecord;
 import com.wrapped.render.AkhAura;
 import com.wrapped.render.DummyRenderer;
@@ -77,6 +79,8 @@ import java.util.Map;
  */
 public final class WorldScreen extends ScreenAdapter {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT, RESPAWN_DELAY = 1.2f;
+    /** The save file, next to the game's assets. */
+    public static final String SAVE_FILE = "wrapped-save.json";
 
     private final OrthographicCamera cam = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(VW, VH, cam);
@@ -116,7 +120,9 @@ public final class WorldScreen extends ScreenAdapter {
     private int overviewIndex;
     private boolean finished;
 
-    public WorldScreen(RoomCatalog catalog, ArenaFactory factory, String room, String entry, String autoplayScriptOrNull) {
+    /** resume is a saved run to continue, or null to start fresh at (room, entry). */
+    public WorldScreen(RoomCatalog catalog, ArenaFactory factory, String room, String entry, RunMemento resume,
+                       String autoplayScriptOrNull) {
         this.catalog = catalog;
         hero = new Hero(bus, Arena.room(VW, VH, List.of(), List.of()), 0);
         hero.setRandom(new RandomXS128(77));
@@ -160,7 +166,12 @@ public final class WorldScreen extends ScreenAdapter {
             stats = null;
             autopilot = null;
         }
-        world.start(room, entry);
+        if (script == null) {
+            SaveFile save = new SaveFile(Gdx.files.local(SAVE_FILE).file().toPath());
+            world.setSaver(save::write);
+        }
+        if (resume != null) world.resume(resume);
+        else world.start(room, entry);
     }
 
     /** Loads (once) an optional texture; null when the file does not exist, so missing art falls back to stand-ins. */

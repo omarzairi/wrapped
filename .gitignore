@@ -16,3 +16,6 @@ art-inbox/
 
 # Plan execution scratch (ledgers, briefs, review packages)
 .superpowers/
+
+# The player's save file (written next to the assets when playing)
+wrapped-save.json

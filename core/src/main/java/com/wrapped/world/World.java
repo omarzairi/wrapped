@@ -9,6 +9,10 @@ import com.wrapped.events.Events.RoomEntered;
 import com.wrapped.events.Events.ShardGained;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.hero.Hero;
+import com.wrapped.hero.stats.AnkhShard;
+import com.wrapped.hero.stats.BaseHeroStats;
+import com.wrapped.hero.stats.HeroStats;
+import com.wrapped.hero.stats.RelicDecorator;
 import com.wrapped.record.RestPoint;
 import com.wrapped.record.RunMemento;
 import com.wrapped.record.ThothRecord;
@@ -72,6 +76,25 @@ public final class World {
         events.publish(new HeroRested(room));
         saveRun();
         return true;
+    }
+
+    /**
+     * Resumes a saved run: the record is restored from the snapshot, the prince gets back his shards and this
+     * region's relic (rebuilt from base stats, so nothing doubles), and he wakes at his last shrine.
+     */
+    public void resume(RunMemento memento) {
+        ThothRecord record = ThothRecord.getInstance();
+        record.restore(memento);
+        HeroStats stats = new BaseHeroStats();
+        if (factory.relicId() != null && record.relics().contains(factory.relicId())) {
+            stats = RelicDecorator.wrapOnce(stats, factory.relic(), factory.relicId());
+        }
+        for (String shard : record.shards()) stats = RelicDecorator.wrapOnce(stats, s -> new AnkhShard(s, shard), shard);
+        hero.setStats(stats);
+        hero.refresh();
+        RestPoint rest = record.restPoint();
+        if (rest != null && catalog.has(rest.room())) start(rest.room(), rest.entry());
+        else start(catalog.region().startRoom(), catalog.region().startEntry());
     }
 
     /** Puts the prince, standing still, at an entry of a room, with no fade. */
