@@ -18,14 +18,40 @@ public final class CameraRig {
     private static final float FOLLOW_RATE = 6, LOOKAHEAD = 90, VELOCITY_LEAD = 0.12f, TRAUMA_DECAY = 1.7f;
     private static final float SHAKE_X = 18, SHAKE_Y = 14;
 
-    private final float viewW, viewH, worldW;
-    private float x, trauma, time, shakeX, shakeY;
+    /** The prince sits this far below the screen centre; falling fast looks further down, a hop inside the dead zone not at all. */
+    private static final float VIEW_OFFSET_Y = 140, DEAD_ZONE_Y = 50, FOLLOW_RATE_Y = 5;
+    private static final float FALL_LOOK = 160, FALL_LOOK_FROM = 700, FALL_LOOK_RANGE = 600;
+
+    private final float viewW, viewH;
+    private float worldW, worldH, x, y, trauma, time, shakeX, shakeY;
 
     public CameraRig(float viewW, float viewH, float worldW) {
         this.viewW = viewW;
         this.viewH = viewH;
         this.worldW = worldW;
+        this.worldH = viewH;
         this.x = viewW / 2;
+        this.y = viewH / 2;
+    }
+
+    /** Sets the room the camera must stay inside. */
+    public void setWorld(float width, float height) {
+        worldW = width;
+        worldH = height;
+    }
+
+    /** Frames the prince at (heroX, heroY) at once, as on arriving in a room. */
+    public void snapTo(float heroX, float heroY) {
+        x = clampX(heroX);
+        y = clampY(heroY + VIEW_OFFSET_Y);
+    }
+
+    private float clampX(float value) {
+        return MathUtils.clamp(value, viewW / 2, Math.max(viewW / 2, worldW - viewW / 2));
+    }
+
+    private float clampY(float value) {
+        return MathUtils.clamp(value, viewH / 2, Math.max(viewH / 2, worldH - viewH / 2));
     }
 
     public void raiseTrauma(float level) {
@@ -36,11 +62,18 @@ public final class CameraRig {
         return trauma;
     }
 
-    public void update(float realDt, float heroX, int facing, float heroVx) {
+    public void update(float realDt, float heroX, float heroY, int facing, float heroVx, float heroVy) {
         time += realDt;
         float target = heroX + facing * LOOKAHEAD + heroVx * VELOCITY_LEAD;
         x += (target - x) * (1 - (float) Math.exp(-FOLLOW_RATE * realDt));
-        x = MathUtils.clamp(x, viewW / 2, worldW - viewW / 2);
+        x = clampX(x);
+        float fallLook = heroVy < -FALL_LOOK_FROM ? FALL_LOOK * Math.min(1, (-heroVy - FALL_LOOK_FROM) / FALL_LOOK_RANGE) : 0;
+        float offset = heroY + VIEW_OFFSET_Y - fallLook - y;
+        if (Math.abs(offset) > DEAD_ZONE_Y) {
+            float beyond = offset - Math.signum(offset) * DEAD_ZONE_Y;
+            y += beyond * (1 - (float) Math.exp(-FOLLOW_RATE_Y * realDt));
+        }
+        y = clampY(y);
         trauma = Math.max(0, trauma - TRAUMA_DECAY * realDt);
         float s = trauma * trauma;
         shakeX = SHAKE_X * s * noise(time * 41f);
@@ -55,6 +88,10 @@ public final class CameraRig {
         return x;
     }
 
+    public float y() {
+        return y;
+    }
+
     public float shakeX() {
         return shakeX;
     }
@@ -64,7 +101,7 @@ public final class CameraRig {
     }
 
     public void apply(OrthographicCamera cam) {
-        cam.position.set(x + shakeX, viewH / 2 + shakeY, 0);
+        cam.position.set(x + shakeX, y + shakeY, 0);
         cam.update();
     }
 

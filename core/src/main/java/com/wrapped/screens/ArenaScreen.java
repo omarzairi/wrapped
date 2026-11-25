@@ -323,7 +323,7 @@ public final class ArenaScreen extends ScreenAdapter {
         lighting.update(dt);
         hud.update(realDt);
         ThothRecord.getInstance().addPlayTime(realDt);
-        camera.update(realDt, hero.body().x, hero.facing(), hero.body().vx);
+        camera.update(realDt, hero.body().x, hero.body().y, hero.facing(), hero.body().vx, hero.body().vy);
         camera.apply(cam);
     }
 
