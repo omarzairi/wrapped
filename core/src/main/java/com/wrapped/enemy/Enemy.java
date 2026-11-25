@@ -9,6 +9,11 @@ public interface Enemy {
 
     boolean isAlive();
 
+    /** True when the enemy can be slashed and can touch the hero; false while dead or out of reach (a submerged boss). */
+    default boolean isTangible() {
+        return isAlive();
+    }
+
     Rectangle hurtbox(Rectangle out);
 
     int contactDamage();

@@ -163,6 +163,11 @@ public final class Boss implements Enemy {
     }
 
     @Override
+    public boolean isTangible() {
+        return isAlive() && !body.submerged;
+    }
+
+    @Override
     public Rectangle hurtbox(Rectangle out) {
         return body.box(out);
     }

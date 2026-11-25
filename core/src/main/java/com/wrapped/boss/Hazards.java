@@ -49,6 +49,10 @@ public final class Hazards {
         public float age() {
             return age;
         }
+
+        public int damage() {
+            return damage;
+        }
     }
 
     private final List<Hazard> hazards = new ArrayList<>();
@@ -74,6 +78,15 @@ public final class Hazards {
             scratch.set(h.x - h.width / 2, h.y, h.width, h.height);
             if (scratch.overlaps(area)) onHit.accept(h.damage);
         }
+    }
+
+    /** The first hazard overlapping the area, or null. */
+    public Hazard firstOverlap(Rectangle area) {
+        for (Hazard h : hazards) {
+            scratch.set(h.x - h.width / 2, h.y, h.width, h.height);
+            if (scratch.overlaps(area)) return h;
+        }
+        return null;
     }
 
     public void forEach(Consumer<Hazard> action) {

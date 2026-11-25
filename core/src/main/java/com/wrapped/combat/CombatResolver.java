@@ -1,6 +1,8 @@
 package com.wrapped.combat;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.wrapped.boss.Boss;
+import com.wrapped.boss.Hazards.Hazard;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.EnemyHit;
@@ -8,7 +10,7 @@ import com.wrapped.hero.Hero;
 
 import java.util.List;
 
-/** Checks the hero's slash against enemies and enemies' bodies against the hero, once per frame. */
+/** Once per frame: tells enemies where the hero is, then checks the hero's slash against them and their bodies, attacks and hazards against the hero. */
 public final class CombatResolver {
     private static final float HIT_HEIGHT = 55;
 
@@ -20,19 +22,29 @@ public final class CombatResolver {
     }
 
     public void resolve(Hero hero, List<Enemy> enemies) {
+        for (Enemy enemy : enemies) enemy.track(hero.body().x, hero.body().y);
+
         Slash slash = hero.activeSlash();
         if (slash != null && hero.slashHitbox(hitbox)) {
             for (Enemy enemy : enemies) {
-                if (!enemy.isAlive() || slash.hasHit(enemy) || !hitbox.overlaps(enemy.hurtbox(hurtbox))) continue;
+                if (!enemy.isTangible() || slash.hasHit(enemy) || !hitbox.overlaps(enemy.hurtbox(hurtbox))) continue;
                 slash.markHit(enemy);
                 boolean killed = enemy.takeHit(1, hero.facing());
                 hero.onSlashLanded(slash.kind());
                 bus.publish(new EnemyHit(enemy.x(), enemy.y() + HIT_HEIGHT, hero.facing(), killed));
             }
         }
+
         hero.bodyBox(heroBox);
         for (Enemy enemy : enemies) {
-            if (enemy.isAlive() && heroBox.overlaps(enemy.hurtbox(hurtbox))) hero.hurt(enemy.contactDamage(), enemy.x());
+            if (enemy instanceof Boss boss) resolveBoss(hero, boss);
+            if (enemy.isTangible() && heroBox.overlaps(enemy.hurtbox(hurtbox))) hero.hurt(enemy.contactDamage(), enemy.x());
         }
+    }
+
+    private void resolveBoss(Hero hero, Boss boss) {
+        if (boss.attackHitbox(hitbox) && heroBox.overlaps(hitbox)) hero.hurt(boss.attackDamage(), boss.x());
+        Hazard hazard = boss.hazards().firstOverlap(heroBox);
+        if (hazard != null) hero.hurt(hazard.damage(), hazard.x());
     }
 }
