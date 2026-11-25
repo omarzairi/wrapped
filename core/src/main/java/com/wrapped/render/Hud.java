@@ -12,6 +12,8 @@ import com.wrapped.GameConfig;
 import com.wrapped.boss.Boss;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.BossAppeared;
+import com.wrapped.events.Events.HeroRested;
+import com.wrapped.events.Events.ShardGained;
 import com.wrapped.events.Events.RelicGained;
 import com.wrapped.events.Events.WaveStarted;
 import com.wrapped.hero.AkhState;
@@ -32,7 +34,7 @@ public final class Hud {
     private final String epithet;
     private final GlyphLayout layout = new GlyphLayout();
     private final float[] widths = new float[2];
-    private String waveText = "", titleName = "", relicText = "";
+    private String waveText = "", titleName = "", relicText = "", bannerTitle = "";
     private float waveTimer, titleTimer, relicTimer, chipHp = -1, time, lastDt;
 
     /** epithet is the boss's title from the gate's theme ("THE DROWNED JAW"), or null for none. */
@@ -46,15 +48,25 @@ public final class Hud {
             waveText = "WAVE " + e.index() + " / " + e.total();
             waveTimer = WAVE_TIME;
         });
+        bus.subscribe(HeroRested.class, e -> banner("RESTED", "The Shrine of Osiris keeps your place"));
+        bus.subscribe(ShardGained.class, e -> banner("ANKH SHARD", "+1 ankh"));
         bus.subscribe(BossAppeared.class, e -> {
             titleName = e.name();
             titleTimer = TITLE_TIME;
             chipHp = e.maxHp();
         });
         bus.subscribe(RelicGained.class, e -> {
+            bannerTitle = "RELIC WRAPPED";
             relicText = e.description();
             relicTimer = RELIC_TIME;
         });
+    }
+
+    /** A short centred banner (title over a line of text), as for a relic, a rest or a shard. */
+    private void banner(String title, String text) {
+        bannerTitle = title;
+        relicText = text;
+        relicTimer = RELIC_TIME;
     }
 
     public void update(float realDt) {
@@ -107,7 +119,7 @@ public final class Hud {
         }
         if (relicTimer > 0) {
             float a = fade(relicTimer, RELIC_TIME);
-            centered(batch, "RELIC WRAPPED", VH * 0.34f, 2.0f, 0.98f, 0.82f, 0.45f, a);
+            centered(batch, bannerTitle, VH * 0.34f, 2.0f, 0.98f, 0.82f, 0.45f, a);
             centered(batch, relicText, VH * 0.34f - 36, 1.2f, 0.7f, 0.95f, 0.9f, a);
         }
         font.getData().setScale(1);
