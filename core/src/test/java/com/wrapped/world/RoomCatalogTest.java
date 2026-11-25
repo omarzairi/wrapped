@@ -90,6 +90,17 @@ class RoomCatalogTest {
     }
 
     @Test
+    void shrineEntryAndSpawnTypesAreCheckedAtStartup() {
+        String shrine = ROOM_A.replace("\"props\":", "\"shrine\": {\"at\": [640, 40], \"entry\": \"nope\"}, \"props\":");
+        List<String> problems = catalog(shrine, ROOM_B).validate();
+        assertTrue(problems.stream().anyMatch(p -> p.contains("shrine") && p.contains("nope")), problems.toString());
+        String odd = ROOM_A.replace("{\"type\": \"scarab\", \"at\": [900, 300]}", "{\"type\": \"jackal\", \"at\": [900, 300]}");
+        IllegalStateException e = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> catalog(odd, ROOM_B).requireValid(new com.wrapped.gate.SobekArenaFactory()));
+        assertTrue(e.getMessage().contains("jackal"), e.getMessage());
+    }
+
+    @Test
     void danglingExitIsReported() {
         String dangling = ROOM_A.replace("\"to\": \"test/b\"", "\"to\": \"test/nowhere\"");
         List<String> problems = catalog(dangling, ROOM_B).validate();

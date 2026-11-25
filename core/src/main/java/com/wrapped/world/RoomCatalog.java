@@ -1,6 +1,8 @@
 package com.wrapped.world;
 
+import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.GameConfig;
+import com.wrapped.gate.ArenaFactory;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -50,7 +52,28 @@ public final class RoomCatalog {
 
     /** Returns this catalog, or fails loudly when a hand-written room would break the region in play. */
     public RoomCatalog requireValid() {
-        List<String> problems = validate();
+        return fail(validate());
+    }
+
+    /** Also checks that every enemy a room or ambush names is one the region's factory can make. */
+    public RoomCatalog requireValid(ArenaFactory factory) {
+        List<String> problems = new ArrayList<>(validate());
+        for (RoomDef room : rooms.values()) {
+            List<SpawnDef> all = new ArrayList<>(room.spawns());
+            if (room.ambush() != null) room.ambush().waves().forEach(all::addAll);
+            Arena arena = Arena.room(room.width(), room.height(), List.of(), List.of());
+            for (SpawnDef s : all) {
+                try {
+                    factory.createMinion(s.type(), arena, s.x(), s.y(), new RandomXS128(1));
+                } catch (IllegalArgumentException e) {
+                    problems.add(room.id() + ": " + e.getMessage());
+                }
+            }
+        }
+        return fail(problems);
+    }
+
+    private RoomCatalog fail(List<String> problems) {
         if (!problems.isEmpty()) {
             throw new IllegalStateException("region " + region.id() + " has problems: " + String.join("; ", problems));
         }
@@ -71,6 +94,12 @@ public final class RoomCatalog {
             checkBorder(room, problems);
             checkExits(room, problems);
             checkEntries(room, problems);
+            if (room.shrine() != null && !room.entries().containsKey(room.shrine().entry())) {
+                problems.add(room.id() + ": shrine entry '" + room.shrine().entry() + "' is missing");
+            }
+            for (PickupDef pickup : room.pickups()) {
+                if (!"ankh_shard".equals(pickup.type())) problems.add(room.id() + ": unknown pickup type '" + pickup.type() + "'");
+            }
             for (PropDef prop : room.props()) {
                 if (!PROP_ARTS.contains(prop.art())) problems.add(room.id() + ": unknown prop art '" + prop.art() + "'");
             }

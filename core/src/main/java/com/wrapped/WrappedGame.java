@@ -27,7 +27,7 @@ public class WrappedGame extends Game {
             setScreen(new ArenaScreen(factoryFor(gate), autoplay));
             return;
         }
-        RoomCatalog catalog = regionCatalog("sobek");
+        RoomCatalog catalog = regionCatalog("sobek").requireValid(factoryFor("sobek"));
         String start = catalog.region().startRoom();
         String room = System.getProperty("wrapped.room", script != null && script.room() != null ? script.room() : start);
         String entry = room.equals(start) ? catalog.region().startEntry() : catalog.room(room).firstEntry();
@@ -47,7 +47,7 @@ public class WrappedGame extends Game {
 
     static RoomCatalog regionCatalog(String region) {
         return RoomCatalog.load(Gdx.files.internal("world/" + region + "/region.json").readString("UTF-8"),
-                path -> Gdx.files.internal(path).readString("UTF-8")).requireValid();
+                path -> Gdx.files.internal(path).readString("UTF-8"));
     }
 
     @Override
