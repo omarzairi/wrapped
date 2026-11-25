@@ -10,7 +10,9 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.RandomXS128;
@@ -19,22 +21,32 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.wrapped.GameConfig;
 import com.wrapped.anim.AnimationClip;
+import com.wrapped.anim.BossPoser;
 import com.wrapped.anim.ClipLoader;
 import com.wrapped.anim.ClipPlayer;
 import com.wrapped.anim.HeroPoser;
+import com.wrapped.anim.PieceSprite;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.anim.Skeleton;
+import com.wrapped.anim.rig.PieceDef;
+import com.wrapped.boss.Boss;
+import com.wrapped.boss.SubmergeErupt;
 import com.wrapped.combat.CombatResolver;
 import com.wrapped.debug.AutoplayScript;
 import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.AutoplayStats;
+import com.wrapped.debug.Autopilot;
 import com.wrapped.debug.ScriptAction;
 import com.wrapped.debug.ScriptedInput;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.BossAttackStarted;
 import com.wrapped.events.Events.EnemyHit;
+import com.wrapped.events.Events.GateCleared;
+import com.wrapped.events.Events.HeroBlocked;
 import com.wrapped.events.Events.HeroRespawned;
+import com.wrapped.events.Events.RelicGained;
 import com.wrapped.events.Events.SlashStarted;
 import com.wrapped.events.Events.SlashStruck;
 import com.wrapped.fx.Afterimages;
@@ -48,26 +60,32 @@ import com.wrapped.fx.Noise;
 import com.wrapped.fx.ParticleSystem;
 import com.wrapped.fx.SlashArcs;
 import com.wrapped.fx.SoftTextures;
-import com.wrapped.gate.TrainingArenaFactory;
+import com.wrapped.gate.ArenaFactory;
+import com.wrapped.gate.ArenaTheme;
+import com.wrapped.gate.Gate;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroForm;
 import com.wrapped.hero.HeroInput;
+import com.wrapped.hero.stats.ScaleOfSobek;
 import com.wrapped.input.InputLatch;
 import com.wrapped.input.KeyboardInput;
 import com.wrapped.record.ThothRecord;
 import com.wrapped.render.Backdrop;
 import com.wrapped.render.DummyRenderer;
+import com.wrapped.render.Hud;
+import com.wrapped.render.MinionRenderer;
+import com.wrapped.render.RelicArt;
+import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Arena;
-import com.wrapped.world.TestArena;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** The M1 test arena: wires gameplay, animation, feedback and rendering together in a fixed frame order. */
+/** One gate built by an {@link ArenaFactory}: wires gameplay, animation, feedback and rendering together in a fixed frame order. */
 public final class ArenaScreen extends ScreenAdapter {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT;
-    private static final float RESPAWN_DELAY = 1.2f, GHOST_INTERVAL = 0.022f;
+    private static final float RESPAWN_DELAY = 1.2f, GHOST_INTERVAL = 0.022f, CLEARED_LINGER = 3f;
     private static final String[] ROPE_ANCHORS = {"tailHead", "tailWaist", "tailKilt"};
 
     private final OrthographicCamera cam = new OrthographicCamera();
@@ -76,27 +94,33 @@ public final class ArenaScreen extends ScreenAdapter {
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final BitmapFont font = new BitmapFont();
+    private final GlyphLayout layout = new GlyphLayout();
     private final EventBus bus = new EventBus();
-    private final Arena arena = TestArena.ARENA;
-    private final Hero hero = new Hero(bus, arena, TestArena.SPAWN_X);
-    private final List<Enemy> enemies = TestArena.createEnemies();
+    private final ArenaFactory factory;
+    private final ArenaTheme theme;
+    private final Arena arena;
+    private final Hero hero;
+    private final Gate gate;
     private final CombatResolver combat = new CombatResolver(bus);
     private final RigAssets rigAssets = new RigAssets();
     private final Skeleton skeleton = rigAssets.loadSkeleton(Gdx.files.internal("hero/hero.rig.json"));
+    private final Skeleton bossSkeleton = rigAssets.loadSkeleton(Gdx.files.internal("boss/sobek.rig.json"));
     private final Map<String, AnimationClip> clipLibrary = ClipLoader.parse(Gdx.files.internal("hero/hero.clips.json").readString("UTF-8"));
     private final HeroPoser poser = new HeroPoser(skeleton);
+    private final BossPoser bossPoser = new BossPoser(bossSkeleton);
     private final ClipPlayer clips = new ClipPlayer();
     private final BandageRope[] ropes = {new BandageRope(8, 12, 15, 9), new BandageRope(6, 11, 12, 8), new BandageRope(4, 10, 10, 7)};
     private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
     private final SlashArcs arcs = new SlashArcs();
     private final Afterimages afterimages = new Afterimages();
     private final HitStop hitStop = new HitStop();
-    private final CameraRig camera = new CameraRig(VW, VH, arena.width());
+    private final CameraRig camera;
     private final Lighting lighting = new Lighting((int) VW, (int) VH);
     private final LightField lights = new LightField();
     private final Texture soft = SoftTextures.softCircle(128), vignette = SoftTextures.vignette(256);
-    private final Texture wall = new Texture(Gdx.files.internal("arena/test_tomb.png"), true);
-    private final Backdrop backdrop = new Backdrop(wall, new TrainingArenaFactory().theme());
+    private final Texture wall;
+    private final Backdrop backdrop;
+    private final Hud hud = new Hud(font);
     private final KeyboardInput keyboard = new KeyboardInput();
     private final HeroInput input = new HeroInput();
     private final InputLatch inputLatch = new InputLatch();
@@ -105,23 +129,39 @@ public final class ArenaScreen extends ScreenAdapter {
     private final AutoplayScript script;
     private final ScriptedInput scripted;
     private final AutoplayStats stats;
-    private float time, scriptTime, prevScriptTime, respawnTimer, ghostTimer, fireAccumulator;
+    private final Autopilot autopilot;
+    private Texture relicTexture;
+    private float time, scriptTime, prevScriptTime, respawnTimer, ghostTimer, fireAccumulator, clearedAt = -1;
     private boolean finished;
 
-    public ArenaScreen(String autoplayScriptOrNull) {
+    public ArenaScreen(ArenaFactory factory, String autoplayScriptOrNull) {
+        this.factory = factory;
+        theme = factory.theme();
+        arena = factory.createArena();
+        hero = new Hero(bus, arena, factory.heroSpawnX());
+        hero.setRandom(new RandomXS128(77));
+        gate = new Gate(factory, bus, hero, new RandomXS128(1234));
+        camera = new CameraRig(VW, VH, arena.width());
+        wall = new Texture(Gdx.files.internal(theme.backdrop()), true);
         wall.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+        backdrop = new Backdrop(wall, theme);
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         particles.seedMotes(70, 0, arena.width(), arena.floorY(), VH);
 
         ThothRecord.getInstance().listenTo(bus);
         hitStop.listenTo(bus);
         camera.listenTo(bus);
         poser.listenTo(bus);
+        hud.listenTo(bus);
         new FeedbackFx(particles, arcs, skeleton).listenTo(bus);
         bus.subscribe(SlashStruck.class, e -> {
             skeleton.anchor("shoulder", v);
             lighting.flash(v.x + 70 * e.facing(), v.y, 0.7f);
         });
         bus.subscribe(EnemyHit.class, e -> lighting.flash(e.x(), e.y() + 20, 1f));
+        bus.subscribe(HeroBlocked.class, e -> lighting.flash(e.x(), e.y() + 80, 0.8f));
+        bus.subscribe(BossAttackStarted.class, e -> lighting.flash(e.x(), e.y() + 220, 0.9f));
+        bus.subscribe(RelicGained.class, e -> wrapRelic(e.relicId()));
         bus.subscribe(HeroRespawned.class, e -> {
             for (BandageRope rope : ropes) rope.reset();
             clips.stop();
@@ -138,11 +178,25 @@ public final class ArenaScreen extends ScreenAdapter {
             stats = new AutoplayStats();
             stats.listenTo(bus);
             script.shots().listenTo(bus);
+            autopilot = script.autopilot() ? new Autopilot() : null;
+            if (autopilot != null) ThothRecord.getInstance().setDemoInvincible(true);
+            bus.subscribe(GateCleared.class, e -> clearedAt = scriptTime);
         } else {
             script = null;
             scripted = null;
             stats = null;
+            autopilot = null;
         }
+        gate.start();
+    }
+
+    /** Wraps the relic onto the prince's puppet: the Decorator's effect made visible. */
+    private void wrapRelic(String relicId) {
+        if (!ScaleOfSobek.ID.equals(relicId) || relicTexture != null) return;
+        relicTexture = RelicArt.scaleOfSobek();
+        TextureRegion region = new TextureRegion(relicTexture);
+        region.flip(false, true);
+        skeleton.attach("body", new PieceSprite(new PieceDef("relic_" + relicId, "body", null, 500, 840, 120, 120, 3), region));
     }
 
     @Override
@@ -153,6 +207,8 @@ public final class ArenaScreen extends ScreenAdapter {
         readInput(realDt);
 
         hero.update(inputLatch.next(input, dt > 0), dt);
+        gate.update(dt);
+        List<Enemy> enemies = gate.enemies();
         for (Enemy e : enemies) e.update(dt);
         combat.resolve(hero, enemies);
         if (hero.isDead()) {
@@ -164,6 +220,7 @@ public final class ArenaScreen extends ScreenAdapter {
         }
 
         poseHero(dt);
+        poseBoss(dt);
         updateEffects(dt, realDt);
         buildLights();
 
@@ -180,6 +237,10 @@ public final class ArenaScreen extends ScreenAdapter {
         if (script != null) {
             prevScriptTime = scriptTime;
             scriptTime += realDt;
+            if (autopilot != null) {
+                autopilot.drive(hero, gate.enemies(), realDt, input);
+                return;
+            }
             scripted.sample(prevScriptTime, scriptTime, input);
             for (ScriptAction action : scripted.windowActionsDue(prevScriptTime, scriptTime)) {
                 if (action == ScriptAction.RESIZE_SMALL) Gdx.graphics.setWindowedMode(1000, 700);
@@ -216,6 +277,19 @@ public final class ArenaScreen extends ScreenAdapter {
         }
     }
 
+    private void poseBoss(float dt) {
+        Boss boss = gate.boss();
+        if (boss == null) return;
+        bossSkeleton.resetPose();
+        bossPoser.pose(boss, dt);
+        bossSkeleton.setPlacement(boss.x(), boss.y(), BossPoser.artFacing(boss.body()), bossPoser.squashX(), bossPoser.squashY());
+        bossSkeleton.update();
+    }
+
+    private boolean bossVisible(Boss boss) {
+        return boss != null && boss.isAlive() && !boss.body().submerged;
+    }
+
     private void updateEffects(float dt, float realDt) {
         fireAccumulator += dt * 60;
         while (fireAccumulator >= 1) {
@@ -226,6 +300,7 @@ public final class ArenaScreen extends ScreenAdapter {
         arcs.update(dt);
         afterimages.update(dt);
         lighting.update(dt);
+        hud.update(realDt);
         ThothRecord.getInstance().addPlayTime(realDt);
         camera.update(realDt, hero.body().x, hero.facing(), hero.body().vx);
         camera.apply(cam);
@@ -236,6 +311,12 @@ public final class ArenaScreen extends ScreenAdapter {
         backdrop.addLights(lights, camera.x(), time, arena.floorY());
         skeleton.anchor("headCenter", v);
         lights.add(v.x, v.y, 270, 1f, 0.78f, 0.45f, 0.85f);
+        Boss boss = gate.boss();
+        if (bossVisible(boss)) {
+            float tele = boss.currentAttack() == null ? 0 : boss.currentAttack().telegraph();
+            bossSkeleton.anchor("eye", v);
+            lights.add(v.x, v.y, 260, 0.4f, 1f, 0.9f, 0.8f + 0.5f * tele);
+        }
         lighting.contribute(lights);
     }
 
@@ -251,16 +332,43 @@ public final class ArenaScreen extends ScreenAdapter {
         shapes.setProjectionMatrix(cam.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         backdrop.drawShapes(shapes, arena);
-        for (Enemy e : enemies) if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
+        for (Enemy e : gate.enemies()) {
+            if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
+            else MinionRenderer.draw(shapes, e);
+        }
         particles.drawShards(shapes);
         for (BandageRope rope : ropes) rope.draw(shapes);
         shapes.end();
 
         batch.begin();
         particles.drawNormal(batch, soft);
+        if (gate.boss() != null) {
+            float dim = gate.boss().isAlive() ? 1 : 0.55f;
+            batch.setColor(dim, dim, dim, 1);
+            bossSkeleton.draw(batch);
+        }
         batch.setColor(Color.WHITE);
         skeleton.draw(batch);
         batch.end();
+
+        drawWater();
+    }
+
+    /** Water goes over the boss and the prince's feet so a dive really vanishes under the surface. */
+    private void drawWater() {
+        Boss boss = gate.boss();
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        if (theme.water()) WaterStrip.draw(shapes, arena, time);
+        if (boss != null) {
+            if (boss.isAlive() && boss.body().submerged) {
+                boolean lurking = boss.currentAttack() instanceof SubmergeErupt dive && dive.lurking();
+                WaterStrip.drawRipples(shapes, boss.x(), arena.floorY(), time, lurking ? 1 : 0.35f);
+            }
+            boss.hazards().forEach(h -> WaterStrip.drawWave(shapes, h));
+        }
+        shapes.end();
     }
 
     private void drawGlow() {
@@ -281,6 +389,7 @@ public final class ArenaScreen extends ScreenAdapter {
             batch.setColor(1f, 0.6f, 0.2f, 0.22f * flicker);
             batch.draw(soft, v.x - 40, v.y - 40, 80, 80);
         }
+        drawBossGlow(flicker);
         afterimages.draw(batch);
         batch.end();
         batch.setColor(Color.WHITE);
@@ -295,18 +404,39 @@ public final class ArenaScreen extends ScreenAdapter {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
     }
 
+    /** Sobek's teal eye (brighter while he winds up) and a white hit flash over his puppet. Additive batch. */
+    private void drawBossGlow(float flicker) {
+        Boss boss = gate.boss();
+        if (!bossVisible(boss)) return;
+        float tele = boss.currentAttack() == null ? 0 : boss.currentAttack().telegraph();
+        bossSkeleton.anchor("eye", v);
+        float core = 22 + 26 * tele, halo = 90 + 70 * tele;
+        batch.setColor(0.4f, 1f, 0.9f, 0.95f * flicker);
+        batch.draw(soft, v.x - core / 2, v.y - core / 2, core, core);
+        batch.setColor(0.3f, 0.95f, 0.85f, (0.25f + 0.35f * tele) * flicker);
+        batch.draw(soft, v.x - halo / 2, v.y - halo / 2, halo, halo);
+        if (boss.flash() > 0) {
+            batch.setColor(1, 1, 1, Math.min(1, boss.flash() / 0.1f) * 0.7f);
+            bossSkeleton.draw(batch);
+        }
+    }
+
     private void drawOverlay() {
         batch.setProjectionMatrix(screenProj);
         batch.begin();
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
-        font.setColor(0.95f, 0.82f, 0.55f, 1);
-        font.draw(batch, "WRAPPED  -  milestone 1 test arena", 20, VH - 18);
-        font.setColor(0.8f, 0.75f, 0.65f, 1);
-        font.draw(batch, "A/D move   SPACE jump   J slash (S+J in the air = pogo)   K dash   F11 fullscreen", 20, VH - 42);
-        font.draw(batch, "state " + hero.state().id() + "    HP " + hero.health() + "/5    deaths " + ThothRecord.getInstance().deaths()
-                + "    " + Gdx.graphics.getFramesPerSecond() + " fps", 20, VH - 66);
+        String title = "WRAPPED  ·  GATE OF " + factory.gateName();
+        font.setColor(0.95f, 0.82f, 0.55f, 0.85f);
+        layout.setText(font, title);
+        font.draw(batch, title, (VW - layout.width) / 2, VH - 18);
+        font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
+        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   F11 fullscreen    "
+                + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
+
+        shapes.setProjectionMatrix(screenProj);
+        hud.draw(batch, shapes, hero, gate.boss(), ThothRecord.getInstance());
     }
 
     private void runAutoplayChecks() {
@@ -315,7 +445,8 @@ public final class ArenaScreen extends ScreenAdapter {
             PixmapIO.writePNG(Gdx.files.local("../shots/" + script.name() + "/" + label + ".png"), pm, 6, true);
             pm.dispose();
         }
-        if (!finished && scriptTime >= script.endTime()) {
+        boolean done = scriptTime >= script.endTime() || (clearedAt >= 0 && scriptTime >= clearedAt + CLEARED_LINGER);
+        if (!finished && done) {
             finished = true;
             System.out.println("AUTOPLAY " + script.name() + " " + stats.summary());
             Gdx.app.exit();
@@ -337,5 +468,6 @@ public final class ArenaScreen extends ScreenAdapter {
         soft.dispose();
         vignette.dispose();
         wall.dispose();
+        if (relicTexture != null) relicTexture.dispose();
     }
 }

@@ -1,10 +1,15 @@
 package com.wrapped.debug;
 
 import com.wrapped.combat.SlashKind;
+import com.wrapped.events.Events.BossAppeared;
+import com.wrapped.events.Events.BossAttackStarted;
+import com.wrapped.events.Events.BossPhaseChanged;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.HeroDashed;
 import com.wrapped.events.Events.HeroHurt;
+import com.wrapped.events.Events.RelicGained;
 import com.wrapped.events.Events.SlashStruck;
+import com.wrapped.events.Events.WaveStarted;
 
 import java.util.List;
 
@@ -25,6 +30,7 @@ public final class AutoplayScripts {
 
     public static AutoplayScript byName(String name) {
         if ("m1".equals(name)) return m1();
+        if ("m2".equals(name)) return m2();
         throw new IllegalArgumentException("unknown autoplay script '" + name + "'");
     }
 
@@ -53,7 +59,24 @@ public final class AutoplayScripts {
                 .afterFirst(SlashStruck.class, e -> e.kind() == SlashKind.DOWNWARD, 0.03f, "down-slash")
                 .afterFirst(HeroHurt.class, e -> true, 0.05f, "hurt")
                 .atTime(9.6f, "resized");
-        return new AutoplayScript("m1", steps, shots, 10.5f);
+        return new AutoplayScript("m1", "training", steps, shots, 10.5f, false);
+    }
+
+    /** Milestone 2 showcase: the autopilot clears Sobek's gate (waves, three boss phases, relic) without dying. */
+    public static AutoplayScript m2() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(WaveStarted.class, e -> e.index() == 1, 0.5f, "wave1")
+                .afterFirst(WaveStarted.class, e -> e.index() == 2, 1.2f, "wave2")
+                .afterFirst(BossAppeared.class, e -> true, 1.0f, "boss-appears")
+                .afterFirst(BossAttackStarted.class, e -> "lunge_bite".equals(e.attack()), 0.3f, "telegraph")
+                .afterFirst(BossAttackStarted.class, e -> "lunge_bite".equals(e.attack()), 0.7f, "lunge")
+                .afterFirst(BossPhaseChanged.class, e -> "DROWNING".equals(e.phase()), 0.8f, "phase-2")
+                .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 0.95f, "lurking")
+                .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 1.2f, "erupt")
+                .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 0.8f, "water-wave")
+                .afterFirst(BossPhaseChanged.class, e -> "ENRAGED".equals(e.phase()), 0.8f, "enraged")
+                .afterFirst(RelicGained.class, e -> true, 0.6f, "relic");
+        return new AutoplayScript("m2", "sobek", List.of(), shots, 90f, true);
     }
 
     private static ScriptStep tap(float at, ScriptAction action) {
