@@ -42,13 +42,21 @@ public final class RoomLoader {
             float[] at = v.get("at").asFloatArray();
             return new PropDef(v.getString("art"), at[0], at[1]);
         });
+        List<BreakableDef> breakables = list(root, "breakables", v -> {
+            float[] r = v.get("rect").asFloatArray();
+            return new BreakableDef(v.getString("id"), r[0], r[1], r[2], r[3], v.getInt("hp", 3));
+        });
+        List<PickupDef> pickups = list(root, "pickups", v -> {
+            float[] at = v.get("at").asFloatArray();
+            return new PickupDef(v.getString("id"), v.getString("type"), at[0], at[1]);
+        });
         Map<String, EntryDef> entries = new LinkedHashMap<>();
         for (JsonValue e : root.get("entries")) {
             float[] at = e.get("at").asFloatArray();
             entries.put(e.name, new EntryDef(at[0], at[1], e.getFloat("boostVy", 0)));
         }
         return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
-                Collections.unmodifiableMap(entries), spawns, props);
+                Collections.unmodifiableMap(entries), spawns, props, breakables, pickups);
     }
 
     public static RegionDef parseRegion(String json) {

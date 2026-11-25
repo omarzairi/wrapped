@@ -95,6 +95,14 @@ public final class Events {
     public record AkhFaded(float x, float y) implements GameEvent {
     }
 
+    /** A cracked secret wall gave way. */
+    public record WallBroken(String id) implements GameEvent {
+    }
+
+    /** The prince picked up an Ankh Shard. */
+    public record ShardGained(String id) implements GameEvent {
+    }
+
     /** The prince arrived in a room (by a door, at the start, or by respawning) at the named entry. */
     public record RoomEntered(String room, String entry) implements GameEvent {
     }

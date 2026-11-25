@@ -226,6 +226,11 @@ public final class Hero {
         return stats;
     }
 
+    /** Restores health, never past the maximum. */
+    public void heal(int amount) {
+        health = Math.min(stats.maxHealth(), health + amount);
+    }
+
     /** Swaps in decorated stats (a relic was gained); current health is capped at the new maximum. */
     public void setStats(HeroStats stats) {
         this.stats = stats;

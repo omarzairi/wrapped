@@ -42,6 +42,7 @@ public final class World {
             return;
         }
         if (hero.isDead()) return;
+        stage.collectPickups(hero);
         ExitDef exit = stage.exitFor(hero.body());
         if (exit != null) {
             pendingExit = exit;
@@ -59,7 +60,7 @@ public final class World {
         if (pendingRespawn) {
             pendingRespawn = false;
             RegionDef region = catalog.region();
-            stage = new RoomStage(catalog.room(region.startRoom()), factory, rng);
+            stage = new RoomStage(catalog.room(region.startRoom()), factory, rng, events);
             EntryDef entry = stage.def().entries().get(region.startEntry());
             hero.respawnAt(stage.arena(), entry.x(), entry.y());
             events.publish(new RoomEntered(region.startRoom(), region.startEntry()));
@@ -71,7 +72,7 @@ public final class World {
 
     /** Enters a room through an entry, keeping the prince's speed; an entry's boost lifts an upward arrival. */
     private void arrive(String room, String entryName) {
-        stage = new RoomStage(catalog.room(room), factory, rng);
+        stage = new RoomStage(catalog.room(room), factory, rng, events);
         EntryDef entry = stage.def().entries().get(entryName);
         hero.enterRoom(stage.arena(), entry.x(), entry.y());
         if (entry.boostVy() > 0) hero.body().vy = Math.max(hero.body().vy, entry.boostVy());

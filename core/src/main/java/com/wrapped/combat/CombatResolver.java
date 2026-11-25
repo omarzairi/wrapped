@@ -44,7 +44,7 @@ public final class CombatResolver {
         boolean contactHurts = !hero.state().ignoresBodyContact();
         for (Enemy enemy : enemies) {
             if (enemy instanceof Boss boss) resolveBoss(hero, boss);
-            if (contactHurts && enemy.isTangible() && heroBox.overlaps(enemy.hurtbox(hurtbox))) hero.hurt(enemy.contactDamage(), enemy.x());
+            if (contactHurts && enemy.contactDamage() > 0 && enemy.isTangible() && heroBox.overlaps(enemy.hurtbox(hurtbox))) hero.hurt(enemy.contactDamage(), enemy.x());
         }
     }
 
