@@ -140,6 +140,22 @@ class GateTest {
     }
 
     @Test
+    void aBossKilledAfterTheHeroDiedStaysCleared() {
+        gate.start();
+        clearWaves();
+        step(2.7f);
+        hero.hurt(99, hero.body().x + 10);
+        assertTrue(hero.isDead());
+        gate.boss().takeHit(gate.boss().maxHp(), 1);
+        step(0.1f);
+        assertTrue(gate.cleared(), "a bolt still in flight landed the last hit");
+        hero.respawn();
+        step(0.1f);
+        assertTrue(gate.cleared(), "a gate cleared by a posthumous hit is not restarted");
+        assertEquals(3, events.count(WaveStarted.class), "no wave 1 again");
+    }
+
+    @Test
     void respawningTrainingDummiesStayAndNeverClearTheGate() {
         TrainingArenaFactory training = new TrainingArenaFactory();
         Hero trainee = new Hero(bus, training.createArena(), training.heroSpawnX());
