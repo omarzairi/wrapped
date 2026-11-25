@@ -39,6 +39,11 @@ public final class DummyEnemy implements Enemy {
     }
 
     @Override
+    public boolean respawns() {
+        return true;
+    }
+
+    @Override
     public Rectangle hurtbox(Rectangle out) {
         return out.set(x - WIDTH / 2, floorY, WIDTH, HEIGHT);
     }

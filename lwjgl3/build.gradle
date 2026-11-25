@@ -15,4 +15,7 @@ tasks.named('run') {
     if (project.hasProperty('autoplay')) {
         systemProperty 'wrapped.autoplay', project.property('autoplay')
     }
+    if (project.hasProperty('gate')) {
+        systemProperty 'wrapped.gate', project.property('gate')
+    }
 }

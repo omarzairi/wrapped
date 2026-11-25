@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.GameConfig;
 import com.wrapped.fx.LightField;
 import com.wrapped.fx.Noise;
+import com.wrapped.gate.ArenaTheme;
 import com.wrapped.world.Arena;
 import com.wrapped.world.Platform;
 
@@ -19,10 +20,12 @@ public final class Backdrop {
     private static final float[] BRAZIERS = {260, 1250, 2150};
 
     private final Texture wall;
+    private final ArenaTheme theme;
     private final float[] floorTones = new float[97];
 
-    public Backdrop(Texture wall) {
+    public Backdrop(Texture wall, ArenaTheme theme) {
         this.wall = wall;
+        this.theme = theme;
         RandomXS128 rng = new RandomXS128(11);
         for (int i = 0; i < floorTones.length; i++) floorTones[i] = 0.75f + rng.nextFloat() * 0.4f;
     }
@@ -37,7 +40,7 @@ public final class Backdrop {
 
     public void draw(SpriteBatch batch, float cameraX) {
         float left = wallLeft(cameraX), w = SRC_W * SCALE, h = SRC_H * SCALE;
-        batch.setColor(0.9f, 0.88f, 0.92f, 1);
+        batch.setColor(0.9f * theme.tintR(), 0.88f * theme.tintG(), 0.92f * theme.tintB(), 1);
         batch.draw(wall, left, BOTTOM, w, h);
         batch.draw(wall, left + w, BOTTOM, w, h, 0, 0, wall.getWidth(), wall.getHeight(), true, false);
         batch.setColor(1, 1, 1, 1);

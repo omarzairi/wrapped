@@ -10,6 +10,7 @@ import com.wrapped.anim.rig.PieceDef;
 import com.wrapped.anim.rig.RigDefinition;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,7 +26,8 @@ public final class Skeleton {
     private final Bone root;
     private final Map<String, Bone> bones;
     private final Map<String, AnchorDef> anchors;
-    private final List<PieceSprite> drawOrder;
+    private final List<PieceSprite> drawOrder = new ArrayList<>();
+    private final List<PieceSprite> drawOrderView = Collections.unmodifiableList(drawOrder);
     private final Affine2 placement = new Affine2();
 
     private Skeleton(RigDefinition def, Bone root, Map<String, Bone> bones, Map<String, AnchorDef> anchors) {
@@ -33,10 +35,24 @@ public final class Skeleton {
         this.root = root;
         this.bones = bones;
         this.anchors = anchors;
-        List<PieceSprite> pieces = new ArrayList<>();
-        root.collectPieces(pieces);
-        pieces.sort(Comparator.comparingInt(PieceSprite::z));
-        this.drawOrder = List.copyOf(pieces);
+        rebuildDrawOrder();
+    }
+
+    /** Collects every piece in the tree, back to front by z; equal z keeps tree order. */
+    private void rebuildDrawOrder() {
+        drawOrder.clear();
+        root.collectPieces(drawOrder);
+        drawOrder.sort(Comparator.comparingInt(PieceSprite::z));
+    }
+
+    /** Adds a piece to a bone at runtime (a relic on the hero); a piece whose name is already present is ignored. */
+    public void attach(String boneName, PieceSprite piece) {
+        Bone bone = bone(boneName);
+        for (PieceSprite existing : drawOrder) {
+            if (existing.name().equals(piece.name())) return;
+        }
+        bone.add(piece);
+        rebuildDrawOrder();
     }
 
     public static Skeleton build(RigDefinition def, Function<String, TextureRegion> regionForImage) {
@@ -88,7 +104,7 @@ public final class Skeleton {
     }
 
     public List<PieceSprite> piecesInDrawOrder() {
-        return drawOrder;
+        return drawOrderView;
     }
 
     public void draw(Batch batch) {

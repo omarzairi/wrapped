@@ -22,6 +22,25 @@ class PhysicsTest {
     }
 
     @Test
+    void ceilingStopsTheHeadAndKillsUpwardSpeed() {
+        Arena roofed = new Arena(2000, 100, 50, 700, List.of());
+        Body b = body(1000, 590);
+        b.vy = 1500;
+        Physics.move(b, roofed, DT);
+        assertEquals(600f, b.y, 1e-3, "head pinned at the ceiling");
+        assertEquals(0f, b.vy);
+        assertFalse(b.grounded);
+    }
+
+    @Test
+    void arenaWithoutCeilingIsOpenAbove() {
+        Body b = body(1000, 5000);
+        b.vy = 600;
+        Physics.move(b, arena, DT);
+        assertEquals(5010f, b.y, 1e-3);
+    }
+
+    @Test
     void landsOnFloorAndReportsLanding() {
         Body b = body(1000, 105);
         b.vy = -600;

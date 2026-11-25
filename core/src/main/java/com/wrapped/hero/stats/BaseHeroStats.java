@@ -1,0 +1,26 @@
+package com.wrapped.hero.stats;
+
+import com.wrapped.hero.HeroTuning;
+
+/** The unwrapped mummy prince: the concrete component every relic decorates. */
+public final class BaseHeroStats implements HeroStats {
+    @Override
+    public int maxHealth() {
+        return HeroTuning.MAX_HEALTH;
+    }
+
+    @Override
+    public float blockChance() {
+        return 0f;
+    }
+
+    @Override
+    public String description() {
+        return "Mummy Prince";
+    }
+
+    @Override
+    public boolean hasRelic(String id) {
+        return false;
+    }
+}

@@ -83,7 +83,8 @@ class AutoplayHarnessTest {
         bus.publish(new EnemyHit(0, 0, 1, false));
         bus.publish(new SlashStarted(SlashKind.DOWNWARD));
         bus.publish(new EnemyHit(0, 0, 1, true));
-        assertEquals("enemyHits=2 kills=1 pogos=1 heroHurts=0 deaths=0", stats.summary());
+        String summary = stats.summary();
+        assertTrue(summary.startsWith("enemyHits=2 kills=1 pogos=1 heroHurts=0 deaths=0 bossHits=0 gateCleared=0 relics="), summary);
     }
 
     @Test

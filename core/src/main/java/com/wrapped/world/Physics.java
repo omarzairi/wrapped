@@ -21,6 +21,10 @@ public final class Physics {
         boolean wasGrounded = b.grounded;
         float prevY = b.y;
         b.y += b.vy * dt;
+        if (b.y + b.height > a.ceilingY()) {
+            b.y = a.ceilingY() - b.height;
+            if (b.vy > 0) b.vy = 0;
+        }
 
         Float surface = null;
         if (b.vy <= 0) {
