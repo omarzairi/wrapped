@@ -14,6 +14,8 @@ import com.wrapped.spell.SunLance;
 
 /** Draws the prince's projectiles: a solid scarab body in the scene, then their light, trails and the Eye of Ra in the glow pass. */
 public final class SpellRenderer {
+    private static final float EYE_ABOVE = 150;
+
     private SpellRenderer() {
     }
 
@@ -95,27 +97,38 @@ public final class SpellRenderer {
         batch.draw(soft, l.x() + l.facing() * len * 0.3f - 22, l.y() - 22, 44, 44);
     }
 
+    /**
+     * The beam as a tube of overlapping soft lights (soft, round ends for free): a wide gold haze, a hot core,
+     * a flare at the source and bright tips at the two sweeping ends.
+     */
     private static void beamGlow(SpriteBatch batch, Texture soft, EyeOfRaBeam beam, float time) {
-        float fade = beamFade(beam), half = beam.halfWidth() * 1.25f, x = beam.x(), y = beam.y();
-        float throb = 0.9f + 0.1f * MathUtils.sin(time * 50);
-        batch.setColor(1f, 0.62f, 0.2f, 0.5f * fade);
-        batch.draw(soft, x - half, y - 170, half * 2, 340);
-        batch.setColor(1f, 0.86f, 0.5f, 0.85f * fade * throb);
-        batch.draw(soft, x - half, y - 70, half * 2, 140);
-        batch.setColor(1f, 1f, 0.92f, fade);
-        batch.draw(soft, x - half * 0.95f, y - 22, half * 1.9f, 44);
-        batch.setColor(1f, 0.9f, 0.6f, 0.9f * fade);
-        batch.draw(soft, x - 170, y - 170, 340, 340);
+        float fade = beamFade(beam), half = beam.halfWidth(), x = beam.x(), y = beam.y();
+        float throb = 0.85f + 0.15f * MathUtils.sin(time * 50);
+        batch.setColor(1f, 0.6f, 0.2f, 0.14f * fade);
+        for (float dx = -half; dx <= half; dx += 36) batch.draw(soft, x + dx - 100, y - 100, 200, 200);
+        batch.setColor(1f, 0.9f, 0.65f, 0.3f * fade * throb);
+        for (float dx = -half; dx <= half; dx += 14) batch.draw(soft, x + dx - 30, y - 30, 60, 60);
+        batch.setColor(1f, 0.9f, 0.6f, 0.8f * fade * throb);
+        batch.draw(soft, x - 90, y - 90, 180, 180);
+        for (int side = -1; side <= 1; side += 2) {
+            batch.setColor(1f, 0.95f, 0.8f, fade);
+            batch.draw(soft, x + side * half - 60, y - 60, 120, 120);
+        }
     }
 
     private static float beamFade(EyeOfRaBeam beam) {
         return MathUtils.clamp((EyeOfRaBeam.LIFE - beam.age()) / 0.35f, 0, 1);
     }
 
-    /** Glow pass (filled ShapeRenderer, additive): the Eye of Ra glyph burning at the beam's source. */
+    /** Glow pass (filled ShapeRenderer, additive): the beam's thin white-hot core, and the Eye of Ra glyph burning above the prince. */
     public static void drawGlowShapes(ShapeRenderer s, Projectiles projectiles, float time) {
         projectiles.forEach(p -> {
-            if (p instanceof EyeOfRaBeam beam) drawEye(s, beam.x(), beam.y(), beamFade(beam), time);
+            if (p instanceof EyeOfRaBeam beam) {
+                float fade = beamFade(beam), half = beam.halfWidth();
+                s.setColor(1f, 1f, 0.92f, fade);
+                s.rectLine(beam.x() - half * 0.97f, beam.y(), beam.x() + half * 0.97f, beam.y(), 5 + 2 * MathUtils.sin(time * 70));
+                drawEye(s, beam.x(), beam.y() + EYE_ABOVE, fade, time);
+            }
         });
     }
 
