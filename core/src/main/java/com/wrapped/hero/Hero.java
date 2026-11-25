@@ -100,15 +100,18 @@ public final class Hero {
         }
         health = Math.max(0, health - damage);
         invulnerableTimer = INVULNERABLE_AFTER_HURT;
-        float away = body.x == sourceX ? -facing : Math.signum(body.x - sourceX);
-        body.vx = away * HURT_KNOCKBACK_X;
-        body.vy = HURT_KNOCKBACK_Y;
-        body.grounded = false;
+        boolean knockedBack = health == 0 || !state.resistsKnockback();
+        if (knockedBack) {
+            float away = body.x == sourceX ? -facing : Math.signum(body.x - sourceX);
+            body.vx = away * HURT_KNOCKBACK_X;
+            body.vy = HURT_KNOCKBACK_Y;
+            body.grounded = false;
+        }
         events.publish(new HeroHurt(damage, health, body.x, body.y));
         if (health == 0) {
             events.publish(new HeroDied(body.x, body.y));
             changeState(new DeadState());
-        } else {
+        } else if (knockedBack) {
             changeState(new BaState());
         }
         return true;
@@ -156,6 +159,7 @@ public final class Hero {
 
     public void changeState(HeroState next) {
         String from = state.id();
+        state.exit(this);
         state = next;
         events.publish(new HeroStateChanged(from, next.id()));
         next.enter(this);

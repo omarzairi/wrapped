@@ -14,6 +14,9 @@ public final class HeroTuning {
     public static final int MAX_HEALTH = 5;
     public static final int MAX_KA = 3, KA_HITS_PER_CHARGE = 2;
     public static final float BOLT_RECOIL = 120, BOLT_OFFSET_X = 50, BOLT_OFFSET_Y = 85;
+    public static final float AKH_AWAKEN = 0.6f, AKH_RADIANT = 6.0f, AKH_FINISHER = 1.0f;
+    public static final float AKH_HOVER = 70, AKH_HOVER_BOB = 8, AKH_HOVER_STIFFNESS = 10, AKH_SPEED_FACTOR = 0.8f;
+    public static final float AKH_BOLT_EVERY = 0.11f, AKH_LANCE_EVERY = 0.5f, AKH_BOLT_SPREAD = 0.22f, AKH_CHEST_Y = 95;
     public static final float HURT_STUN = 0.4f, INVULNERABLE_AFTER_HURT = 1.0f, HURT_KNOCKBACK_X = 380, HURT_KNOCKBACK_Y = 420;
 
     private HeroTuning() {

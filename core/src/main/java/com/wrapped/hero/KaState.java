@@ -42,6 +42,10 @@ public final class KaState implements HeroState {
         boolean facingLocked = slash != null && slash.elapsed() < SLASH_WINDUP + SLASH_STRIKE;
         if (dir != 0 && !facingLocked) hero.setFacing(dir);
 
+        if (input.ultPressed && hero.sun().isFull()) {
+            hero.changeState(new AkhState());
+            return;
+        }
         if (input.dashPressed && hero.canDash()) {
             hero.changeState(new SheutState());
             return;
