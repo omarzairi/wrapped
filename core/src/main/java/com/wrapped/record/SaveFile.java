@@ -1,9 +1,9 @@
 package com.wrapped.record;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 
 /** Memento caretaker: keeps the latest snapshot on disk without knowing what is inside it. */
@@ -14,11 +14,18 @@ public final class SaveFile {
         this.file = file;
     }
 
-    public void write(RunMemento memento) {
+    /**
+     * Writes the snapshot through a temporary file and a move, so a crash mid-write never leaves a half-written save.
+     * Returns false (and keeps the old save) when the disk refuses: a failed save must never crash the game.
+     */
+    public boolean write(RunMemento memento) {
         try {
-            Files.writeString(file, memento.toJson());
+            Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+            Files.writeString(temp, memento.toJson());
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            return true;
         } catch (IOException e) {
-            throw new UncheckedIOException("could not save to " + file, e);
+            return false;
         }
     }
 

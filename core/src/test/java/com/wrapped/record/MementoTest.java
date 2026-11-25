@@ -79,6 +79,12 @@ class MementoTest {
     }
 
     @Test
+    void failedWriteReportsFalseInsteadOfCrashing() {
+        SaveFile nowhere = new SaveFile(dir.resolve("no_such_folder").resolve("wrapped-save.json"));
+        assertFalse(nowhere.write(playedRun().save()), "a save that cannot be written must not crash the game");
+    }
+
+    @Test
     void missingSaveIsEmpty() {
         assertTrue(new SaveFile(dir.resolve("none.json")).read().isEmpty());
     }
