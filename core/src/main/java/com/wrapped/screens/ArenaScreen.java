@@ -66,6 +66,7 @@ import com.wrapped.render.DummyRenderer;
 import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
+import com.wrapped.render.MinionSprites;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Arena;
@@ -97,6 +98,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final BossPoser bossPoser;
     private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
     private final SlashArcs arcs = new SlashArcs();
+    private final MinionSprites minionSprites = new MinionSprites();
     private final HitStop hitStop = new HitStop();
     private final SlowMotion slowMotion = new SlowMotion();
     private final CameraRig camera;
@@ -288,7 +290,7 @@ public final class ArenaScreen extends ScreenAdapter {
         backdrop.drawShapes(shapes, arena);
         for (Enemy e : gate.enemies()) {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
-            else MinionRenderer.draw(shapes, e);
+            else if (!minionSprites.draws(e)) MinionRenderer.draw(shapes, e);
         }
         SpellRenderer.drawShapes(shapes, hero.projectiles(), time);
         particles.drawShards(shapes);
@@ -297,6 +299,7 @@ public final class ArenaScreen extends ScreenAdapter {
 
         batch.begin();
         particles.drawNormal(batch, soft);
+        for (Enemy e : gate.enemies()) minionSprites.draw(batch, e);
         if (gate.boss() != null && bossSkeleton != null) {
             float dim = gate.boss().isAlive() ? 1 : 0.55f;
             batch.setColor(dim, dim, dim, 1);
@@ -433,5 +436,6 @@ public final class ArenaScreen extends ScreenAdapter {
         vignette.dispose();
         wall.dispose();
         heroView.dispose();
+        minionSprites.dispose();
     }
 }

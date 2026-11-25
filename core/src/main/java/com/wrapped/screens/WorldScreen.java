@@ -56,6 +56,7 @@ import com.wrapped.render.DummyRenderer;
 import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
+import com.wrapped.render.MinionSprites;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SpellRenderer;
@@ -102,6 +103,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final HeroView heroView = new HeroView(rigAssets);
     private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
     private final SlashArcs arcs = new SlashArcs();
+    private final MinionSprites minionSprites = new MinionSprites();
     private final HitStop hitStop = new HitStop();
     private final SlowMotion slowMotion = new SlowMotion();
     private final CameraRig camera = new CameraRig(VW, VH, VW);
@@ -317,7 +319,7 @@ public final class WorldScreen extends ScreenAdapter {
         for (PropDef p : def.props()) PropRenderer.draw(shapes, p);
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
-            else MinionRenderer.draw(shapes, e);
+            else if (!minionSprites.draws(e)) MinionRenderer.draw(shapes, e);
         }
         SpellRenderer.drawShapes(shapes, hero.projectiles(), time);
         particles.drawShards(shapes);
@@ -326,6 +328,7 @@ public final class WorldScreen extends ScreenAdapter {
 
         batch.begin();
         particles.drawNormal(batch, soft);
+        for (Enemy e : world.stage().enemies()) minionSprites.draw(batch, e);
         batch.setColor(Color.WHITE);
         heroView.drawPuppet(batch);
         batch.end();
@@ -463,6 +466,7 @@ public final class WorldScreen extends ScreenAdapter {
         soft.dispose();
         vignette.dispose();
         heroView.dispose();
+        minionSprites.dispose();
         for (Texture t : textures.values()) if (t != null) t.dispose();
     }
 }
