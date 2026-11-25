@@ -10,6 +10,7 @@ import com.wrapped.spell.EyeOfRaBeam;
 import com.wrapped.spell.SunBolt;
 import com.wrapped.spell.SunLance;
 import com.wrapped.world.Body;
+import com.wrapped.world.Platform;
 
 import static com.wrapped.hero.HeroTuning.AIR_ACCEL;
 import static com.wrapped.hero.HeroTuning.AKH_AWAKEN;
@@ -52,10 +53,21 @@ public final class AkhState implements HeroState {
         hero.clearJumpBuffer();
         Body body = hero.body();
         startY = body.y;
-        hoverY = Math.min(body.y + AKH_HOVER, hero.arena().ceilingY() - body.height);
+        hoverY = Math.min(groundBelow(hero) + AKH_HOVER, hero.arena().ceilingY() - body.height);
         body.vx = body.vy = 0;
         body.grounded = false;
         hero.events().publish(new AkhAwakened(body.x, body.y));
+    }
+
+    /** The floor, or the top of the platform he is over, so the form hovers just off the ground wherever it is called. */
+    private static float groundBelow(Hero hero) {
+        Body body = hero.body();
+        float ground = hero.arena().floorY();
+        for (Platform p : hero.arena().platforms()) {
+            boolean over = body.x >= p.left() && body.x <= p.right() && p.top() <= body.y + 1;
+            if (over && p.top() > ground) ground = p.top();
+        }
+        return ground;
     }
 
     @Override

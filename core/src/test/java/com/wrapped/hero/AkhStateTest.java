@@ -8,7 +8,11 @@ import com.wrapped.events.Events.SpellCast;
 import com.wrapped.spell.HeroProjectile;
 import com.wrapped.spell.ProjectileKind;
 import com.wrapped.testutil.HeroHarness;
+import com.wrapped.world.Arena;
+import com.wrapped.world.Platform;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static com.wrapped.testutil.HeroHarness.DT;
 import static com.wrapped.testutil.HeroHarness.input;
@@ -106,6 +110,26 @@ class AkhStateTest {
         h.idle(HeroTuning.AKH_AWAKEN);
         assertEquals(startY + HeroTuning.AKH_HOVER, h.hero.body().y, 4);
         assertEquals(AkhState.Phase.RADIANT, akh().phase());
+    }
+
+    @Test
+    void ultInMidAirSettlesToHoverAboveTheGround() {
+        fillSun();
+        h.hero.body().y = h.arena.floorY() + 400;
+        h.hero.body().grounded = false;
+        h.hold(ult(), DT);
+        h.idle(HeroTuning.AKH_AWAKEN + 0.3f);
+        assertEquals(HeroTuning.AKH_HOVER, h.hero.body().y - h.arena.floorY(), 12, "hovers just off the ground, not where he awoke");
+    }
+
+    @Test
+    void ultAbovePlatformHoversOverThePlatform() {
+        HeroHarness onLedge = new HeroHarness(new Arena(4000, 0, 0, List.of(new Platform(800, 1200, 300))), 1000);
+        while (!onLedge.hero.sun().isFull()) onLedge.bus.publish(new EnemyHit(0, 0, 1, false));
+        onLedge.hero.body().y = 300;
+        onLedge.hold(ult(), DT);
+        onLedge.idle(HeroTuning.AKH_AWAKEN + 0.3f);
+        assertEquals(300 + HeroTuning.AKH_HOVER, onLedge.hero.body().y, 12);
     }
 
     @Test
