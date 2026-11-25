@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Rectangle;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.BossAttackStarted;
 import com.wrapped.events.Events.BossDefeated;
 import com.wrapped.events.Events.BossHit;
 import com.wrapped.events.Events.BossPhaseChanged;
@@ -74,6 +75,7 @@ public final class Boss implements Enemy {
             currentAttack = phase.attacks().get(nextAttack);
             nextAttack = (nextAttack + 1) % phase.attacks().size();
             currentAttack.start(body, heroX);
+            events.publish(new BossAttackStarted(currentAttack.name(), body.x, body.y));
         }
     }
 

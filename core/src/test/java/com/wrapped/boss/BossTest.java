@@ -3,6 +3,7 @@ package com.wrapped.boss;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Rectangle;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.BossAttackStarted;
 import com.wrapped.events.Events.BossDefeated;
 import com.wrapped.events.Events.BossHit;
 import com.wrapped.events.Events.BossPhaseChanged;
@@ -124,6 +125,15 @@ class BossTest {
         assertFalse(boss.body().submerged);
         step(boss, 1400, 2f);
         assertFalse(boss.attackHitbox(box), "stays harmless after death");
+    }
+
+    @Test
+    void attackStartPublishesEvent() {
+        Boss boss = sobek(new SobekPhaseOne());
+        step(boss, 1400, 1.0f);
+        assertNotNull(boss.currentAttack());
+        assertEquals(1, events.count(BossAttackStarted.class));
+        assertEquals(boss.currentAttack().name(), events.last(BossAttackStarted.class).attack());
     }
 
     @Test

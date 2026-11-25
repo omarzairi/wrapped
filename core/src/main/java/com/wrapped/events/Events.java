@@ -53,6 +53,10 @@ public final class Events {
     public record BossPhaseChanged(String phase) implements GameEvent {
     }
 
+    /** The boss began winding up an attack (its telegraph starts now). */
+    public record BossAttackStarted(String attack, float x, float y) implements GameEvent {
+    }
+
     public record BossDefeated(String name) implements GameEvent {
     }
 
