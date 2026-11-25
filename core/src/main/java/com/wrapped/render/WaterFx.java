@@ -21,7 +21,7 @@ import com.wrapped.fx.SurfaceBursts.Burst;
 public final class WaterFx implements Disposable {
     private static final float WIDTH_PER_HAZARD = 2.4f, RISE_TIME = 0.18f, SPLASH_TIME = 0.5f, WHIRL_TILT = 0.36f;
     private final Texture serpent = load("water_serpent"), spikes = load("water_spikes");
-    private final Texture whirl = load("water_whirl"), burst = load("water_burst");
+    private final Texture whirl = load("water_whirl"), burst = load("water_burst"), crescent = load("water_crescent");
     private final Matrix4 saved = new Matrix4(), flat = new Matrix4();
 
     private static Texture load(String name) {
@@ -33,7 +33,19 @@ public final class WaterFx implements Disposable {
     }
 
     public boolean ready() {
-        return serpent != null && spikes != null && whirl != null && burst != null;
+        return serpent != null && spikes != null && whirl != null && burst != null && crescent != null;
+    }
+
+    /** A spat water bolt: a crescent of water, bright edge first, quivering as it flies. */
+    public void drawBolt(SpriteBatch batch, Hazard h) {
+        boolean left = h.vx() < 0;
+        float w = h.width() * 2.3f, ht = w * crescent.getHeight() / crescent.getWidth() * (1 + 0.08f * MathUtils.sin(h.age() * 30));
+        float x = h.x() - w / 2 - (left ? -1 : 1) * w * 0.2f, y = h.y() + h.height() / 2 - ht / 2;
+        batch.setColor(1, 1, 1, 0.95f);
+        batch.draw(crescent, x, y, w, ht, 0, 0, crescent.getWidth(), crescent.getHeight(), left, false);
+        glow(batch, 0.4f);
+        batch.draw(crescent, x, y, w, ht, 0, 0, crescent.getWidth(), crescent.getHeight(), left, false);
+        unglow(batch);
     }
 
     /** One wave: the splash where it was born, then the serpent rising out of the water and a brighter pass over it. */
@@ -101,7 +113,7 @@ public final class WaterFx implements Disposable {
 
     @Override
     public void dispose() {
-        for (Texture t : new Texture[]{serpent, spikes, whirl, burst}) {
+        for (Texture t : new Texture[]{serpent, spikes, whirl, burst, crescent}) {
             if (t != null) t.dispose();
         }
     }

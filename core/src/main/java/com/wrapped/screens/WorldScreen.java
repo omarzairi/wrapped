@@ -61,6 +61,8 @@ import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
+import com.wrapped.boss.Hazards.Hazard;
+import com.wrapped.render.WaterFx;
 import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Ambush;
 import com.wrapped.world.Arena;
@@ -76,6 +78,7 @@ import com.wrapped.world.World;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Plays a region room by room: the {@link World} decides where the prince is, this screen simulates the room,
@@ -104,6 +107,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
     private final SlashArcs arcs = new SlashArcs();
     private final MinionSprites minionSprites = new MinionSprites();
+    private final WaterFx waterFx = new WaterFx();
     private final HitStop hitStop = new HitStop();
     private final SlowMotion slowMotion = new SlowMotion();
     private final CameraRig camera = new CameraRig(VW, VH, VW);
@@ -142,6 +146,7 @@ public final class WorldScreen extends ScreenAdapter {
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
         hud = new Hud(font, null);
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        minionSprites.clipTo(viewport);
 
         ThothRecord.getInstance().listenTo(bus);
         hitStop.listenTo(bus);
@@ -291,7 +296,10 @@ public final class WorldScreen extends ScreenAdapter {
         lights.clear();
         heroView.addLights(lights, hero);
         SpellRenderer.addLights(lights, hero.projectiles());
-        for (Enemy e : world.stage().enemies()) if (e.isAlive() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, 0.55f, 0.95f, 0.85f, 0.6f);
+        for (Enemy e : world.stage().enemies()) {
+            if (e.isTangible() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, 0.55f, 0.95f, 0.85f, 0.6f);
+            if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, 0.4f, 1f, 0.92f, 0.7f));
+        }
         List<PropDef> props = room().props();
         for (int i = 0; i < props.size(); i++) PropRenderer.addLight(lights, props.get(i), time, i);
         lighting.contribute(lights);
@@ -336,7 +344,19 @@ public final class WorldScreen extends ScreenAdapter {
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (WaterDef w : def.water()) WaterStrip.drawSegment(shapes, w.x(), w.surfaceY(), w.width(), time);
+        if (!waterFx.ready()) drawThrown(h -> WaterStrip.drawBolt(shapes, h));
         shapes.end();
+        if (!waterFx.ready()) return;
+        batch.begin();
+        drawThrown(h -> waterFx.drawBolt(batch, h));
+        batch.end();
+    }
+
+    /** What the room's enemies have thrown, drawn over the water. */
+    private void drawThrown(Consumer<Hazard> draw) {
+        for (Enemy e : world.stage().enemies()) {
+            if (e.hazards() != null) e.hazards().forEach(draw);
+        }
     }
 
     /**
@@ -468,6 +488,7 @@ public final class WorldScreen extends ScreenAdapter {
         vignette.dispose();
         heroView.dispose();
         minionSprites.dispose();
+        waterFx.dispose();
         for (Texture t : textures.values()) if (t != null) t.dispose();
     }
 }
