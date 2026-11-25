@@ -30,7 +30,7 @@ import com.wrapped.anim.RigAssets;
 import com.wrapped.anim.Skeleton;
 import com.wrapped.anim.rig.PieceDef;
 import com.wrapped.boss.Boss;
-import com.wrapped.boss.SubmergeErupt;
+import com.wrapped.boss.Stance;
 import com.wrapped.combat.CombatResolver;
 import com.wrapped.debug.AutoplayScript;
 import com.wrapped.debug.AutoplayScripts;
@@ -365,7 +365,7 @@ public final class ArenaScreen extends ScreenAdapter {
         if (theme.water()) WaterStrip.draw(shapes, arena, time);
         if (boss != null) {
             if (boss.isAlive() && boss.body().submerged) {
-                boolean lurking = boss.currentAttack() instanceof SubmergeErupt dive && dive.lurking();
+                boolean lurking = boss.currentAttack() != null && boss.currentAttack().stance() == Stance.LURK;
                 WaterStrip.drawRipples(shapes, boss.x(), arena.floorY(), time, lurking ? 1 : 0.35f);
             }
             boss.hazards().forEach(h -> WaterStrip.drawWave(shapes, h));

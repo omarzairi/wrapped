@@ -1,13 +1,10 @@
 package com.wrapped.anim;
 
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Rectangle;
 import com.wrapped.boss.AttackPattern;
 import com.wrapped.boss.Boss;
 import com.wrapped.boss.BossBody;
-import com.wrapped.boss.LungeBite;
-import com.wrapped.boss.SubmergeErupt;
-import com.wrapped.boss.TailSweep;
+import com.wrapped.boss.Stance;
 
 /**
  * Procedural animation for Sobek. The art faces left, so "forward" (toward the hero) is a negative
@@ -17,7 +14,6 @@ public final class BossPoser {
     private static final float SINK_DEPTH = 540, BREATH_HZ = 1.8f;
 
     private final Skeleton skeleton;
-    private final Rectangle scratch = new Rectangle();
     private Spring squashX, squashY, lean, headTilt;
     private float sink, walkPhase;
     private boolean wasDashing, wasErupting;
@@ -59,9 +55,10 @@ public final class BossPoser {
         float t = boss.time();
         AttackPattern attack = boss.currentAttack();
         BossBody body = boss.body();
-        boolean dashing = attack instanceof LungeBite && attack.hitbox(body, scratch);
-        boolean sweeping = attack instanceof TailSweep && attack.hitbox(body, scratch);
-        boolean erupting = attack instanceof SubmergeErupt && attack.hitbox(body, scratch);
+        Stance stance = attack == null ? null : attack.stance();
+        boolean dashing = stance == Stance.LUNGE;
+        boolean sweeping = stance == Stance.SWEEP;
+        boolean erupting = stance == Stance.ERUPT;
         if (dt > 0) updateTargets(boss, attack, dashing, erupting, dt);
 
         float walkBob = Math.abs(MathUtils.sin(walkPhase));

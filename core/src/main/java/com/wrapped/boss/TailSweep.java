@@ -33,4 +33,9 @@ public final class TailSweep extends TimedPattern {
     public int damage() {
         return 2;
     }
+
+    @Override
+    public Stance stance() {
+        return phase() == 0 ? Stance.WIND_UP : phase() == SWEEP ? Stance.SWEEP : Stance.RECOVER;
+    }
 }

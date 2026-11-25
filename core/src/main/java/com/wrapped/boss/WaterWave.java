@@ -39,4 +39,9 @@ public final class WaterWave extends TimedPattern {
     public int damage() {
         return 0;
     }
+
+    @Override
+    public Stance stance() {
+        return phase() == 0 ? Stance.WIND_UP : Stance.RECOVER;
+    }
 }

@@ -143,6 +143,37 @@ class AttackPatternTest {
     }
 
     @Test
+    void stancesFollowTheAttackPhases() {
+        BossBody body = body(1200);
+        LungeBite lunge = new LungeBite();
+        lunge.start(body, 600);
+        assertEquals(Stance.WIND_UP, lunge.stance());
+        run(lunge, body, 600, 0.65f);
+        assertEquals(Stance.LUNGE, lunge.stance());
+        run(lunge, body, 600, 0.4f);
+        assertEquals(Stance.RECOVER, lunge.stance());
+
+        TailSweep sweep = new TailSweep();
+        sweep.start(body, 600);
+        run(sweep, body, 600, 0.6f);
+        assertEquals(Stance.SWEEP, sweep.stance());
+
+        SubmergeErupt dive = new SubmergeErupt();
+        dive.start(body, 700);
+        assertEquals(Stance.DIVE, dive.stance());
+        run(dive, body, 700, 0.95f);
+        assertEquals(Stance.LURK, dive.stance());
+        run(dive, body, 700, 0.25f);
+        assertEquals(Stance.ERUPT, dive.stance());
+
+        WaterWave wave = new WaterWave();
+        wave.start(body, 600);
+        assertEquals(Stance.WIND_UP, wave.stance());
+        run(wave, body, 600, 0.6f);
+        assertEquals(Stance.RECOVER, wave.stance());
+    }
+
+    @Test
     void lungeStopsAtTheWall() {
         BossBody body = body(ARENA.minX() + 200);
         LungeBite lunge = new LungeBite();

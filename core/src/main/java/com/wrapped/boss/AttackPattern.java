@@ -18,4 +18,7 @@ public interface AttackPattern {
 
     /** Wind-up progress 0..1 while the attack is being telegraphed, 0 otherwise. */
     float telegraph();
+
+    /** The body language of the current moment, for animation and effects. */
+    Stance stance();
 }

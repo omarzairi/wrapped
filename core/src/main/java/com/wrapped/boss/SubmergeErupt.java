@@ -47,8 +47,10 @@ public final class SubmergeErupt extends TimedPattern {
         return 2;
     }
 
-    /** True while the boss lurks in place just before erupting, for a stronger ripple telegraph. */
-    public boolean lurking() {
-        return phase() == TRAVEL && phaseTime() > TRACK_TIME / speed();
+    @Override
+    public Stance stance() {
+        if (phase() == ERUPT) return Stance.ERUPT;
+        boolean lurking = phase() == TRAVEL && phaseTime() > TRACK_TIME / speed();
+        return lurking ? Stance.LURK : Stance.DIVE;
     }
 }

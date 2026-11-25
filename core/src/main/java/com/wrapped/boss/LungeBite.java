@@ -44,4 +44,9 @@ public final class LungeBite extends TimedPattern {
     public int damage() {
         return 2;
     }
+
+    @Override
+    public Stance stance() {
+        return phase() == TELEGRAPH ? Stance.WIND_UP : phase() == DASH ? Stance.LUNGE : Stance.RECOVER;
+    }
 }
