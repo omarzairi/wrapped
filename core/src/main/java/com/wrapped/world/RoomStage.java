@@ -2,21 +2,52 @@ package com.wrapped.world;
 
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.ShardGained;
 import com.wrapped.gate.ArenaFactory;
+import com.wrapped.hero.Hero;
+import com.wrapped.hero.stats.AnkhShard;
+import com.wrapped.hero.stats.RelicDecorator;
+import com.wrapped.record.ThothRecord;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-/** One visit to a room: its geometry and a fresh set of its enemies, made by the region's factory. */
+/**
+ * One visit to a room: its geometry, a fresh set of its enemies made by the region's factory, and whatever
+ * one-off things (secret walls, shards) the run record says are still there.
+ */
 public final class RoomStage {
+    private static final float PICKUP_RADIUS = 60, HERO_CENTRE = 75;
+
     private final RoomDef def;
     private final Arena arena;
+    private final EventBus events;
     private final List<Enemy> enemies = new ArrayList<>();
+    private final List<PickupDef> pickups = new ArrayList<>();
+    private final Ambush ambush;
 
-    public RoomStage(RoomDef def, ArenaFactory factory, RandomXS128 rng) {
+    public RoomStage(RoomDef def, ArenaFactory factory, RandomXS128 rng, EventBus events) {
         this.def = def;
+        this.events = events;
         this.arena = Arena.room(def.width(), def.height(), def.solids(), def.platforms());
+        ThothRecord record = ThothRecord.getInstance();
         for (SpawnDef spawn : def.spawns()) enemies.add(factory.createMinion(spawn.type(), arena, spawn.x(), spawn.y(), rng));
+        for (BreakableDef wall : def.breakables()) {
+            String key = def.id() + "#" + wall.id();
+            if (!record.isDone(key)) enemies.add(new BreakableWall(wall, arena, events, key));
+        }
+        for (PickupDef pickup : def.pickups()) {
+            if (!record.shards().contains(pickup.id())) pickups.add(pickup);
+        }
+        boolean trap = def.ambush() != null && !record.isDone(Ambush.key(def.id()));
+        ambush = trap ? new Ambush(def.ambush(), def.id(), arena, factory, rng, events) : null;
+    }
+
+    /** This visit's ambush, or null when the room has none or it was cleared earlier in the run. */
+    public Ambush ambush() {
+        return ambush;
     }
 
     public RoomDef def() {
@@ -32,9 +63,29 @@ public final class RoomStage {
         return enemies;
     }
 
-    /** Drops enemies that died for good. */
-    public void update(float dt) {
+    /** Shards still lying in the room. */
+    public List<PickupDef> pickups() {
+        return Collections.unmodifiableList(pickups);
+    }
+
+    /** Runs the ambush, if any, and drops enemies that died for good. */
+    public void update(float dt, Hero hero) {
+        if (ambush != null) ambush.update(dt, hero, enemies);
         enemies.removeIf(e -> !e.isAlive() && !e.respawns());
+    }
+
+    /** Picks up any shard the prince is touching: one more ankh, filled at once, kept for the rest of the run. */
+    public void collectPickups(Hero hero) {
+        float cx = hero.body().x, cy = hero.body().y + HERO_CENTRE;
+        pickups.removeIf(p -> {
+            float dx = p.x() - cx, dy = p.y() + HERO_CENTRE - cy;
+            if (dx * dx + dy * dy > PICKUP_RADIUS * PICKUP_RADIUS) return false;
+            ThothRecord.getInstance().addShard(p.id());
+            hero.setStats(RelicDecorator.wrapOnce(hero.stats(), s -> new AnkhShard(s, p.id()), p.id()));
+            hero.heal(1);
+            events.publish(new ShardGained(p.id()));
+            return true;
+        });
     }
 
     /** The exit whose zone holds the body's centre, or null. */

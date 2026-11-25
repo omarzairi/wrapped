@@ -42,7 +42,7 @@ class WorldTest {
             world.update(DT);
             float dt = world.frozen() ? 0 : DT;
             hero.update(in, dt);
-            world.stage().update(dt);
+            world.stage().update(dt, hero);
             for (Enemy e : List.copyOf(world.stage().enemies())) e.update(dt);
         }
     }

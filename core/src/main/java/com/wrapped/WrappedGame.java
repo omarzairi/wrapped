@@ -7,6 +7,8 @@ import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.gate.TrainingArenaFactory;
+import com.wrapped.record.RunMemento;
+import com.wrapped.record.SaveFile;
 import com.wrapped.screens.ArenaScreen;
 import com.wrapped.screens.WorldScreen;
 import com.wrapped.world.RoomCatalog;
@@ -25,11 +27,13 @@ public class WrappedGame extends Game {
             setScreen(new ArenaScreen(factoryFor(gate), autoplay));
             return;
         }
-        RoomCatalog catalog = regionCatalog("sobek");
+        RoomCatalog catalog = regionCatalog("sobek").requireValid(factoryFor("sobek"));
         String start = catalog.region().startRoom();
         String room = System.getProperty("wrapped.room", script != null && script.room() != null ? script.room() : start);
         String entry = room.equals(start) ? catalog.region().startEntry() : catalog.room(room).firstEntry();
-        setScreen(new WorldScreen(catalog, factoryFor("sobek"), room, entry, autoplay));
+        boolean fresh = autoplay != null || System.getProperty("wrapped.room") != null;
+        RunMemento resume = fresh ? null : new SaveFile(Gdx.files.local(WorldScreen.SAVE_FILE).file().toPath()).read().orElse(null);
+        setScreen(new WorldScreen(catalog, factoryFor("sobek"), room, entry, resume, autoplay));
     }
 
     /** Picks the region family by name: the only place that knows the concrete factories. */

@@ -11,7 +11,7 @@ import java.util.List;
 public final class Scarab implements Enemy {
     private static final float WIDTH = 36, HEIGHT = 28, SPEED = 170;
     private static final float BOB_AMPLITUDE = 40, BOB_HZ = 3, CHEST_HEIGHT = 70;
-    private static final float FLASH_TIME = 0.1f, KNOCK_SPEED = 260, KNOCK_DECAY = 8, ARRIVE_RADIUS = 4;
+    private static final float FLASH_TIME = 0.1f, KNOCK_SPEED = 260, KNOCK_DECAY = 8, ARRIVE_RADIUS = 4, RADIUS = 14;
 
     /** Open air with no terrain, for scarabs that fly in the original flat arenas. */
     private static final Arena OPEN_AIR = Arena.room(0, 0, List.of(), List.of());
@@ -56,9 +56,19 @@ public final class Scarab implements Enemy {
             if (Math.abs(dx) > 1) facing = dx > 0 ? 1 : -1;
         }
         stepX += knockVx * dt;
-        if (!arena.solidAt(baseX + stepX, baseY)) baseX += stepX;
-        if (!arena.solidAt(baseX, baseY + stepY)) baseY += stepY;
+        if (free(baseX + stepX, baseY)) baseX += stepX;
+        if (free(baseX, baseY + stepY)) baseY += stepY;
+        if (arena != OPEN_AIR) {
+            baseX = MathUtils.clamp(baseX, RADIUS, arena.width() - RADIUS);
+            baseY = MathUtils.clamp(baseY, RADIUS, arena.height() - RADIUS);
+        }
         knockVx *= Math.max(0, 1 - KNOCK_DECAY * dt);
+    }
+
+    /** True when the scarab's whole body (its four edge points) would be clear of solid terrain at (x, y). */
+    private boolean free(float x, float y) {
+        return !arena.solidAt(x - RADIUS, y) && !arena.solidAt(x + RADIUS, y)
+                && !arena.solidAt(x, y - RADIUS) && !arena.solidAt(x, y + RADIUS);
     }
 
     @Override

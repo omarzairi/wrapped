@@ -13,6 +13,7 @@ public final class InputLatch {
         pending.dashPressed |= raw.dashPressed;
         pending.spellPressed |= raw.spellPressed;
         pending.ultPressed |= raw.ultPressed;
+        pending.interactPressed |= raw.interactPressed;
         out.left = raw.left;
         out.right = raw.right;
         out.down = raw.down;
@@ -22,6 +23,7 @@ public final class InputLatch {
         out.dashPressed = pending.dashPressed;
         out.spellPressed = pending.spellPressed;
         out.ultPressed = pending.ultPressed;
+        out.interactPressed = pending.interactPressed;
         if (simulating) pending.clearPresses();
         return out;
     }

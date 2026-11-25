@@ -39,6 +39,18 @@ class HitStopTest {
     }
 
     @Test
+    void hitStopAndSlowMotionClear() {
+        hitStop.request(0.5f);
+        hitStop.clear();
+        assertFalse(hitStop.active());
+        SlowMotion slow = new SlowMotion();
+        slow.request(1f, 0.3f);
+        slow.clear();
+        assertFalse(slow.active());
+        assertEquals(0.1f, slow.filter(0.1f, 0.1f), 1e-6);
+    }
+
+    @Test
     void sunHitsDoNotFreeze() {
         EventBus bus = new EventBus();
         hitStop.listenTo(bus);

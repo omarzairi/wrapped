@@ -2,6 +2,8 @@ package com.wrapped.world;
 
 import com.wrapped.GameConfig;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -32,7 +34,7 @@ public final class Arena {
         this.maxX = maxX;
         this.ceilingY = ceilingY;
         this.platforms = List.copyOf(platforms);
-        this.solids = List.copyOf(solids);
+        this.solids = new ArrayList<>(solids);
     }
 
     /** A room: bounded only by its solids, so bodies can leave through gaps in its border (its exits). */
@@ -71,7 +73,17 @@ public final class Arena {
     }
 
     public List<Solid> solids() {
-        return solids;
+        return Collections.unmodifiableList(solids);
+    }
+
+    /** Adds terrain while the room is live: an ambush door slamming shut. */
+    public void addSolid(Solid solid) {
+        solids.add(solid);
+    }
+
+    /** Removes live terrain: a door opening, a secret wall breaking. Returns false if it was not there. */
+    public boolean removeSolid(Solid solid) {
+        return solids.remove(solid);
     }
 
     /** The highest floor, platform top or solid top under x that is at or just below y; negative infinity if none. */

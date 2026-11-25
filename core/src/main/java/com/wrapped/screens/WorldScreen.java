@@ -48,6 +48,8 @@ import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroInput;
 import com.wrapped.input.InputLatch;
 import com.wrapped.input.KeyboardInput;
+import com.wrapped.record.RunMemento;
+import com.wrapped.record.SaveFile;
 import com.wrapped.record.ThothRecord;
 import com.wrapped.render.AkhAura;
 import com.wrapped.render.DummyRenderer;
@@ -59,10 +61,14 @@ import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.render.WaterStrip;
+import com.wrapped.world.Ambush;
 import com.wrapped.world.Arena;
+import com.wrapped.world.BreakableDef;
+import com.wrapped.world.BreakableWall;
 import com.wrapped.world.PropDef;
 import com.wrapped.world.RoomCatalog;
 import com.wrapped.world.RoomDef;
+import com.wrapped.world.Solid;
 import com.wrapped.world.WaterDef;
 import com.wrapped.world.World;
 
@@ -77,6 +83,9 @@ import java.util.Map;
  */
 public final class WorldScreen extends ScreenAdapter {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT, RESPAWN_DELAY = 1.2f;
+    /** The save file, next to the game's assets. */
+    public static final String SAVE_FILE = "wrapped-save.json";
+    private static final float SHRINE_HEIGHT = 230;
 
     private final OrthographicCamera cam = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(VW, VH, cam);
@@ -116,7 +125,9 @@ public final class WorldScreen extends ScreenAdapter {
     private int overviewIndex;
     private boolean finished;
 
-    public WorldScreen(RoomCatalog catalog, ArenaFactory factory, String room, String entry, String autoplayScriptOrNull) {
+    /** resume is a saved run to continue, or null to start fresh at (room, entry). */
+    public WorldScreen(RoomCatalog catalog, ArenaFactory factory, String room, String entry, RunMemento resume,
+                       String autoplayScriptOrNull) {
         this.catalog = catalog;
         hero = new Hero(bus, Arena.room(VW, VH, List.of(), List.of()), 0);
         hero.setRandom(new RandomXS128(77));
@@ -160,7 +171,12 @@ public final class WorldScreen extends ScreenAdapter {
             stats = null;
             autopilot = null;
         }
-        world.start(room, entry);
+        if (script == null && System.getProperty("wrapped.room") == null) {
+            SaveFile save = new SaveFile(Gdx.files.local(SAVE_FILE).file().toPath());
+            world.setSaver(save::write);
+        }
+        if (resume != null) world.resume(resume);
+        else world.start(room, entry);
     }
 
     /** Loads (once) an optional texture; null when the file does not exist, so missing art falls back to stand-ins. */
@@ -181,6 +197,8 @@ public final class WorldScreen extends ScreenAdapter {
 
     private void onRoomEntered() {
         RoomDef def = room();
+        hitStop.clear();
+        slowMotion.clear();
         camera.setWorld(def.width(), def.height());
         camera.snapTo(hero.body().x, hero.body().y);
         particles.clear();
@@ -196,8 +214,10 @@ public final class WorldScreen extends ScreenAdapter {
         float dt = world.frozen() ? 0 : slowMotion.filter(realDt, hitStop.filter(realDt));
         readInput(realDt);
 
-        hero.update(inputLatch.next(input, dt > 0), dt);
-        world.stage().update(dt);
+        HeroInput frame = inputLatch.next(input, dt > 0);
+        if (frame.interactPressed) world.tryRest();
+        hero.update(frame, dt);
+        world.stage().update(dt, hero);
         List<Enemy> enemies = world.stage().enemies();
         for (Enemy e : enemies) e.update(dt);
         hero.projectiles().update(dt, enemies);
@@ -286,6 +306,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.begin();
         if (backdrop != null) RoomBackdrop.draw(batch, backdrop, cam.position.x, cam.position.y, def.width(), def.height());
         terrain.drawBatch(batch, arena, left, bottom, viewW, viewH);
+        drawFixtures(def);
         batch.end();
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -312,6 +333,31 @@ public final class WorldScreen extends ScreenAdapter {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (WaterDef w : def.water()) WaterStrip.drawSegment(shapes, w.x(), w.surfaceY(), w.width(), time);
         shapes.end();
+    }
+
+    /**
+     * The shrine, cracked secret walls and shut ambush doors, drawn from the region's art over the stone those
+     * solids already get from the terrain pass (so a region without this art still shows them as stone).
+     */
+    private void drawFixtures(RoomDef def) {
+        String art = "world/" + catalog.region().id() + "/";
+        Texture shrine = texture(art + "shrine.png"), wall = texture(art + "cracked_wall.png"), door = texture(art + "door.png");
+        if (shrine != null && def.shrine() != null) {
+            float h = SHRINE_HEIGHT, w = h * shrine.getWidth() / shrine.getHeight();
+            batch.draw(shrine, def.shrine().x() - w / 2, def.shrine().y(), w, h);
+        }
+        for (Enemy e : world.stage().enemies()) {
+            if (wall == null || !(e instanceof BreakableWall b) || !b.isAlive()) continue;
+            BreakableDef r = b.def();
+            float hit = b.flash() > 0 ? 1.6f : 1;
+            batch.setColor(hit, hit * (1 - 0.25f * b.damage()), hit * (1 - 0.25f * b.damage()), 1);
+            batch.draw(wall, r.x() - 24, r.y(), r.width() + 48, r.height());
+        }
+        batch.setColor(Color.WHITE);
+        Ambush ambush = world.stage().ambush();
+        if (door != null && ambush != null && ambush.fighting()) {
+            for (Solid d : ambush.def().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());
+        }
     }
 
     private void drawAkhDim() {
@@ -364,7 +410,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
         font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
+        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   E rest   F11 fullscreen    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
         shapes.setProjectionMatrix(screenProj);

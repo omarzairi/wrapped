@@ -182,6 +182,25 @@ class PhysicsTest {
     }
 
     @Test
+    void addedSolidBlocksAndRemovedSolidFrees() {
+        Arena live = Arena.room(2000, 1000, List.of(new Solid(0, 0, 2000, 100)), List.of());
+        Solid door = new Solid(1000, 100, 40, 300);
+        live.addSolid(door);
+        Body b = body(950, 100);
+        b.grounded = true;
+        for (int i = 0; i < 3; i++) {
+            b.vx = 900;
+            Physics.move(b, live, DT);
+        }
+        assertEquals(980f, b.x, 1e-3, "the slammed door blocks");
+        assertTrue(live.removeSolid(door));
+        b.vx = 900;
+        Physics.move(b, live, DT);
+        assertTrue(b.x > 980, "open again");
+        org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, () -> live.solids().add(door));
+    }
+
+    @Test
     void largeStepDoesNotTunnelThroughPlatform() {
         Body b = body(500, 320);
         b.vy = -1500;

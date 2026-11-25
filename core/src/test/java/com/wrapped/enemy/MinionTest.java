@@ -45,6 +45,17 @@ class MinionTest {
     }
 
     @Test
+    void scarabStaysInsideRoom() {
+        Arena open = Arena.room(1000, 720, List.of(new Solid(0, 0, 1000, 40)), List.of());
+        Scarab scarab = new Scarab(open, 900, 300, new RandomXS128(1));
+        for (int i = 0; i < 300; i++) {
+            scarab.track(1500, 230);
+            scarab.update(DT);
+        }
+        assertTrue(scarab.x() <= 1000, "never leaves through a gap, x=" + scarab.x());
+    }
+
+    @Test
     void scarabCannotFlyThroughSolid() {
         Arena walled = Arena.room(3000, 1000, List.of(new Solid(1000, 0, 100, 1000)), List.of());
         Scarab scarab = new Scarab(walled, 800, 300, new RandomXS128(1));

@@ -16,6 +16,7 @@ public final class KeyboardInput {
                 || Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT);
         out.spellPressed = pressed(Input.Keys.L);
         out.ultPressed = pressed(Input.Keys.I);
+        out.interactPressed = pressed(Input.Keys.E);
     }
 
     private static boolean held(int key) {

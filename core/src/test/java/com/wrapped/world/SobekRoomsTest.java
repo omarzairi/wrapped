@@ -49,7 +49,7 @@ class SobekRoomsTest {
     @Test
     void sobekRoomsAreValid() {
         assertEquals(List.of(), catalog.validate());
-        assertEquals(3, catalog.region().rooms().size());
+        assertEquals(6, catalog.region().rooms().size());
     }
 
     @Test
@@ -58,7 +58,9 @@ class SobekRoomsTest {
         for (String id : catalog.region().rooms()) {
             RoomDef room = catalog.room(id);
             Arena arena = Arena.room(room.width(), room.height(), room.solids(), room.platforms());
-            for (SpawnDef s : room.spawns()) {
+            List<SpawnDef> all = new ArrayList<>(room.spawns());
+            if (room.ambush() != null) room.ambush().waves().forEach(all::addAll);
+            for (SpawnDef s : all) {
                 assertDoesNotThrow(() -> factory.createMinion(s.type(), arena, s.x(), s.y(), new RandomXS128(1)), id + " " + s);
             }
         }
@@ -111,7 +113,7 @@ class SobekRoomsTest {
             world.update(dt);
             float step = world.frozen() ? 0 : dt;
             hero.update(in, step);
-            world.stage().update(step);
+            world.stage().update(step, hero);
             world.stage().enemies().forEach(e -> e.update(step));
         }
         RoomEntered gallery = events.all().stream().filter(e -> e instanceof RoomEntered r && r.room().equals("sobek/flooded_gallery"))
