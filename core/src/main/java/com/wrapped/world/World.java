@@ -46,6 +46,7 @@ public final class World {
         events.subscribe(ShardGained.class, e -> saveRun());
         events.subscribe(AmbushCleared.class, e -> saveRun());
         events.subscribe(com.wrapped.events.Events.WallBroken.class, e -> saveRun());
+        events.subscribe(com.wrapped.events.Events.BossRoomCleared.class, e -> saveRun());
     }
 
     /** Where snapshots of the run go: the save file in play, nowhere in tests and showcase runs. */

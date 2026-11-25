@@ -19,7 +19,7 @@ public final class EventRecorder {
             Events.BossAttackStarted.class, Events.SpellCast.class, Events.SpellBurst.class, Events.SunMeterFull.class,
             Events.AkhAwakened.class, Events.EyeOfRaUnleashed.class, Events.AkhFaded.class, Events.RoomEntered.class,
             Events.WallBroken.class, Events.ShardGained.class, Events.AmbushStarted.class, Events.AmbushCleared.class,
-            Events.HeroRested.class};
+            Events.HeroRested.class, Events.BossRoomCleared.class};
 
     private final List<GameEvent> events = new ArrayList<>();
 

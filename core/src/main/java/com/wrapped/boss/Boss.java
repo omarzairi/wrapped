@@ -23,6 +23,7 @@ public final class Boss implements Enemy {
     private final EventBus events;
     private final BossBody body = new BossBody();
     private final Hazards hazards = new Hazards();
+    private String epithet = "";
     private BossPhase phase;
     private AttackPattern currentAttack;
     private int hp, nextAttack;
@@ -162,6 +163,17 @@ public final class Boss implements Enemy {
 
     public String name() {
         return name;
+    }
+
+    /** Gives the boss the title shown under his name ("THE DROWNED JAW"); returns him, for building. */
+    public Boss titled(String epithet) {
+        this.epithet = epithet == null ? "" : epithet;
+        return this;
+    }
+
+    /** His title, or empty for none. */
+    public String epithet() {
+        return epithet;
     }
 
     public int hp() {

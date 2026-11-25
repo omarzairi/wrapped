@@ -34,6 +34,12 @@ public interface ArenaFactory {
     /** The region's lesser boss guarding a room, feet at (x, y) in that room, or null for a region without one. */
     Boss createMiniBoss(EventBus bus, RandomXS128 rng, Arena room, float x, float y);
 
+    /** One of this region's bosses by type name, feet at (x, y) in a room; unknown names are rejected. */
+    Boss createRoomBoss(String type, EventBus bus, RandomXS128 rng, Arena room, float x, float y);
+
+    /** The type name of the region's own boss, whose fall grants the relic; null for a region without one. */
+    String bossType();
+
     /** Wraps hero stats with this gate's relic, or null when the gate gives none. */
     Function<HeroStats, RelicDecorator> relic();
 

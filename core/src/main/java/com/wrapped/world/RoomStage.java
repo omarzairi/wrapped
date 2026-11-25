@@ -27,6 +27,7 @@ public final class RoomStage {
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<PickupDef> pickups = new ArrayList<>();
     private final Ambush ambush;
+    private final BossFight bossFight;
 
     public RoomStage(RoomDef def, ArenaFactory factory, RandomXS128 rng, EventBus events) {
         this.def = def;
@@ -43,6 +44,14 @@ public final class RoomStage {
         }
         boolean trap = def.ambush() != null && !record.isDone(Ambush.key(def.id()));
         ambush = trap ? new Ambush(def.ambush(), def.id(), arena, factory, rng, events) : null;
+        boolean guarded = def.boss() != null && !record.isDone(BossFight.key(def.id()));
+        bossFight = guarded ? new BossFight(def.boss(), def.id(), arena, factory, rng, events) : null;
+        if (bossFight != null) enemies.add(bossFight.boss());
+    }
+
+    /** This visit's boss fight, or null when the room has no boss or he was beaten earlier in the run. */
+    public BossFight bossFight() {
+        return bossFight;
     }
 
     /** This visit's ambush, or null when the room has none or it was cleared earlier in the run. */
@@ -68,9 +77,10 @@ public final class RoomStage {
         return Collections.unmodifiableList(pickups);
     }
 
-    /** Runs the ambush, if any, and drops enemies that died for good. */
+    /** Runs the ambush and the boss fight, if any, and drops enemies that died for good. */
     public void update(float dt, Hero hero) {
         if (ambush != null) ambush.update(dt, hero, enemies);
+        if (bossFight != null) bossFight.update(hero, enemies);
         enemies.removeIf(e -> !e.isAlive() && !e.respawns());
     }
 

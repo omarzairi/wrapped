@@ -27,6 +27,7 @@ public final class SobekArenaFactory implements ArenaFactory {
     /** Sized for a prince with a ranged kit: about 60 slashes, fewer with bolts and the ultimate. */
     public static final int BOSS_HP = 60;
     private static final int PRIEST_HP = 20;
+    private static final String SOBEK_EPITHET = "THE DROWNED JAW";
     private static final float PRIEST_HALF_WIDTH = 55, PRIEST_HEIGHT = 190;
 
     @Override
@@ -73,17 +74,35 @@ public final class SobekArenaFactory implements ArenaFactory {
 
     @Override
     public Boss createBoss(EventBus bus, RandomXS128 rng) {
-        return new Boss("SOBEK", BOSS_HP, 1700, ARENA, new SobekPhaseOne(), rng, bus);
+        return new Boss("SOBEK", BOSS_HP, 1700, ARENA, new SobekPhaseOne(), rng, bus).titled(SOBEK_EPITHET);
     }
 
     /** The Drowned Priest: Sobek's servant in the sanctum before his throne, a man-sized crocodile with a staff. */
     @Override
     public Boss createMiniBoss(EventBus bus, RandomXS128 rng, Arena room, float x, float y) {
-        Boss priest = new Boss("DROWNED PRIEST", PRIEST_HP, x, y, room, new PriestPhaseOne(), rng, bus);
+        Boss priest = new Boss("DROWNED PRIEST", PRIEST_HP, x, y, room, new PriestPhaseOne(), rng, bus).titled("KEEPER OF THE SANCTUM");
         priest.body().halfWidth = PRIEST_HALF_WIDTH;
         priest.body().height = PRIEST_HEIGHT;
         priest.body().moveBy(0);
         return priest;
+    }
+
+    @Override
+    public Boss createRoomBoss(String type, EventBus bus, RandomXS128 rng, Arena room, float x, float y) {
+        return switch (type) {
+            case "sobek" -> {
+                Boss sobek = new Boss("SOBEK", BOSS_HP, x, y, room, new SobekPhaseOne(), rng, bus).titled(SOBEK_EPITHET);
+                sobek.beginEntrance(x);
+                yield sobek;
+            }
+            case "priest" -> createMiniBoss(bus, rng, room, x, y);
+            default -> throw new IllegalArgumentException("gate " + gateName() + " has no boss '" + type + "'");
+        };
+    }
+
+    @Override
+    public String bossType() {
+        return "sobek";
     }
 
     @Override
@@ -98,6 +117,6 @@ public final class SobekArenaFactory implements ArenaFactory {
 
     @Override
     public ArenaTheme theme() {
-        return new ArenaTheme("arena/test_tomb.png", 0.75f, 0.95f, 0.95f, true, "boss/sobek.rig.json", "THE DROWNED JAW");
+        return new ArenaTheme("arena/test_tomb.png", 0.75f, 0.95f, 0.95f, true, "boss/sobek.rig.json", SOBEK_EPITHET);
     }
 }

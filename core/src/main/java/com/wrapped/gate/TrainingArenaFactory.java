@@ -53,6 +53,16 @@ public final class TrainingArenaFactory implements ArenaFactory {
     }
 
     @Override
+    public Boss createRoomBoss(String type, EventBus bus, RandomXS128 rng, Arena room, float x, float y) {
+        throw new IllegalArgumentException("gate " + gateName() + " has no boss '" + type + "'");
+    }
+
+    @Override
+    public String bossType() {
+        return null;
+    }
+
+    @Override
     public Function<HeroStats, RelicDecorator> relic() {
         return null;
     }

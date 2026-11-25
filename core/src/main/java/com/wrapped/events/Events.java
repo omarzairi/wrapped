@@ -103,6 +103,10 @@ public final class Events {
     public record AmbushCleared(String room) implements GameEvent {
     }
 
+    /** A room's boss has fallen for good: its doors are open and it will not come back this run. */
+    public record BossRoomCleared(String room) implements GameEvent {
+    }
+
     /** The prince rested at a shrine: healed, and this is where he comes back from now on. */
     public record HeroRested(String room) implements GameEvent {
     }
