@@ -52,11 +52,11 @@ public final class SobekArenaFactory implements ArenaFactory {
     }
 
     private static Supplier<Enemy> scarab(float x, float y, RandomXS128 rng) {
-        return () -> new Scarab(x, y, rng);
+        return () -> new Scarab(ARENA, x, y, rng);
     }
 
     private static Supplier<Enemy> hatchling(float x, float floor) {
-        return () -> new CrocHatchling(x, floor);
+        return () -> new CrocHatchling(ARENA, x, floor);
     }
 
     @Override

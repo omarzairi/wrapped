@@ -8,6 +8,7 @@ import com.wrapped.events.Events.SpellBurst;
 import com.wrapped.events.HitKind;
 import com.wrapped.testutil.EventRecorder;
 import com.wrapped.world.Arena;
+import com.wrapped.world.Solid;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -37,6 +38,17 @@ class ProjectileTest {
         assertEquals(1, events.count(SpellBurst.class));
         step(0.2f);
         assertEquals(0, projectiles.count(), "the burst fades and is removed");
+    }
+
+    @Test
+    void boltBurstsOnSolidWall() {
+        Arena hall = Arena.room(3000, 1000, List.of(new Solid(1200, 0, 100, 1000)), List.of());
+        Projectiles shots = new Projectiles(hall, bus);
+        ScarabBolt bolt = new ScarabBolt(1000, 300, 1);
+        shots.spawn(bolt);
+        for (int i = 0; i < 30; i++) shots.update(DT, List.of());
+        assertTrue(bolt.bursting(), "burst on the wall");
+        assertTrue(bolt.x() <= 1200 && bolt.x() > 1150, "at the wall's face, x=" + bolt.x());
     }
 
     @Test
