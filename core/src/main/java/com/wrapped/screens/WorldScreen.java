@@ -422,6 +422,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.begin();
         heroView.drawGlow(batch, soft, hero, time);
+        bossView.drawGlow(batch, soft, time);
         particles.drawAdditive(batch, soft, lights);
         SpellRenderer.drawGlow(batch, soft, hero.projectiles(), time);
         batch.end();

@@ -2,7 +2,9 @@ package com.wrapped.render;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
@@ -13,6 +15,7 @@ import com.wrapped.anim.BossPoser;
 import com.wrapped.anim.PriestPoser;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.anim.Skeleton;
+import com.wrapped.boss.AttackPattern;
 import com.wrapped.boss.Boss;
 import com.wrapped.boss.Stance;
 import com.wrapped.fx.LightField;
@@ -115,6 +118,30 @@ public final class BossView implements Disposable {
         if (boss.isAlive() && boss.body().submerged) lights.add(boss.x(), boss.y() + 20, 260, 0.4f, 1f, 0.92f, 0.6f);
         boss.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 200, 0.4f, 1f, 0.92f, 0.75f));
         bursts.forEach(b -> lights.add(b.x(), b.y() + 80, 340, 0.4f, 1f, 0.92f, 1.2f * (1 - b.progress())));
+    }
+
+    /**
+     * Additive glows (the batch must be in additive blending): his eye, and for the priest the eye of his staff,
+     * pulsing and flaring as he winds up, and the water gathering in his open hand while he channels and casts.
+     */
+    public void drawGlow(SpriteBatch batch, Texture soft, float time) {
+        if (fight == null || skeleton == null) return;
+        Boss boss = fight.boss();
+        if (!boss.isAlive() || boss.body().submerged) return;
+        AttackPattern attack = boss.currentAttack();
+        float tele = attack == null ? 0 : attack.telegraph();
+        Stance stance = attack == null ? null : attack.stance();
+        glow(batch, soft, "eye", 46, 0.55f + 0.35f * tele);
+        if (!"priest".equals(fight.type())) return;
+        glow(batch, soft, "staffHead", 80, 0.3f + 0.15f * MathUtils.sin(time * 3) + 0.45f * tele);
+        if (stance == Stance.CHANNEL || stance == Stance.CAST) glow(batch, soft, "palm", 110, stance == Stance.CAST ? 0.95f : 0.4f + 0.5f * tele);
+        batch.setColor(1, 1, 1, 1);
+    }
+
+    private void glow(SpriteBatch batch, Texture soft, String anchor, float size, float alpha) {
+        skeleton.anchor(anchor, v);
+        batch.setColor(0.45f, 1f, 0.92f, alpha);
+        batch.draw(soft, v.x - size / 2, v.y - size / 2, size, size);
     }
 
     /** The boss to show in the HUD: the fight's boss while he lives, else none. */
