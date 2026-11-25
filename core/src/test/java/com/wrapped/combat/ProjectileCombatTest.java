@@ -41,7 +41,7 @@ class ProjectileCombatTest {
 
     @Test
     void aCastBoltHitsAHatchlingOnTheFloor() {
-        CrocHatchling hatchling = new CrocHatchling(1350, h.arena.floorY());
+        CrocHatchling hatchling = new CrocHatchling(h.arena, 1350, h.arena.floorY());
         HeroInput cast = HeroHarness.input();
         cast.spellPressed = true;
         h.hold(cast, HeroHarness.DT);

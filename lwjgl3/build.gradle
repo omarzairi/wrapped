@@ -18,4 +18,7 @@ tasks.named('run') {
     if (project.hasProperty('gate')) {
         systemProperty 'wrapped.gate', project.property('gate')
     }
+    if (project.hasProperty('room')) {
+        systemProperty 'wrapped.room', project.property('room')
+    }
 }

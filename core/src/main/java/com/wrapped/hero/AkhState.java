@@ -10,7 +10,6 @@ import com.wrapped.spell.EyeOfRaBeam;
 import com.wrapped.spell.SunBolt;
 import com.wrapped.spell.SunLance;
 import com.wrapped.world.Body;
-import com.wrapped.world.Platform;
 
 import static com.wrapped.hero.HeroTuning.AIR_ACCEL;
 import static com.wrapped.hero.HeroTuning.AKH_AWAKEN;
@@ -52,22 +51,24 @@ public final class AkhState implements HeroState {
         hero.setActiveSlash(null);
         hero.clearJumpBuffer();
         Body body = hero.body();
-        startY = body.y;
-        hoverY = Math.min(groundBelow(hero) + AKH_HOVER, hero.arena().ceilingY() - body.height);
+        anchorHover(hero);
         body.vx = body.vy = 0;
         body.grounded = false;
         hero.events().publish(new AkhAwakened(body.x, body.y));
     }
 
-    /** The floor, or the top of the platform he is over, so the form hovers just off the ground wherever it is called. */
-    private static float groundBelow(Hero hero) {
+    /** Hovers just off the ground under him (floor, platform or block) wherever the form is called, or where he is if there is none. */
+    private void anchorHover(Hero hero) {
         Body body = hero.body();
-        float ground = hero.arena().floorY();
-        for (Platform p : hero.arena().platforms()) {
-            boolean over = body.x >= p.left() && body.x <= p.right() && p.top() <= body.y + 1;
-            if (over && p.top() > ground) ground = p.top();
-        }
-        return ground;
+        float ground = hero.arena().groundBelow(body.x, body.y);
+        if (ground == Float.NEGATIVE_INFINITY) ground = body.y;
+        startY = body.y;
+        hoverY = Math.min(ground + AKH_HOVER, hero.arena().ceilingY() - body.height);
+    }
+
+    @Override
+    public void onArenaChanged(Hero hero) {
+        anchorHover(hero);
     }
 
     @Override

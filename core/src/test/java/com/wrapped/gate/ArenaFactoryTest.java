@@ -19,6 +19,7 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArenaFactoryTest {
@@ -26,6 +27,32 @@ class ArenaFactoryTest {
 
     private static long count(Wave wave, Class<?> type) {
         return wave.spawns().stream().map(Supplier::get).filter(type::isInstance).count();
+    }
+
+    @Test
+    void sobekCreatesItsMinionsByName() {
+        ArenaFactory factory = new SobekArenaFactory();
+        Arena room = Arena.room(1280, 720, List.of(), List.of());
+        Enemy scarab = factory.createMinion("scarab", room, 400, 300, rng);
+        Enemy hatchling = factory.createMinion("hatchling", room, 600, 100, rng);
+        assertTrue(scarab instanceof Scarab);
+        assertTrue(hatchling instanceof CrocHatchling);
+        assertEquals(600, hatchling.x(), 1e-3);
+        assertEquals(100, hatchling.y(), 1e-3);
+    }
+
+    @Test
+    void unknownMinionTypeIsRejected() {
+        ArenaFactory factory = new SobekArenaFactory();
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> factory.createMinion("jackal", factory.createArena(), 0, 0, rng));
+        assertTrue(e.getMessage().contains("jackal") && e.getMessage().contains("SOBEK"), e.getMessage());
+    }
+
+    @Test
+    void trainingCreatesDummies() {
+        ArenaFactory factory = new TrainingArenaFactory();
+        assertTrue(factory.createMinion("dummy", factory.createArena(), 900, 110, rng) instanceof DummyEnemy);
     }
 
     @Test

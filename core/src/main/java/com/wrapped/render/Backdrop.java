@@ -117,7 +117,8 @@ public final class Backdrop {
         for (float gx = p.left() + 20; gx < p.right() - 20; gx += 48) s.rect(gx, p.top() - 18, 14, 4);
     }
 
-    private static void drawBrazier(ShapeRenderer s, float x, float f) {
+    /** A standing bronze brazier whose foot is at (x, f); shared with room props. */
+    static void drawBrazier(ShapeRenderer s, float x, float f) {
         s.setColor(0.04f, 0.03f, 0.025f, 1);
         s.triangle(x - 34, f, x + 34, f, x, f + 26);
         s.rect(x - 9, f, 18, 66);

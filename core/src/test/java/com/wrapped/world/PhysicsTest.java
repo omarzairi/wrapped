@@ -103,6 +103,84 @@ class PhysicsTest {
         assertEquals(0f, b.vx);
     }
 
+    /** A room: a floor slab, a raised block, a wall, and a low roof slab, with no implicit floor or end walls. */
+    private final Arena room = Arena.room(2000, 1000, List.of(
+            new Solid(0, 0, 2000, 100),
+            new Solid(800, 100, 200, 100),
+            new Solid(1500, 100, 40, 600),
+            new Solid(300, 400, 200, 60)), List.of());
+
+    @Test
+    void landsOnSolidTop() {
+        Body b = body(900, 210);
+        b.vy = -600;
+        assertTrue(Physics.move(b, room, DT));
+        assertEquals(200f, b.y, 1e-3);
+        assertTrue(b.grounded);
+    }
+
+    @Test
+    void wallStopsHorizontalMove() {
+        Body b = body(1470, 100);
+        b.grounded = true;
+        b.vx = 900;
+        Physics.move(b, room, DT);
+        assertEquals(1480f, b.x, 1e-3, "flush against the wall face");
+        assertEquals(0f, b.vx);
+    }
+
+    @Test
+    void headBumpsSolidBottom() {
+        Body b = body(400, 290);
+        b.vy = 900;
+        Physics.move(b, room, DT);
+        assertEquals(300f, b.y, 1e-3, "head stops at the slab's underside");
+        assertEquals(0f, b.vy);
+    }
+
+    @Test
+    void walksOffSolidLedgeAndFalls() {
+        Body b = body(990, 200);
+        b.grounded = true;
+        b.vx = 1200;
+        Physics.move(b, room, DT);
+        Physics.move(b, room, DT);
+        assertFalse(b.grounded, "past the block's edge");
+    }
+
+    @Test
+    void fastBodyDoesNotTunnelThroughWall() {
+        Body b = body(1400, 100);
+        b.grounded = true;
+        b.vx = 1150;
+        Physics.move(b, room, 0.1f);
+        assertEquals(1480f, b.x, 1e-3);
+    }
+
+    @Test
+    void roomArenaHasNoImplicitFloorOrWalls() {
+        Arena open = Arena.room(1280, 720, List.of(), List.of());
+        Body b = body(10, 50);
+        b.vx = -600;
+        b.vy = -600;
+        Physics.move(b, open, DT);
+        assertTrue(b.x < 10, "no end wall");
+        assertTrue(b.y < 50, "no floor");
+        assertFalse(b.grounded);
+        assertEquals(720f, open.height());
+    }
+
+    @Test
+    void groundBelowFindsHighestSurfaceUnderX() {
+        assertEquals(200f, room.groundBelow(900, 260), 1e-3);
+        assertEquals(100f, room.groundBelow(600, 260), 1e-3);
+        assertEquals(460f, room.groundBelow(400, 470), 1e-3, "the roof slab's top when standing on it");
+        assertEquals(Float.NEGATIVE_INFINITY, Arena.room(1280, 720, List.of(), List.of()).groundBelow(100, 100));
+        assertEquals(100f, arena.groundBelow(1000, 150), 1e-3, "a flat arena's floor");
+        assertTrue(room.solidAt(1510, 300));
+        assertFalse(room.solidAt(1200, 300));
+    }
+
     @Test
     void largeStepDoesNotTunnelThroughPlatform() {
         Body b = body(500, 320);

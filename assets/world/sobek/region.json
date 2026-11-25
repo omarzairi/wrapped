@@ -1,0 +1,3 @@
+{ "id": "sobek",
+  "start": ["sobek/tomb_stair", "start"],
+  "rooms": ["sobek/tomb_stair", "sobek/flooded_gallery", "sobek/well_shaft"] }

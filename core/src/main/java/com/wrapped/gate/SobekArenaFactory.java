@@ -44,19 +44,26 @@ public final class SobekArenaFactory implements ArenaFactory {
     public List<Wave> createWaves(RandomXS128 rng) {
         float floor = ARENA.floorY();
         return List.of(
-                new Wave(List.of(scarab(RIGHT_EDGE, SWARM_HEIGHT, rng), scarab(RIGHT_EDGE - 120, SWARM_HEIGHT + 90, rng),
-                        scarab(LEFT_EDGE, SWARM_HEIGHT + 40, rng))),
-                new Wave(List.of(hatchling(RIGHT_EDGE, floor), hatchling(LEFT_EDGE, floor),
-                        scarab(RIGHT_EDGE, SWARM_HEIGHT, rng), scarab(LEFT_EDGE + 60, SWARM_HEIGHT + 80, rng))),
-                new Wave(List.of(hatchling(RIGHT_EDGE, floor), hatchling(RIGHT_EDGE - 150, floor), hatchling(LEFT_EDGE, floor))));
+                new Wave(List.of(minion("scarab", RIGHT_EDGE, SWARM_HEIGHT, rng),
+                        minion("scarab", RIGHT_EDGE - 120, SWARM_HEIGHT + 90, rng),
+                        minion("scarab", LEFT_EDGE, SWARM_HEIGHT + 40, rng))),
+                new Wave(List.of(minion("hatchling", RIGHT_EDGE, floor, rng), minion("hatchling", LEFT_EDGE, floor, rng),
+                        minion("scarab", RIGHT_EDGE, SWARM_HEIGHT, rng), minion("scarab", LEFT_EDGE + 60, SWARM_HEIGHT + 80, rng))),
+                new Wave(List.of(minion("hatchling", RIGHT_EDGE, floor, rng), minion("hatchling", RIGHT_EDGE - 150, floor, rng),
+                        minion("hatchling", LEFT_EDGE, floor, rng))));
     }
 
-    private static Supplier<Enemy> scarab(float x, float y, RandomXS128 rng) {
-        return () -> new Scarab(x, y, rng);
+    private Supplier<Enemy> minion(String type, float x, float y, RandomXS128 rng) {
+        return () -> createMinion(type, ARENA, x, y, rng);
     }
 
-    private static Supplier<Enemy> hatchling(float x, float floor) {
-        return () -> new CrocHatchling(x, floor);
+    @Override
+    public Enemy createMinion(String type, Arena arena, float x, float y, RandomXS128 rng) {
+        return switch (type) {
+            case "scarab" -> new Scarab(arena, x, y, rng);
+            case "hatchling" -> new CrocHatchling(arena, x, y);
+            default -> throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
+        };
     }
 
     @Override

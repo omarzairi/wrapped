@@ -33,9 +33,13 @@ public final class ScarabBolt extends HeroProjectile {
             if (burstTimer <= 0) alive = false;
             return;
         }
+        float before = x;
         x += facing * SPEED * dt;
         if (x <= arena.minX() || x >= arena.maxX()) {
             x = Math.max(arena.minX(), Math.min(arena.maxX(), x));
+            burst();
+        } else if (arena.solidAt(x, y)) {
+            x = before;
             burst();
         } else if (age >= LIFE) {
             burst();

@@ -44,8 +44,8 @@ import static com.wrapped.hero.HeroTuning.STEP_DISTANCE;
 /** State pattern context: owns the body, health and timers, and delegates each frame to the current {@link HeroState}. */
 public final class Hero {
     private final EventBus events;
-    private final Arena arena;
     private final float spawnX;
+    private Arena arena;
     private final Body body = new Body();
     private final Projectiles projectiles;
     private final SunMeter sun;
@@ -117,18 +117,41 @@ public final class Hero {
         return true;
     }
 
+    /** Respawns at this arena's spawn point (the single-room gates). */
     public void respawn() {
+        respawnAt(arena, spawnX, arena.floorY());
+    }
+
+    /** Respawns, fully healed and back in Ka, at (x, y) in the given arena. */
+    public void respawnAt(Arena arena, float x, float y) {
+        this.arena = arena;
+        projectiles.reset(arena);
         health = stats.maxHealth();
         kaCharges = MAX_KA;
         kaHits = 0;
-        projectiles.clear();
         invulnerableTimer = 0;
         dashCooldown = 0;
         airDashUsed = false;
         activeSlash = null;
-        placeAtSpawn();
+        body.x = x;
+        body.y = y;
+        body.vx = body.vy = 0;
+        body.grounded = arena.groundBelow(x, y) >= y - 0.01f;
         changeState(new KaState());
         events.publish(new HeroRespawned(body.x, body.y));
+    }
+
+    /**
+     * Moves the prince into another room at (x, y), keeping his speed so a run or a fall carries through the door.
+     * Spells in flight stay behind, and the current form re-anchors itself to the new room.
+     */
+    public void enterRoom(Arena arena, float x, float y) {
+        this.arena = arena;
+        projectiles.reset(arena);
+        body.x = x;
+        body.y = y;
+        body.grounded = false;
+        state.onArenaChanged(this);
     }
 
     /** Remembers a jump press for a short window so it still fires if pressed slightly early (before landing or during a dash). */

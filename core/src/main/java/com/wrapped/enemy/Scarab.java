@@ -3,6 +3,9 @@ package com.wrapped.enemy;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Rectangle;
+import com.wrapped.world.Arena;
+
+import java.util.List;
 
 /** A flying scarab: drifts toward the hero's chest with a bobbing flight, dies in one hit. */
 public final class Scarab implements Enemy {
@@ -10,11 +13,21 @@ public final class Scarab implements Enemy {
     private static final float BOB_AMPLITUDE = 40, BOB_HZ = 3, CHEST_HEIGHT = 70;
     private static final float FLASH_TIME = 0.1f, KNOCK_SPEED = 260, KNOCK_DECAY = 8, ARRIVE_RADIUS = 4;
 
+    /** Open air with no terrain, for scarabs that fly in the original flat arenas. */
+    private static final Arena OPEN_AIR = Arena.room(0, 0, List.of(), List.of());
+
+    private final Arena arena;
     private final float bobPhase;
     private float baseX, baseY, targetX, targetY, knockVx, flash, time;
     private int hp = 1, facing = -1;
 
     public Scarab(float x, float y, RandomXS128 random) {
+        this(OPEN_AIR, x, y, random);
+    }
+
+    /** A scarab in a room: it flies around solid terrain rather than through it. */
+    public Scarab(Arena arena, float x, float y, RandomXS128 random) {
+        this.arena = arena;
         this.baseX = x;
         this.baseY = y;
         this.targetX = x;
@@ -35,13 +48,16 @@ public final class Scarab implements Enemy {
         time += dt;
         float dx = targetX - baseX, dy = targetY - baseY;
         float dist = (float) Math.sqrt(dx * dx + dy * dy);
+        float stepX = 0, stepY = 0;
         if (dist > ARRIVE_RADIUS) {
             float step = Math.min(dist, SPEED * dt);
-            baseX += dx / dist * step;
-            baseY += dy / dist * step;
+            stepX = dx / dist * step;
+            stepY = dy / dist * step;
             if (Math.abs(dx) > 1) facing = dx > 0 ? 1 : -1;
         }
-        baseX += knockVx * dt;
+        stepX += knockVx * dt;
+        if (!arena.solidAt(baseX + stepX, baseY)) baseX += stepX;
+        if (!arena.solidAt(baseX, baseY + stepY)) baseY += stepY;
         knockVx *= Math.max(0, 1 - KNOCK_DECAY * dt);
     }
 

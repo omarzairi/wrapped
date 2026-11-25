@@ -14,7 +14,50 @@ class CameraRigTest {
     private final CameraRig rig = new CameraRig(1280, 720, 2400);
 
     private void run(float seconds, float heroX) {
-        for (int i = 0; i < Math.round(seconds * 60); i++) rig.update(1 / 60f, heroX, 1, 0);
+        run(seconds, heroX, 110);
+    }
+
+    private void run(float seconds, float heroX, float heroY) {
+        for (int i = 0; i < Math.round(seconds * 60); i++) rig.update(1 / 60f, heroX, heroY, 1, 0, 0);
+    }
+
+    @Test
+    void followsVerticallyInTallRoom() {
+        rig.setWorld(1280, 3000);
+        run(3f, 640, 2000);
+        assertEquals(2140f, rig.y(), 51f, "frames the prince a little below centre, settling at the dead zone's edge");
+    }
+
+    @Test
+    void smallJumpsStayInDeadZone() {
+        rig.setWorld(1280, 3000);
+        rig.snapTo(640, 1000);
+        float before = rig.y();
+        run(0.5f, 640, 1040);
+        assertEquals(before, rig.y(), 1e-3, "a hop does not bob the screen");
+    }
+
+    @Test
+    void clampsToRoomTopAndBottom() {
+        rig.setWorld(1280, 2000);
+        run(3f, 640, 10);
+        assertEquals(360f, rig.y(), 1e-3);
+        run(3f, 640, 1990);
+        assertEquals(1640f, rig.y(), 1e-3);
+    }
+
+    @Test
+    void snapToMovesImmediately() {
+        rig.setWorld(3000, 3000);
+        rig.snapTo(2000, 1500);
+        assertEquals(2000f, rig.x(), 1e-3);
+        assertEquals(1640f, rig.y(), 1e-3);
+    }
+
+    @Test
+    void flatArenaStaysCentredVertically() {
+        run(2f, 1200, 500);
+        assertEquals(360f, rig.y(), 1e-3);
     }
 
     @Test

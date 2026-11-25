@@ -104,6 +104,12 @@ public final class ParticleSystem {
         }
     }
 
+    /** Removes every particle, as when the prince moves to another room. */
+    public void clear() {
+        pool.freeAll(live);
+        live.clear();
+    }
+
     public void seedMotes(int n, float minX, float maxX, float minY, float maxY) {
         moteMinX = minX;
         moteMaxX = maxX;

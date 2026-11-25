@@ -1,22 +1,33 @@
 package com.wrapped.enemy;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.wrapped.world.Arena;
+import com.wrapped.world.Body;
+import com.wrapped.world.Physics;
 
-/** A baby crocodile: scuttles toward the hero and hops every few seconds; two hits to kill. */
+/**
+ * A baby crocodile: scuttles toward the hero and hops every few seconds; two hits to kill. It stays on the
+ * ledge it stands on: at an edge it stops and waits instead of running off.
+ */
 public final class CrocHatchling implements Enemy {
     private static final int MAX_HP = 2;
-    private static final float WIDTH = 64, HEIGHT = 40, SPEED = 210;
+    private static final float WIDTH = 64, HEIGHT = 40, SPEED = 210, EDGE_PROBE = WIDTH / 2 + 4;
     private static final float HOP_VELOCITY = 520, GRAVITY = 2000, HOP_INTERVAL = 1.4f, FIRST_HOP = 0.7f;
     private static final float FLASH_TIME = 0.1f, KNOCK_SPEED = 300, KNOCK_DECAY = 8, ARRIVE_RADIUS = 10;
 
-    private final float floorY;
-    private float x, y, vy, targetX, knockVx, flash, time, hopTimer = FIRST_HOP;
+    private final Arena arena;
+    private final Body body = new Body();
+    private float groundY, targetX, knockVx, flash, time, hopTimer = FIRST_HOP;
     private int hp = MAX_HP, facing = -1;
 
-    public CrocHatchling(float x, float floorY) {
-        this.x = x;
-        this.y = floorY;
-        this.floorY = floorY;
+    public CrocHatchling(Arena arena, float x, float y) {
+        this.arena = arena;
+        body.x = x;
+        body.y = y;
+        body.halfWidth = WIDTH / 2;
+        body.height = HEIGHT;
+        body.grounded = arena.groundBelow(x, y) >= y - 0.01f;
+        this.groundY = y;
         this.targetX = x;
     }
 
@@ -28,38 +39,38 @@ public final class CrocHatchling implements Enemy {
     @Override
     public void update(float dt) {
         flash = Math.max(0, flash - dt);
-        if (!isAlive()) return;
+        if (!isAlive() || dt <= 0) return;
         time += dt;
-        float dx = targetX - x;
+        float dx = targetX - body.x, run = 0;
         if (Math.abs(dx) > ARRIVE_RADIUS) {
             facing = dx > 0 ? 1 : -1;
-            x += facing * Math.min(Math.abs(dx), SPEED * dt);
+            if (groundContinuesAhead()) run = facing * Math.min(Math.abs(dx) / dt, SPEED);
         }
-        x += knockVx * dt;
-        knockVx *= Math.max(0, 1 - KNOCK_DECAY * dt);
-
-        boolean grounded = y <= floorY && vy <= 0;
         hopTimer -= dt;
-        if (grounded && hopTimer <= 0) {
-            vy = HOP_VELOCITY;
+        if (body.grounded && hopTimer <= 0) {
+            body.vy = HOP_VELOCITY;
             hopTimer = HOP_INTERVAL;
         }
-        vy -= GRAVITY * dt;
-        y += vy * dt;
-        if (y <= floorY) {
-            y = floorY;
-            vy = 0;
-        }
+        body.vy -= GRAVITY * dt;
+        body.vx = run + knockVx;
+        Physics.move(body, arena, dt);
+        if (body.grounded) groundY = body.y;
+        knockVx *= Math.max(0, 1 - KNOCK_DECAY * dt);
+    }
+
+    /** True when the ledge it last stood on carries on just ahead, so the next step does not run off the edge. */
+    private boolean groundContinuesAhead() {
+        return arena.groundBelow(body.x + facing * EDGE_PROBE, groundY) >= groundY - 1;
     }
 
     @Override
     public float x() {
-        return x;
+        return body.x;
     }
 
     @Override
     public float y() {
-        return y;
+        return body.y;
     }
 
     public int facing() {
@@ -71,7 +82,7 @@ public final class CrocHatchling implements Enemy {
     }
 
     public boolean airborne() {
-        return y > floorY;
+        return !body.grounded;
     }
 
     @Override
@@ -81,7 +92,7 @@ public final class CrocHatchling implements Enemy {
 
     @Override
     public Rectangle hurtbox(Rectangle out) {
-        return out.set(x - WIDTH / 2, y, WIDTH, HEIGHT);
+        return out.set(body.x - WIDTH / 2, body.y, WIDTH, HEIGHT);
     }
 
     @Override

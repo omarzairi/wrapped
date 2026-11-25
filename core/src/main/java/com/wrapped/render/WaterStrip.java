@@ -19,15 +19,23 @@ public final class WaterStrip {
         s.rect(0, 0, arena.width(), arena.floorY() - 12);
         s.setColor(0.04f, 0.2f, 0.22f, 0.62f);
         s.rect(0, arena.floorY() - 12, arena.width(), RISE + 12);
-        line(s, arena.width(), top, time * 1.8f, 3.2f, 0.022f, 0.5f, 0.95f, 0.92f, 0.38f, 2.2f);
-        line(s, arena.width(), top - 13, -time * 1.1f, 2.4f, 0.031f, 0.35f, 0.8f, 0.8f, 0.22f, 1.6f);
+        line(s, 0, arena.width(), top, time * 1.8f, 3.2f, 0.022f, 0.5f, 0.95f, 0.92f, 0.38f, 2.2f);
+        line(s, 0, arena.width(), top - 13, -time * 1.1f, 2.4f, 0.031f, 0.35f, 0.8f, 0.8f, 0.22f, 1.6f);
     }
 
-    private static void line(ShapeRenderer s, float width, float y, float phase, float amp, float freq,
+    /** A shallow pool lying on a room's floor: a translucent band up to surfaceY with rolling lines on top. */
+    public static void drawSegment(ShapeRenderer s, float x, float surfaceY, float width, float time) {
+        s.setColor(0.04f, 0.2f, 0.22f, 0.62f);
+        s.rect(x, surfaceY - 36, width, 36);
+        line(s, x, width, surfaceY, time * 1.8f, 3.2f, 0.022f, 0.5f, 0.95f, 0.92f, 0.38f, 2.2f);
+        line(s, x, width, surfaceY - 13, -time * 1.1f, 2.4f, 0.031f, 0.35f, 0.8f, 0.8f, 0.22f, 1.6f);
+    }
+
+    private static void line(ShapeRenderer s, float x0, float width, float y, float phase, float amp, float freq,
                              float r, float g, float b, float a, float thickness) {
         s.setColor(r, g, b, a);
-        float prevY = y + amp * MathUtils.sin(phase);
-        for (float x = STEP; x <= width; x += STEP) {
+        float prevY = y + amp * MathUtils.sin(x0 * freq + phase);
+        for (float x = x0 + STEP; x <= x0 + width; x += STEP) {
             float ny = y + amp * MathUtils.sin(x * freq + phase);
             s.rectLine(x - STEP, prevY, x, ny, thickness);
             prevY = ny;

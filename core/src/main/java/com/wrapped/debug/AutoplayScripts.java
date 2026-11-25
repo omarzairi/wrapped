@@ -10,6 +10,7 @@ import com.wrapped.events.Events.EyeOfRaUnleashed;
 import com.wrapped.events.Events.HeroDashed;
 import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.events.Events.RelicGained;
+import com.wrapped.events.Events.RoomEntered;
 import com.wrapped.events.Events.SlashStruck;
 import com.wrapped.events.Events.SpellBurst;
 import com.wrapped.events.Events.SpellCast;
@@ -35,6 +36,8 @@ public final class AutoplayScripts {
     public static AutoplayScript byName(String name) {
         if ("m1".equals(name)) return m1();
         if ("m2".equals(name)) return m2();
+        if ("rooms".equals(name)) return rooms();
+        if ("w1".equals(name)) return w1();
         throw new IllegalArgumentException("unknown autoplay script '" + name + "'");
     }
 
@@ -63,7 +66,7 @@ public final class AutoplayScripts {
                 .afterFirst(SlashStruck.class, e -> e.kind() == SlashKind.DOWNWARD, 0.03f, "down-slash")
                 .afterFirst(HeroHurt.class, e -> true, 0.05f, "hurt")
                 .atTime(9.6f, "resized");
-        return new AutoplayScript("m1", "training", steps, shots, 10.5f, false);
+        return new AutoplayScript("m1", "training", null, steps, shots, 10.5f, false, false, false);
     }
 
     /**
@@ -89,7 +92,28 @@ public final class AutoplayScripts {
                 .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 0.8f, "water-wave")
                 .afterFirst(BossPhaseChanged.class, e -> "ENRAGED".equals(e.phase()), 0.8f, "enraged")
                 .afterFirst(RelicGained.class, e -> true, 0.6f, "relic");
-        return new AutoplayScript("m2", "sobek", List.of(), shots, 90f, true);
+        return new AutoplayScript("m2", "sobek", null, List.of(), shots, 90f, true, true, false);
+    }
+
+    /** A photo of every room of the Sobek region, whole and unlit, for checking layouts. */
+    public static AutoplayScript rooms() {
+        return new AutoplayScript("rooms", null, "sobek/tomb_stair", List.of(), new ScreenshotPlan(), 60f, false, true, true);
+    }
+
+    /** World 1 showcase: walk down the tomb stair, along the flooded gallery, and drop into the well shaft. */
+    public static AutoplayScript w1() {
+        List<ScriptStep> steps = List.of(
+                new ScriptStep(0.5f, 24f, RIGHT),
+                tap(7.5f, JUMP), tap(9.0f, JUMP), tap(10.5f, JUMP), tap(12.0f, JUMP));
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .atTime(0.6f, "stair-start")
+                .atTime(3.0f, "stair-descent")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("sobek/flooded_gallery"), 0.1f, "gallery-fade-in")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("sobek/flooded_gallery"), 1.5f, "gallery")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("sobek/flooded_gallery"), 5.0f, "gallery-far")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("sobek/well_shaft"), 0.3f, "shaft-drop")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("sobek/well_shaft"), 2.5f, "shaft");
+        return new AutoplayScript("w1", null, "sobek/tomb_stair", steps, shots, 26f, false, true, false);
     }
 
     private static ScriptStep tap(float at, ScriptAction action) {

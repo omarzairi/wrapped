@@ -1,0 +1,68 @@
+package com.wrapped.world;
+
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+/** Reads room and region files. Optional lists may be left out of a room file and read as empty. */
+public final class RoomLoader {
+    private RoomLoader() {
+    }
+
+    public static RoomDef parse(String json) {
+        JsonValue root = new JsonReader().parse(json);
+        float[] size = root.get("size").asFloatArray();
+        List<Solid> solids = list(root, "solids", v -> {
+            float[] r = v.asFloatArray();
+            return new Solid(r[0], r[1], r[2], r[3]);
+        });
+        List<Platform> platforms = list(root, "platforms", v -> {
+            float[] p = v.asFloatArray();
+            return new Platform(p[0], p[1], p[2]);
+        });
+        List<WaterDef> water = list(root, "water", v -> {
+            float[] w = v.asFloatArray();
+            return new WaterDef(w[0], w[1], w[2]);
+        });
+        List<ExitDef> exits = list(root, "exits", v -> {
+            float[] z = v.get("zone").asFloatArray();
+            return new ExitDef(v.getString("id"), z[0], z[1], z[2], z[3], v.getString("to"), v.getString("entry"));
+        });
+        List<SpawnDef> spawns = list(root, "spawns", v -> {
+            float[] at = v.get("at").asFloatArray();
+            return new SpawnDef(v.getString("type"), at[0], at[1]);
+        });
+        List<PropDef> props = list(root, "props", v -> {
+            float[] at = v.get("at").asFloatArray();
+            return new PropDef(v.getString("art"), at[0], at[1]);
+        });
+        Map<String, EntryDef> entries = new LinkedHashMap<>();
+        for (JsonValue e : root.get("entries")) {
+            float[] at = e.get("at").asFloatArray();
+            entries.put(e.name, new EntryDef(at[0], at[1], e.getFloat("boostVy", 0)));
+        }
+        return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
+                Collections.unmodifiableMap(entries), spawns, props);
+    }
+
+    public static RegionDef parseRegion(String json) {
+        JsonValue root = new JsonReader().parse(json);
+        String[] start = root.get("start").asStringArray();
+        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()));
+    }
+
+    private static <T> List<T> list(JsonValue root, String name, Function<JsonValue, T> read) {
+        List<T> out = new ArrayList<>();
+        JsonValue array = root.get(name);
+        if (array != null) {
+            for (JsonValue v : array) out.add(read.apply(v));
+        }
+        return List.copyOf(out);
+    }
+}
