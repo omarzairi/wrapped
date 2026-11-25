@@ -31,15 +31,17 @@ public final class Hud {
     private static final float SUN_Y = VH - 48, SUN_RADIUS = 22;
 
     private final Typography type;
-    private final String epithet;
+    private final String gateEpithet;
+    private String epithet;
     private final float[] widths = new float[2];
     private String waveText = "", titleName = "", relicText = "", bannerTitle = "";
     private float waveTimer, titleTimer, relicTimer, chipHp = -1, time, lastDt;
 
-    /** epithet is the boss's title from the gate's theme ("THE DROWNED JAW"), or null for none. */
+    /** epithet is the boss's title from the gate's theme ("THE DROWNED JAW"), or null; a boss's own title wins. */
     public Hud(Typography type, String epithet) {
         this.type = type;
-        this.epithet = epithet == null ? "" : epithet;
+        this.gateEpithet = epithet == null ? "" : epithet;
+        this.epithet = gateEpithet;
     }
 
     public void listenTo(EventBus bus) {
@@ -78,6 +80,7 @@ public final class Hud {
 
     /** Both renderers must already use a screen-space projection. */
     public void draw(SpriteBatch batch, ShapeRenderer s, Hero hero, Boss boss, ThothRecord record) {
+        if (boss != null) epithet = boss.epithet().isEmpty() ? gateEpithet : boss.epithet();
         boolean bossBar = boss != null && boss.isAlive();
         if (bossBar) {
             float target = boss.hp();
