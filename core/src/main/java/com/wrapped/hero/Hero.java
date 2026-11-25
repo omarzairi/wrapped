@@ -16,6 +16,7 @@ import com.wrapped.events.Events.HeroStepped;
 import com.wrapped.hero.stats.BaseHeroStats;
 import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.record.ThothRecord;
+import com.wrapped.spell.Projectiles;
 import com.wrapped.world.Arena;
 import com.wrapped.world.Body;
 import com.wrapped.world.Physics;
@@ -44,6 +45,7 @@ public final class Hero {
     private final Arena arena;
     private final float spawnX;
     private final Body body = new Body();
+    private final Projectiles projectiles;
     private HeroState state;
     private HeroStats stats = new BaseHeroStats();
     private RandomXS128 random = new RandomXS128();
@@ -58,6 +60,7 @@ public final class Hero {
         this.events = events;
         this.arena = arena;
         this.spawnX = spawnX;
+        this.projectiles = new Projectiles(arena, events);
         body.halfWidth = HALF_WIDTH;
         body.height = HEIGHT;
         placeAtSpawn();
@@ -155,6 +158,11 @@ public final class Hero {
 
     public Body body() {
         return body;
+    }
+
+    /** Everything the prince has fired that is still flying; the game loop moves them and combat resolves their hits. */
+    public Projectiles projectiles() {
+        return projectiles;
     }
 
     public int facing() {

@@ -7,10 +7,14 @@ import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.hero.Hero;
+import com.wrapped.spell.HeroProjectile;
 
 import java.util.List;
 
-/** Once per frame: tells enemies where the hero is, then checks the hero's slash against them and their bodies, attacks and hazards against the hero. */
+/**
+ * Once per frame: tells enemies where the hero is, then checks the hero's slash and projectiles against them,
+ * and their bodies, attacks and hazards against the hero.
+ */
 public final class CombatResolver {
     private static final float HIT_HEIGHT = 55;
 
@@ -34,11 +38,23 @@ public final class CombatResolver {
                 bus.publish(new EnemyHit(enemy.x(), enemy.y() + HIT_HEIGHT, hero.facing(), killed));
             }
         }
+        for (HeroProjectile p : hero.projectiles().live()) resolveProjectile(hero, p, enemies);
 
         hero.bodyBox(heroBox);
         for (Enemy enemy : enemies) {
             if (enemy instanceof Boss boss) resolveBoss(hero, boss);
             if (enemy.isTangible() && heroBox.overlaps(enemy.hurtbox(hurtbox))) hero.hurt(enemy.contactDamage(), enemy.x());
+        }
+    }
+
+    /** Projectiles hurt like the slash but give no pogo or recoil; the hitbox is re-read per enemy because a bolt bursts on its first hit. */
+    private void resolveProjectile(Hero hero, HeroProjectile p, List<Enemy> enemies) {
+        for (Enemy enemy : enemies) {
+            if (!enemy.isTangible() || !p.canHit(enemy) || !p.hitbox(hitbox) || !hitbox.overlaps(enemy.hurtbox(hurtbox))) continue;
+            boolean killed = enemy.takeHit(p.damage(), p.facing());
+            p.onHit(enemy);
+            hero.projectiles().publishBurst(p);
+            bus.publish(new EnemyHit(enemy.x(), enemy.y() + HIT_HEIGHT, p.facing(), killed, p.hitKind()));
         }
     }
 
