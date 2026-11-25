@@ -2,6 +2,7 @@ package com.wrapped.render;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -35,7 +36,8 @@ import java.util.function.Function;
 public final class BossView implements Disposable {
     private static final Map<String, Function<Skeleton, BossAnimator>> ANIMATORS =
             Map.of("sobek", BossPoser::new, "priest", PriestPoser::new);
-    private static final float FEET_MARGIN = 30;
+    private static final float FEET_MARGIN = 30, FALLEN = 0.55f;
+    private final Color color = new Color();
 
     private final RigAssets rigs = new RigAssets();
     private final Map<String, Skeleton> skeletons = new HashMap<>();
@@ -81,12 +83,21 @@ public final class BossView implements Disposable {
         area.set(boss.x() - 1200, boss.y() - FEET_MARGIN, 2400, 2400);
         viewport.calculateScissors(batch.getTransformMatrix(), area, scissor);
         if (!ScissorStack.pushScissors(scissor)) return;
-        float dim = boss.isAlive() ? 1 : 0.55f;
-        batch.setColor(boss.flash() > 0 ? 1f : dim, boss.flash() > 0 ? 0.6f : dim, boss.flash() > 0 ? 0.55f : dim, 1);
+        batch.setColor(tint(boss, color));
         skeleton.draw(batch);
         batch.setColor(1, 1, 1, 1);
         batch.flush();
         ScissorStack.popScissors();
+    }
+
+    /**
+     * The colour his puppet is drawn in: red-white for a moment when struck, dimmed once he has fallen. A fallen
+     * boss stops updating, so the killing blow's flash would otherwise never fade.
+     */
+    static Color tint(Boss boss, Color out) {
+        if (!boss.isAlive()) return out.set(FALLEN, FALLEN, FALLEN, 1);
+        if (boss.flash() > 0) return out.set(1f, 0.6f, 0.55f, 1);
+        return out.set(Color.WHITE);
     }
 
     /** What lies on or flies over the water: the whirlpool over him, his waves or bolts, and the bursts he leaves. */
