@@ -438,7 +438,7 @@ public final class ArenaScreen extends ScreenAdapter {
         layout.setText(font, title);
         font.draw(batch, title, (VW - layout.width) / 2, VH - 18);
         font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   F11 fullscreen    "
+        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
 
