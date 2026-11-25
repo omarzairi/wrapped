@@ -56,7 +56,26 @@ public final class RoomLoader {
             entries.put(e.name, new EntryDef(at[0], at[1], e.getFloat("boostVy", 0)));
         }
         return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
-                Collections.unmodifiableMap(entries), spawns, props, breakables, pickups);
+                Collections.unmodifiableMap(entries), spawns, props, breakables, pickups, ambush(root.get("ambush")));
+    }
+
+    private static AmbushDef ambush(JsonValue a) {
+        if (a == null) return null;
+        float[] t = a.get("trigger").asFloatArray();
+        List<Solid> doors = list(a, "doors", v -> {
+            float[] r = v.asFloatArray();
+            return new Solid(r[0], r[1], r[2], r[3]);
+        });
+        List<List<SpawnDef>> waves = new ArrayList<>();
+        for (JsonValue wave : a.get("waves")) {
+            List<SpawnDef> spawns = new ArrayList<>();
+            for (JsonValue s : wave) {
+                float[] at = s.get("at").asFloatArray();
+                spawns.add(new SpawnDef(s.getString("type"), at[0], at[1]));
+            }
+            waves.add(List.copyOf(spawns));
+        }
+        return new AmbushDef(new Solid(t[0], t[1], t[2], t[3]), doors, List.copyOf(waves));
     }
 
     public static RegionDef parseRegion(String json) {

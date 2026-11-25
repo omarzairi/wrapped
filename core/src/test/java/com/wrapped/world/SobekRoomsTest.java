@@ -111,7 +111,7 @@ class SobekRoomsTest {
             world.update(dt);
             float step = world.frozen() ? 0 : dt;
             hero.update(in, step);
-            world.stage().update(step);
+            world.stage().update(step, hero);
             world.stage().enemies().forEach(e -> e.update(step));
         }
         RoomEntered gallery = events.all().stream().filter(e -> e instanceof RoomEntered r && r.room().equals("sobek/flooded_gallery"))

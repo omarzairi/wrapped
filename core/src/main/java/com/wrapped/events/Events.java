@@ -95,6 +95,14 @@ public final class Events {
     public record AkhFaded(float x, float y) implements GameEvent {
     }
 
+    /** The doors of an ambush room slammed shut. */
+    public record AmbushStarted(String room) implements GameEvent {
+    }
+
+    /** Every wave of an ambush is beaten and its doors are open for good. */
+    public record AmbushCleared(String room) implements GameEvent {
+    }
+
     /** A cracked secret wall gave way. */
     public record WallBroken(String id) implements GameEvent {
     }

@@ -199,7 +199,7 @@ public final class WorldScreen extends ScreenAdapter {
         readInput(realDt);
 
         hero.update(inputLatch.next(input, dt > 0), dt);
-        world.stage().update(dt);
+        world.stage().update(dt, hero);
         List<Enemy> enemies = world.stage().enemies();
         for (Enemy e : enemies) e.update(dt);
         hero.projectiles().update(dt, enemies);

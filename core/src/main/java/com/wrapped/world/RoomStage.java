@@ -26,6 +26,7 @@ public final class RoomStage {
     private final EventBus events;
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<PickupDef> pickups = new ArrayList<>();
+    private final Ambush ambush;
 
     public RoomStage(RoomDef def, ArenaFactory factory, RandomXS128 rng, EventBus events) {
         this.def = def;
@@ -40,6 +41,13 @@ public final class RoomStage {
         for (PickupDef pickup : def.pickups()) {
             if (!record.shards().contains(pickup.id())) pickups.add(pickup);
         }
+        boolean trap = def.ambush() != null && !record.isDone(Ambush.key(def.id()));
+        ambush = trap ? new Ambush(def.ambush(), def.id(), arena, factory, rng, events) : null;
+    }
+
+    /** This visit's ambush, or null when the room has none or it was cleared earlier in the run. */
+    public Ambush ambush() {
+        return ambush;
     }
 
     public RoomDef def() {
@@ -60,8 +68,9 @@ public final class RoomStage {
         return Collections.unmodifiableList(pickups);
     }
 
-    /** Drops enemies that died for good. */
-    public void update(float dt) {
+    /** Runs the ambush, if any, and drops enemies that died for good. */
+    public void update(float dt, Hero hero) {
+        if (ambush != null) ambush.update(dt, hero, enemies);
         enemies.removeIf(e -> !e.isAlive() && !e.respawns());
     }
 
