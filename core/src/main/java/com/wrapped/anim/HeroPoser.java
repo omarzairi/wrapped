@@ -67,6 +67,11 @@ public final class HeroPoser {
             tLegB = 34; tLegF = 18; tBob = 10; tHead = 0; tArm = 40; tLean = 24;
             tSquashX = 1.22f;
             tSquashY = 0.86f;
+        } else if (form == HeroForm.AKH) {
+            float drift = MathUtils.sin(2.2f * t);
+            tLegB = 14 + 6 * drift; tLegF = -8 - 6 * drift; tLiftB = 6; tLiftF = 14; tBob = 0; tHead = -4;
+            tArm = -115 + 8 * MathUtils.sin(3.1f * t);
+            tLean = -8 + MathUtils.clamp(vx * hero.facing() / HeroTuning.RUN_SPEED * 10, -6, 10);
         } else if (hero.grounded()) {
             runPhase += dt * 15f * speed;
             float s = MathUtils.sin(runPhase), c = MathUtils.cos(runPhase), idle = 1 - speed;

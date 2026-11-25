@@ -1,6 +1,7 @@
 package com.wrapped.anim;
 
 import com.wrapped.anim.rig.RigLoader;
+import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.HeroLanded;
 import com.wrapped.hero.HeroInput;
 import com.wrapped.testutil.HeroHarness;
@@ -71,6 +72,18 @@ class HeroPoserTest {
         play(input(), 0.15f, HeroHarness.DT);
         assertEquals("SHEUT", h.hero.state().id());
         assertTrue(rot("body") > 18, "lean " + rot("body"));
+    }
+
+    @Test
+    void akhPoseRaisesArmAndLeansBack() {
+        for (int i = 0; i < 15; i++) h.bus.publish(new EnemyHit(0, 0, 1, false));
+        HeroInput ult = input();
+        ult.ultPressed = true;
+        play(ult, HeroHarness.DT, HeroHarness.DT);
+        play(input(), 0.8f, HeroHarness.DT);
+        assertEquals("AKH", h.hero.state().id());
+        assertTrue(rot("arm") < -60, "arm " + rot("arm"));
+        assertTrue(rot("body") < 0, "lean " + rot("body"));
     }
 
     @Test
