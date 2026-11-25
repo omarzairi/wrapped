@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /** The first gate: Sobek's flooded hall, scarab swarms and crocodile hatchlings, and the Scale of Sobek. */
 public final class SobekArenaFactory implements ArenaFactory {
-    private static final Arena ARENA = new Arena(2400, 110, 80,
+    private static final Arena ARENA = new Arena(2400, 110, 80, 700,
             List.of(new Platform(650, 900, 300), new Platform(1500, 1750, 300)));
     private static final float LEFT_EDGE = 200, RIGHT_EDGE = 2200, SWARM_HEIGHT = 420;
 

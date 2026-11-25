@@ -34,6 +34,7 @@ class ArenaFactoryTest {
         assertEquals(2400, arena.width(), 1e-3);
         assertEquals(110, arena.floorY(), 1e-3);
         assertEquals(2, arena.platforms().size());
+        assertTrue(arena.ceilingY() <= 720, "pogo can never carry the prince off the top of the screen");
 
         List<Wave> waves = factory.createWaves(rng);
         assertEquals(3, waves.size());
