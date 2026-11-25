@@ -30,16 +30,25 @@ class SunMeterTest {
     @Test
     void fillsFromDealingAndTakingHits() {
         hitEnemy(1);
-        assertEquals(7, sun.value(), 1e-4);
+        assertEquals(SunMeter.PER_HIT_DEALT, sun.value(), 1e-4);
         bus.publish(new HeroHurt(2, 3, 0, 0));
-        assertEquals(27, sun.value(), 1e-4);
-        assertEquals(0.27f, sun.fraction(), 1e-4);
+        float expected = SunMeter.PER_HIT_DEALT + 2 * SunMeter.PER_DAMAGE_TAKEN;
+        assertEquals(expected, sun.value(), 1e-4);
+        assertEquals(expected / SunMeter.MAX, sun.fraction(), 1e-4);
         assertFalse(sun.isFull());
     }
 
     @Test
+    void earnedAboutOncePerBossFight() {
+        hitEnemy(24);
+        assertFalse(sun.isFull(), "24 hits are not enough");
+        hitEnemy(1);
+        assertTrue(sun.isFull(), "25 landed hits fill the sun");
+    }
+
+    @Test
     void fullPublishesOnceAndClamps() {
-        hitEnemy(20);
+        hitEnemy(40);
         assertTrue(sun.isFull());
         assertEquals(SunMeter.MAX, sun.value(), 1e-4);
         assertEquals(1, events.count(SunMeterFull.class));
@@ -55,11 +64,11 @@ class SunMeterTest {
 
     @Test
     void spendEmptiesAndCanRefill() {
-        hitEnemy(15);
+        hitEnemy(25);
         sun.spend();
         assertEquals(0, sun.value(), 1e-4);
         assertFalse(sun.isFull());
-        hitEnemy(15);
+        hitEnemy(25);
         assertTrue(sun.isFull());
         assertEquals(2, events.count(SunMeterFull.class));
     }
@@ -68,6 +77,6 @@ class SunMeterTest {
     void heroOwnsAMeterListeningOnItsBus() {
         HeroHarness h = new HeroHarness();
         h.bus.publish(new EnemyHit(0, 0, 1, false));
-        assertEquals(7, h.hero.sun().value(), 1e-4);
+        assertEquals(SunMeter.PER_HIT_DEALT, h.hero.sun().value(), 1e-4);
     }
 }

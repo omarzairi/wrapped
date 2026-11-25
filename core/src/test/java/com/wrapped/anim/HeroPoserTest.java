@@ -76,7 +76,7 @@ class HeroPoserTest {
 
     @Test
     void akhPoseRaisesArmAndLeansBack() {
-        for (int i = 0; i < 15; i++) h.bus.publish(new EnemyHit(0, 0, 1, false));
+        while (!h.hero.sun().isFull()) h.bus.publish(new EnemyHit(0, 0, 1, false));
         HeroInput ult = input();
         ult.ultPressed = true;
         play(ult, HeroHarness.DT, HeroHarness.DT);

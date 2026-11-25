@@ -10,7 +10,8 @@ import com.wrapped.events.Events.SunMeterFull;
  * has to know it exists. Frozen while the radiant form burns, so the ult cannot feed itself.
  */
 public final class SunMeter {
-    public static final float MAX = 100, PER_HIT_DEALT = 7, PER_DAMAGE_TAKEN = 10;
+    /** 25 landed hits fill it: the ult is earned about once per boss fight. */
+    public static final float MAX = 100, PER_HIT_DEALT = 4, PER_DAMAGE_TAKEN = 10;
 
     private final EventBus events;
     private float value;

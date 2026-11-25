@@ -36,7 +36,7 @@ class UltBalanceTest {
         Boss boss = factory.createBoss(bus, new RandomXS128(5));
         List<Enemy> enemies = List.of(boss);
         CombatResolver resolver = new CombatResolver(bus);
-        for (int i = 0; i < 20 && !hero.sun().isFull(); i++) bus.publish(new EnemyHit(0, 0, 1, false));
+        while (!hero.sun().isFull()) bus.publish(new EnemyHit(0, 0, 1, false));
 
         HeroInput ult = new HeroInput();
         ult.ultPressed = true;

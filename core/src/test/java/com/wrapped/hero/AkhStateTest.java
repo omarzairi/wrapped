@@ -43,7 +43,7 @@ class AkhStateTest {
     }
 
     private void fillSun() {
-        hitEnemies(15);
+        while (!h.hero.sun().isFull()) hitEnemies(1);
         assertTrue(h.hero.sun().isFull());
     }
 
@@ -72,7 +72,7 @@ class AkhStateTest {
         hitEnemies(5);
         h.hold(ult(), DT);
         assertEquals(HeroForm.KA, h.hero.state().form());
-        assertEquals(35, h.hero.sun().value(), 1e-4);
+        assertEquals(5 * SunMeter.PER_HIT_DEALT, h.hero.sun().value(), 1e-4);
     }
 
     @Test

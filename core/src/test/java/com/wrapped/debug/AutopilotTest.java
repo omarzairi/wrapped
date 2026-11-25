@@ -36,7 +36,7 @@ class AutopilotTest {
     }
 
     private static void fillSun(HeroHarness h) {
-        for (int i = 0; i < 15; i++) h.bus.publish(new EnemyHit(0, 0, 1, false));
+        while (!h.hero.sun().isFull()) h.bus.publish(new EnemyHit(0, 0, 1, false));
     }
 
     @Test
