@@ -86,7 +86,7 @@ class ProjectileTest {
 
     @Test
     void beamGrowsThenHitsEveryEnemyOnce() {
-        EyeOfRaBeam beam = new EyeOfRaBeam(1000, 100);
+        EyeOfRaBeam beam = new EyeOfRaBeam(1000, 100, 280, 1720);
         beam.update(0.05f, List.of(), arena);
         assertTrue(beam.hitbox(box));
         float early = box.width;
@@ -107,11 +107,24 @@ class ProjectileTest {
 
     @Test
     void beamCoversTheWholeScreenHeight() {
-        EyeOfRaBeam beam = new EyeOfRaBeam(1000, 265);
+        EyeOfRaBeam beam = EyeOfRaBeam.across(arena, 1000, 265);
         beam.update(EyeOfRaBeam.GROW_TIME, List.of(), arena);
         beam.hitbox(box);
         assertTrue(box.overlaps(new Target(1100, 100).hurtbox(new Rectangle())), "a hatchling on the floor");
         assertTrue(box.overlaps(new Target(900, 620).hurtbox(new Rectangle())), "a scarab near the ceiling");
+    }
+
+    @Test
+    void beamCoversTheVisibleScreenNearAWall() {
+        Arena hall = new Arena(2400, 110, 80, 700, List.of());
+        EyeOfRaBeam beam = EyeOfRaBeam.across(hall, 2150, 265);
+        beam.update(EyeOfRaBeam.GROW_TIME, List.of(), hall);
+        beam.hitbox(box);
+        assertTrue(box.overlaps(new Target(1150, 110).hurtbox(new Rectangle())),
+                "the camera stops at the wall, so x=1150 is on screen and must be hit; beam " + box);
+        assertTrue(box.overlaps(new Target(2300, 110).hurtbox(new Rectangle())), "and the wall side too");
+        beam.update(0.01f, List.of(), hall);
+        assertEquals(2150, beam.x(), 1e-4, "the beam still sweeps out from the prince");
     }
 
     @Test

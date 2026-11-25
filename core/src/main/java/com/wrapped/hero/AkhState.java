@@ -144,7 +144,7 @@ public final class AkhState implements HeroState {
     private void unleashEyeOfRa(Hero hero) {
         Body body = hero.body();
         float y = body.y + AKH_CHEST_Y;
-        hero.projectiles().spawn(new EyeOfRaBeam(body.x, y));
+        hero.projectiles().spawn(EyeOfRaBeam.across(hero.arena(), body.x, y));
         hero.events().publish(new EyeOfRaUnleashed(body.x, y));
         begin(Phase.FINISHER);
     }
