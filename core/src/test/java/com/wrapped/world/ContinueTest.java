@@ -3,6 +3,7 @@ package com.wrapped.world;
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.RoomEntered;
+import com.wrapped.events.Events.RunResumed;
 import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.stats.ScaleOfSobek;
@@ -29,6 +30,22 @@ class ContinueTest {
     @AfterEach
     void restoreRecord() {
         ThothRecord.getInstance().restore(before);
+    }
+
+    @Test
+    void continuingAfterSobekAnnouncesTheRelicSoThePrinceWearsIt() {
+        ThothRecord.getInstance().restore(RunMemento.fromJson("{}"));
+        ThothRecord.getInstance().addRelic(ScaleOfSobek.ID);
+        ThothRecord.getInstance().markDone("sobek/sobeks_throne#boss");
+        RunMemento saved = RunMemento.fromJson(ThothRecord.getInstance().save().toJson());
+        EventBus bus = new EventBus();
+        EventRecorder events = EventRecorder.on(bus, EventRecorder.ALL);
+        Hero hero = new Hero(bus, new Arena(4000, 0, 0, List.of()), 0);
+        World world = new World(RoomCatalogTest.catalog(RoomCatalogTest.ROOM_A, RoomCatalogTest.ROOM_B),
+                new SobekArenaFactory(), hero, bus, new RandomXS128(3));
+        world.resume(saved);
+        assertTrue(hero.stats().description().contains("Scale of Sobek"), hero.stats().description());
+        assertEquals(List.of(ScaleOfSobek.ID), events.last(RunResumed.class).relics(), "the puppet is told which relics to wear");
     }
 
     @Test

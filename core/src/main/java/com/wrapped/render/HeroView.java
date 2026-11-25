@@ -18,6 +18,7 @@ import com.wrapped.anim.rig.PieceDef;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.HeroRespawned;
 import com.wrapped.events.Events.RelicGained;
+import com.wrapped.events.Events.RunResumed;
 import com.wrapped.events.Events.SlashStarted;
 import com.wrapped.fx.Afterimages;
 import com.wrapped.fx.BandageRope;
@@ -56,6 +57,7 @@ public final class HeroView implements Disposable {
     public void listenTo(EventBus bus) {
         poser.listenTo(bus);
         bus.subscribe(RelicGained.class, e -> wrapRelic(e.relicId()));
+        bus.subscribe(RunResumed.class, e -> e.relics().forEach(this::wrapRelic));
         bus.subscribe(HeroRespawned.class, e -> {
             resetTrails();
             clips.stop();

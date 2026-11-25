@@ -6,6 +6,7 @@ import com.wrapped.enemy.Enemy;
 import com.wrapped.events.Events.AmbushCleared;
 import com.wrapped.events.Events.HeroRested;
 import com.wrapped.events.Events.RoomEntered;
+import com.wrapped.events.Events.RunResumed;
 import com.wrapped.events.Events.ShardGained;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.hero.Hero;
@@ -17,6 +18,7 @@ import com.wrapped.record.RestPoint;
 import com.wrapped.record.RunMemento;
 import com.wrapped.record.ThothRecord;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -94,6 +96,7 @@ public final class World {
         for (String shard : record.shards()) stats = RelicDecorator.wrapOnce(stats, s -> new AnkhShard(s, shard), shard);
         hero.setStats(stats);
         hero.refresh();
+        events.publish(new RunResumed(List.copyOf(record.relics())));
         RestPoint rest = record.restPoint();
         if (restsHere(rest)) start(rest.room(), rest.entry());
         else start(catalog.region().startRoom(), catalog.region().startEntry());
