@@ -20,6 +20,7 @@ public final class CrocHatchling implements Enemy {
         this.targetX = x;
     }
 
+    @Override
     public void track(float heroX, float heroY) {
         targetX = heroX;
     }

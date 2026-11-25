@@ -22,6 +22,7 @@ public final class Scarab implements Enemy {
         this.bobPhase = random.nextFloat() * MathUtils.PI2;
     }
 
+    @Override
     public void track(float heroX, float heroY) {
         targetX = heroX;
         targetY = heroY + CHEST_HEIGHT;

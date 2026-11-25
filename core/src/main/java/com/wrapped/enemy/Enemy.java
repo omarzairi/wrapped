@@ -16,6 +16,10 @@ public interface Enemy {
     /** Applies a hit coming from the given facing direction; returns true if it killed the enemy. */
     boolean takeHit(int damage, int fromFacing);
 
+    /** Tells the enemy where the hero is; called each frame before {@link #update}. Enemies that ignore the hero keep the default. */
+    default void track(float heroX, float heroY) {
+    }
+
     void update(float dt);
 
     /** Seconds of white hit-flash left, for rendering. */
