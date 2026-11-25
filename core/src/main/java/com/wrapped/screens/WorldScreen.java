@@ -171,7 +171,7 @@ public final class WorldScreen extends ScreenAdapter {
             stats = null;
             autopilot = null;
         }
-        if (script == null) {
+        if (script == null && System.getProperty("wrapped.room") == null) {
             SaveFile save = new SaveFile(Gdx.files.local(SAVE_FILE).file().toPath());
             world.setSaver(save::write);
         }
