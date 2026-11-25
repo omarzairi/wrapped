@@ -110,9 +110,9 @@ Route: 1 → 2 → 3 (down) → 5 → 6 → 7 → 8, with 4 as a side branch off
 - Ordinary enemies **reset whenever you enter a room**, as in Hollow Knight.
 - Mini-bosses, bosses, secrets, pickups and opened ambush rooms **stay done**; the run record (`ThothRecord`) remembers them.
 
-**Rest shrines and death.**
+**Rest shrines and death** (Hollow Knight's rules):
 - Pressing Up at a shrine sits the prince down: full health, Ka refilled, and this shrine becomes the respawn point. Enemies in the current room reset.
-- Death fades out and respawns him at the last shrine, keeping relics, shards and beaten bosses.
+- **Death never takes progress away.** It fades out and respawns him at the last shrine, keeping everything earned, including things earned after that rest (relics, shards, beaten mini-bosses and bosses, opened secrets and ambush rooms). Dying to Sobek after beating the Drowned Priest means a short walk back, not a rematch.
 - Before the first shrine, he respawns at the region entrance.
 
 **Hub.**
@@ -135,11 +135,13 @@ Route: 1 → 2 → 3 (down) → 5 → 6 → 7 → 8, with 4 as a side branch off
   Room files only name things; the region's factory makes them. This is the same job as before, now spread across rooms.
 - **State:** the Drowned Priest gets its own phases (`BossPhase`), next to Sobek's.
 - **Strategy:** the Drowned Priest's attacks are new `AttackPattern`s, and the existing ones are reused where they fit.
-- **Memento (new, builder's proposal):**
-  - resting at a shrine saves a snapshot of the run (respawn shrine, relics, shards, beaten bosses, opened rooms) that death restores;
-  - the same snapshot is what the save file writes.
+- **Memento (new, builder's proposal): save and continue.**
+  - The run record (`ThothRecord`, the originator) packs its state into a `RunMemento`: last shrine, relics, shards, beaten bosses, opened rooms. Other classes can't read or change its contents.
+  - A snapshot is taken whenever the prince rests and at every milestone (mini-boss or boss beaten, shard or relic picked up). The save file (the caretaker) writes the latest one to disk without knowing what's inside.
+  - On the next launch the game restores the snapshot and starts the prince at that shrine, with everything he had earned.
+  - Death does **not** restore a snapshot (see §5): the Memento's job is carrying a run across sessions, the classic "save game" use.
 
-  This is a textbook Memento with a real job (Hollow Knight's bench), and it gives the presentation an eighth pattern.
+  It gives the presentation an eighth pattern with a real job.
 - Everything else (Singleton, Observer, Composite, Decorator, the hero's States, Template Method in the attack timing) stays as built. The **Ankh Shard** is a new `RelicDecorator` (+1 max health), so the Decorator story gets a second, different decorator.
 
 ## 7. Art (with the student's new ChatGPT account)
@@ -166,7 +168,8 @@ Each milestone ends playable and presentable.
    - room snapshot harness.
 2. **W2, the Sobek region complete:**
    - all 8 rooms;
-   - rest shrines and death to the shrine (Memento);
+   - rest shrines and death back to the shrine;
+   - save and continue (Memento);
    - the breakable wall and Ankh Shard;
    - the ambush room;
    - the Reed Lurker;
@@ -175,6 +178,8 @@ Each milestone ends playable and presentable.
    - real art swapped in as it arrives.
 3. **W3, hub and presentation:** the hub, demo mode (room and boss jump, invincibility), and the pattern walkthrough docs (the old M2c).
 4. **W4–W6:** the Seth, Anubis and Apep regions, built from the W2 recipe.
+   - The builder proposes each region's new enemy, mini-boss and room list for the student's approval before its prompt pack is written.
+   - Apep keeps the original arena of floating platforms over a black void, so W6 adds falling into the void (back to the last safe ledge, costing 1 ankh). Other bosses keep flat arenas.
 5. **W7, polish:** the original M5 (title, audio, gamepad, settings, save file, UML export, packaged build).
 
 ## 9. Left to the builder
@@ -194,3 +199,4 @@ Each milestone ends playable and presentable.
 
 - 2026-11-25: The student, after playing M2, asked for a bigger traversable world "like Hollow Knight" instead of single arenas where the boss comes directly; chose approach A (a region of connected rooms per boss) on the builder's recommendation. This reverses the original non-goal "No exploration map / metroidvania".
 - 2026-11-25: The student has a new ChatGPT account for art; the builder writes prompt packs.
+- 2026-11-25 (builder's call, after the design review): death keeps all progress, as in Hollow Knight; the Memento's job is save and continue, not rollback.
