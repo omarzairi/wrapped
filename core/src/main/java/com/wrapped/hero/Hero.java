@@ -48,6 +48,7 @@ public final class Hero {
     private final float spawnX;
     private final Body body = new Body();
     private final Projectiles projectiles;
+    private final SunMeter sun;
     private HeroState state;
     private HeroStats stats = new BaseHeroStats();
     private RandomXS128 random = new RandomXS128();
@@ -64,6 +65,8 @@ public final class Hero {
         this.arena = arena;
         this.spawnX = spawnX;
         this.projectiles = new Projectiles(arena, events);
+        this.sun = new SunMeter(events);
+        sun.listenTo();
         body.halfWidth = HALF_WIDTH;
         body.height = HEIGHT;
         placeAtSpawn();
@@ -169,6 +172,11 @@ public final class Hero {
     /** Everything the prince has fired that is still flying; the game loop moves them and combat resolves their hits. */
     public Projectiles projectiles() {
         return projectiles;
+    }
+
+    /** The Sun meter for the Akh ultimate; kept across respawns. */
+    public SunMeter sun() {
+        return sun;
     }
 
     public int facing() {
