@@ -27,6 +27,8 @@ import java.util.List;
 public final class BossFight {
     /** At most this many called minions alive at once. */
     public static final int MAX_SUMMONED = 4;
+    /** How tall a wall must stand above the boss's feet to stop him. */
+    private static final float BODY_REACH = 100;
 
     private final BossDef def;
     private final String room;
@@ -47,7 +49,23 @@ public final class BossFight {
         this.events = events;
         this.boss = factory.createRoomBoss(def.type(), events, rng, arena, def.x(), def.y());
         def.doors().forEach(arena::addSolid);
+        holdBetweenWalls();
         events.publish(new BossAppeared(boss.name(), boss.maxHp()));
+    }
+
+    /**
+     * Bosses walk and lunge without the room's physics, so their floor is bounded here: by the nearest door or
+     * wall on each side that stands as tall as a body at their feet, else by the room's edges.
+     */
+    private void holdBetweenWalls() {
+        float left = 0, right = arena.width(), feet = def.y(), head = feet + BODY_REACH;
+        for (Solid s : arena.solids()) {
+            if (s.y() > feet + 1 || s.top() < head) continue;
+            if (s.right() <= def.x()) left = Math.max(left, s.right());
+            else if (s.x() >= def.x()) right = Math.min(right, s.x());
+        }
+        boss.body().setBounds(left, right);
+        boss.body().moveBy(0);
     }
 
     /** The run record's key for this room's boss being beaten. */

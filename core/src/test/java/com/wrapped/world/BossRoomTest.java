@@ -124,6 +124,20 @@ class BossRoomTest {
     }
 
     @Test
+    void theBossStaysBetweenItsDoors() {
+        Boss priest = bossOf(stage("boss/bounds", "priest"));
+        float half = priest.body().halfWidth;
+        priest.body().moveBy(5000);
+        assertEquals(1100 - half, priest.x(), 1e-3, "a lunge cannot carry him through the east door");
+        priest.body().moveBy(-5000);
+        assertEquals(140 + half, priest.x(), 1e-3, "nor through the west one");
+        String oneDoor = bossRoom("boss/bounds2", "sobek").replace("[[100, 40, 40, 640], [1100, 40, 40, 640]]", "[[100, 40, 40, 640]]");
+        Boss sobek = new RoomStage(RoomLoader.parse(oneDoor), new SobekArenaFactory(), new RandomXS128(1), bus).bossFight().boss();
+        sobek.body().moveBy(5000);
+        assertEquals(1280 - sobek.body().halfWidth, sobek.x(), 1e-3, "with no door that way, the room's edge holds him");
+    }
+
+    @Test
     void beatenBossStaysBeaten() {
         RoomStage first = stage("boss/two", "priest");
         Hero hero = heroIn(first);
