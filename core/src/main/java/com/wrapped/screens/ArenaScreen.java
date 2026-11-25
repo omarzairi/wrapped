@@ -48,6 +48,7 @@ import com.wrapped.fx.Noise;
 import com.wrapped.fx.ParticleSystem;
 import com.wrapped.fx.SlashArcs;
 import com.wrapped.fx.SoftTextures;
+import com.wrapped.gate.TrainingArenaFactory;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroForm;
 import com.wrapped.hero.HeroInput;
@@ -95,7 +96,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final LightField lights = new LightField();
     private final Texture soft = SoftTextures.softCircle(128), vignette = SoftTextures.vignette(256);
     private final Texture wall = new Texture(Gdx.files.internal("arena/test_tomb.png"), true);
-    private final Backdrop backdrop = new Backdrop(wall);
+    private final Backdrop backdrop = new Backdrop(wall, new TrainingArenaFactory().theme());
     private final KeyboardInput keyboard = new KeyboardInput();
     private final HeroInput input = new HeroInput();
     private final InputLatch inputLatch = new InputLatch();

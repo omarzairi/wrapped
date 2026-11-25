@@ -1,0 +1,199 @@
+package com.wrapped.render;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
+import com.wrapped.GameConfig;
+import com.wrapped.boss.Boss;
+import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.BossAppeared;
+import com.wrapped.events.Events.RelicGained;
+import com.wrapped.events.Events.WaveStarted;
+import com.wrapped.hero.Hero;
+import com.wrapped.hero.stats.ScaleOfSobek;
+import com.wrapped.record.ThothRecord;
+
+/** Screen-space overlay: ankh health, the boss bar, relic icons, and the wave / boss / relic banners. */
+public final class Hud {
+    private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT;
+    private static final float BAR_W = 640, BAR_H = 14, BAR_Y = 46;
+    private static final float WAVE_TIME = 1.5f, TITLE_TIME = 2f, RELIC_TIME = 3.2f;
+    private static final float NAME_SCALE = 1.25f, NAME_GAP = 34, NAME_Y = BAR_Y + BAR_H + 26;
+    private static final String EPITHET = "THE DROWNED JAW";
+
+    private final BitmapFont font;
+    private final GlyphLayout layout = new GlyphLayout();
+    private final float[] widths = new float[2];
+    private String waveText = "", titleName = "", relicText = "";
+    private float waveTimer, titleTimer, relicTimer, chipHp = -1, time, lastDt;
+
+    public Hud(BitmapFont font) {
+        this.font = font;
+    }
+
+    public void listenTo(EventBus bus) {
+        bus.subscribe(WaveStarted.class, e -> {
+            waveText = "WAVE " + e.index() + " / " + e.total();
+            waveTimer = WAVE_TIME;
+        });
+        bus.subscribe(BossAppeared.class, e -> {
+            titleName = e.name();
+            titleTimer = TITLE_TIME;
+            chipHp = e.maxHp();
+        });
+        bus.subscribe(RelicGained.class, e -> {
+            relicText = e.description();
+            relicTimer = RELIC_TIME;
+        });
+    }
+
+    public void update(float realDt) {
+        time += realDt;
+        lastDt = realDt;
+        waveTimer = Math.max(0, waveTimer - realDt);
+        titleTimer = Math.max(0, titleTimer - realDt);
+        relicTimer = Math.max(0, relicTimer - realDt);
+    }
+
+    /** Both renderers must already use a screen-space projection. */
+    public void draw(SpriteBatch batch, ShapeRenderer s, Hero hero, Boss boss, ThothRecord record) {
+        boolean bossBar = boss != null && boss.isAlive();
+        if (bossBar) {
+            float target = boss.hp();
+            chipHp = chipHp < target ? target : chipHp + (target - chipHp) * Math.min(1, lastDt * 2.5f);
+        }
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        s.begin(ShapeRenderer.ShapeType.Filled);
+        drawAnkhs(s, hero);
+        drawRelics(s, record);
+        if (bossBar) {
+            drawBossBar(s, boss);
+            drawNameRule(s, boss);
+        }
+        if (titleTimer > 0) {
+            float a = fade(titleTimer, TITLE_TIME) * 0.55f;
+            s.setColor(0, 0, 0, a);
+            s.rect(0, VH * 0.56f, VW, 110);
+        }
+        s.end();
+
+        batch.begin();
+        if (bossBar) drawBossName(batch, boss);
+        if (waveTimer > 0) centered(batch, waveText, VH * 0.74f, 2.2f, 0.95f, 0.82f, 0.5f, fade(waveTimer, WAVE_TIME));
+        if (titleTimer > 0) {
+            float a = fade(titleTimer, TITLE_TIME);
+            centered(batch, titleName, VH * 0.56f + 78, 3.6f, 0.98f, 0.86f, 0.55f, a);
+            centered(batch, EPITHET, VH * 0.56f + 30, 1.5f, 0.62f, 0.9f, 0.88f, a);
+        }
+        if (relicTimer > 0) {
+            float a = fade(relicTimer, RELIC_TIME);
+            centered(batch, "RELIC WRAPPED", VH * 0.34f, 2.0f, 0.98f, 0.82f, 0.45f, a);
+            centered(batch, relicText, VH * 0.34f - 36, 1.2f, 0.7f, 0.95f, 0.9f, a);
+        }
+        font.getData().setScale(1);
+        font.setColor(Color.WHITE);
+        batch.end();
+    }
+
+    private static float fade(float remaining, float total) {
+        float elapsed = total - remaining;
+        return MathUtils.clamp(Math.min(elapsed / 0.18f, remaining / 0.5f), 0, 1);
+    }
+
+    private void centered(SpriteBatch batch, String text, float y, float scale, float r, float g, float b, float a) {
+        font.getData().setScale(scale);
+        font.setColor(r, g, b, a);
+        layout.setText(font, text);
+        font.draw(batch, text, (VW - layout.width) / 2, y);
+    }
+
+    private void drawAnkhs(ShapeRenderer s, Hero hero) {
+        int max = hero.stats().maxHealth();
+        float pulse = hero.health() == 1 ? 0.75f + 0.25f * MathUtils.sin(time * 9) : 1;
+        for (int i = 0; i < max; i++) {
+            boolean full = i < hero.health();
+            float x = 34 + i * 36, y = VH - 66;
+            if (full) s.setColor(0.98f * pulse, 0.76f * pulse, 0.3f * pulse, 1);
+            else s.setColor(0.16f, 0.12f, 0.1f, 0.85f);
+            ankh(s, x, y);
+        }
+    }
+
+    /** A 26 x 38 ankh with its foot at (x, y): an oval loop over a crossbar and stem. */
+    private static void ankh(ShapeRenderer s, float x, float y) {
+        s.rect(x - 3, y, 6, 22);
+        s.rect(x - 13, y + 18, 26, 5);
+        float cx = x, cy = y + 30, rx = 7, ry = 8;
+        int seg = 16;
+        for (int k = 0; k < seg; k++) {
+            float a0 = MathUtils.PI2 * k / seg, a1 = MathUtils.PI2 * (k + 1) / seg;
+            s.rectLine(cx + rx * MathUtils.cos(a0), cy + ry * MathUtils.sin(a0),
+                    cx + rx * MathUtils.cos(a1), cy + ry * MathUtils.sin(a1), 4);
+        }
+    }
+
+    private static void drawRelics(ShapeRenderer s, ThothRecord record) {
+        float x = VW - 40;
+        for (String id : record.relics()) {
+            if (ScaleOfSobek.ID.equals(id)) RelicArt.drawScaleIcon(s, x, VH - 44, 34);
+            x -= 44;
+        }
+    }
+
+    private void drawBossBar(ShapeRenderer s, Boss boss) {
+        float left = (VW - BAR_W) / 2;
+        s.setColor(0.02f, 0.015f, 0.01f, 0.92f);
+        s.rect(left - 5, BAR_Y - 5, BAR_W + 10, BAR_H + 10);
+        s.setColor(0.55f, 0.4f, 0.18f, 1);
+        s.rect(left - 3, BAR_Y - 3, BAR_W + 6, 2);
+        s.rect(left - 3, BAR_Y + BAR_H + 1, BAR_W + 6, 2);
+        s.setColor(0.12f, 0.06f, 0.05f, 1);
+        s.rect(left, BAR_Y, BAR_W, BAR_H);
+        float max = boss.maxHp();
+        s.setColor(0.95f, 0.9f, 0.8f, 0.8f);
+        s.rect(left, BAR_Y, BAR_W * chipHp / max, BAR_H);
+        s.setColor(0.92f, 0.66f, 0.22f, 1);
+        s.rect(left, BAR_Y, BAR_W * boss.hp() / max, BAR_H);
+        s.setColor(1f, 0.86f, 0.5f, 1);
+        s.rect(left, BAR_Y + BAR_H - 4, BAR_W * boss.hp() / max, 2);
+        for (float mark : new float[]{0.6f, 0.25f}) {
+            s.setColor(0.02f, 0.015f, 0.01f, 1);
+            s.rect(left + BAR_W * mark - 1, BAR_Y, 2, BAR_H);
+        }
+    }
+
+    /**
+     * Lays out "SOBEK — THE DROWNED JAW" centred above the bar and returns the x of the name; the default
+     * font has no em dash, so the dash is a rule drawn in the gap between the two parts.
+     */
+    private float nameLayout(String name, float[] partWidths) {
+        font.getData().setScale(NAME_SCALE);
+        layout.setText(font, name);
+        partWidths[0] = layout.width;
+        layout.setText(font, EPITHET);
+        partWidths[1] = layout.width;
+        font.getData().setScale(1);
+        return (VW - (partWidths[0] + NAME_GAP + partWidths[1])) / 2;
+    }
+
+    private void drawNameRule(ShapeRenderer s, Boss boss) {
+        float x = nameLayout(boss.name(), widths) + widths[0];
+        s.setColor(0.95f, 0.84f, 0.6f, 1);
+        s.rect(x + 8, NAME_Y - 9, NAME_GAP - 16, 2);
+    }
+
+    private void drawBossName(SpriteBatch batch, Boss boss) {
+        float x = nameLayout(boss.name(), widths);
+        font.getData().setScale(NAME_SCALE);
+        font.setColor(0.95f, 0.84f, 0.6f, 1);
+        font.draw(batch, boss.name(), x, NAME_Y);
+        font.draw(batch, EPITHET, x + widths[0] + NAME_GAP, NAME_Y);
+    }
+}
