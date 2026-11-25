@@ -11,5 +11,8 @@ out/
 # Autoplay screenshots
 shots/
 
+# Raw ChatGPT art before slicing (the sliced pieces go into assets/)
+art-inbox/
+
 # Plan execution scratch (ledgers, briefs, review packages)
 .superpowers/
