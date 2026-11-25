@@ -25,6 +25,12 @@ public final class SlowMotion {
         return dt * scale;
     }
 
+    /** Back to full speed at once, as when the prince arrives in another room. */
+    public void clear() {
+        remaining = 0;
+        scale = 1;
+    }
+
     public boolean active() {
         return remaining > 0;
     }

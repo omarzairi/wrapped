@@ -43,7 +43,7 @@ public class WrappedGame extends Game {
 
     static RoomCatalog regionCatalog(String region) {
         return RoomCatalog.load(Gdx.files.internal("world/" + region + "/region.json").readString("UTF-8"),
-                path -> Gdx.files.internal(path).readString("UTF-8"));
+                path -> Gdx.files.internal(path).readString("UTF-8")).requireValid();
     }
 
     @Override

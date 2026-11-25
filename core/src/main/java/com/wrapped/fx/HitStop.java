@@ -22,6 +22,11 @@ public final class HitStop {
         return realDt;
     }
 
+    /** Ends any freeze at once, as when the prince arrives in another room. */
+    public void clear() {
+        remaining = 0;
+    }
+
     public boolean active() {
         return remaining > 0;
     }

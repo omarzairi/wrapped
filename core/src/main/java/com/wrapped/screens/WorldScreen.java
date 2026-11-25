@@ -181,6 +181,8 @@ public final class WorldScreen extends ScreenAdapter {
 
     private void onRoomEntered() {
         RoomDef def = room();
+        hitStop.clear();
+        slowMotion.clear();
         camera.setWorld(def.width(), def.height());
         camera.snapTo(hero.body().x, hero.body().y);
         particles.clear();

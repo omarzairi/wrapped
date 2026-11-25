@@ -81,6 +81,15 @@ class RoomCatalogTest {
     }
 
     @Test
+    void startupRejectsInvalidRegion() {
+        String leaky = ROOM_A.replace("[0, 0, 40, 720], ", "");
+        IllegalStateException e = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> catalog(leaky, ROOM_B).requireValid());
+        assertTrue(e.getMessage().contains("border"), e.getMessage());
+        assertEquals("test/a", catalog(ROOM_A, ROOM_B).requireValid().region().startRoom());
+    }
+
+    @Test
     void danglingExitIsReported() {
         String dangling = ROOM_A.replace("\"to\": \"test/b\"", "\"to\": \"test/nowhere\"");
         List<String> problems = catalog(dangling, ROOM_B).validate();

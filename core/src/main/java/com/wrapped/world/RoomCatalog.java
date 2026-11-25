@@ -44,6 +44,15 @@ public final class RoomCatalog {
         return room;
     }
 
+    /** Returns this catalog, or fails loudly when a hand-written room would break the region in play. */
+    public RoomCatalog requireValid() {
+        List<String> problems = validate();
+        if (!problems.isEmpty()) {
+            throw new IllegalStateException("region " + region.id() + " has problems: " + String.join("; ", problems));
+        }
+        return this;
+    }
+
     /** Problems that would break the region in play; empty when it is sound. */
     public List<String> validate() {
         List<String> problems = new ArrayList<>();
