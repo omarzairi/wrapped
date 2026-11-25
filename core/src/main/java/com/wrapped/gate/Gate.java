@@ -39,9 +39,9 @@ public final class Gate {
         this.rng = rng;
         events.subscribe(HeroDied.class, e -> restartPending = !cleared);
         events.subscribe(HeroRespawned.class, e -> {
-            if (!restartPending) return;
+            boolean restart = restartPending && !cleared;
             restartPending = false;
-            start();
+            if (restart) start();
         });
     }
 

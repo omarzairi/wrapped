@@ -1,14 +1,18 @@
 package com.wrapped.debug;
 
 import com.wrapped.combat.SlashKind;
+import com.wrapped.events.Events.AkhAwakened;
 import com.wrapped.events.Events.BossAppeared;
 import com.wrapped.events.Events.BossAttackStarted;
 import com.wrapped.events.Events.BossPhaseChanged;
 import com.wrapped.events.Events.EnemyHit;
+import com.wrapped.events.Events.EyeOfRaUnleashed;
 import com.wrapped.events.Events.HeroDashed;
 import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.events.Events.RelicGained;
 import com.wrapped.events.Events.SlashStruck;
+import com.wrapped.events.Events.SpellBurst;
+import com.wrapped.events.Events.SpellCast;
 import com.wrapped.events.Events.WaveStarted;
 
 import java.util.List;
@@ -62,10 +66,19 @@ public final class AutoplayScripts {
         return new AutoplayScript("m1", "training", steps, shots, 10.5f, false);
     }
 
-    /** Milestone 2 showcase: the autopilot clears Sobek's gate (waves, three boss phases, relic) without dying. */
+    /**
+     * Milestone 2 showcase: the autopilot clears Sobek's gate (waves, three boss phases, relic) without dying,
+     * casting the Scarab Bolt and unleashing the Akh ultimate on the way.
+     */
     public static AutoplayScript m2() {
         ScreenshotPlan shots = new ScreenshotPlan()
                 .afterFirst(WaveStarted.class, e -> e.index() == 1, 0.5f, "wave1")
+                .afterFirst(SpellCast.class, e -> "scarab_bolt".equals(e.spell()), 0.15f, "scarab-bolt")
+                .afterFirst(SpellBurst.class, e -> true, 0.03f, "bolt-burst")
+                .afterFirst(AkhAwakened.class, e -> true, 0.5f, "akh-awaken")
+                .afterFirst(AkhAwakened.class, e -> true, 2.6f, "radiant")
+                .afterFirst(SpellCast.class, e -> "sun_lance".equals(e.spell()), 0.12f, "sun-lance")
+                .afterFirst(EyeOfRaUnleashed.class, e -> true, 0.25f, "eye-of-ra")
                 .afterFirst(WaveStarted.class, e -> e.index() == 2, 1.2f, "wave2")
                 .afterFirst(BossAppeared.class, e -> true, 1.0f, "boss-appears")
                 .afterFirst(BossAttackStarted.class, e -> "lunge_bite".equals(e.attack()), 0.3f, "telegraph")

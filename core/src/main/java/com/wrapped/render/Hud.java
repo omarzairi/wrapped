@@ -14,15 +14,19 @@ import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.BossAppeared;
 import com.wrapped.events.Events.RelicGained;
 import com.wrapped.events.Events.WaveStarted;
+import com.wrapped.hero.AkhState;
 import com.wrapped.hero.Hero;
+import com.wrapped.hero.HeroForm;
+import com.wrapped.hero.HeroTuning;
 import com.wrapped.record.ThothRecord;
 
-/** Screen-space overlay: ankh health, the boss bar, relic icons, and the wave / boss / relic banners. */
+/** Screen-space overlay: ankh health, Ka charges, the Sun meter, the boss bar, relic icons, and the banners. */
 public final class Hud {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT;
     private static final float BAR_W = 640, BAR_H = 14, BAR_Y = 46;
     private static final float WAVE_TIME = 1.5f, TITLE_TIME = 2f, RELIC_TIME = 3.2f;
     private static final float NAME_SCALE = 1.25f, NAME_GAP = 34, NAME_Y = BAR_Y + BAR_H + 26;
+    private static final float SUN_Y = VH - 48, SUN_RADIUS = 22;
 
     private final BitmapFont font;
     private final String epithet;
@@ -73,6 +77,8 @@ public final class Hud {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         s.begin(ShapeRenderer.ShapeType.Filled);
         drawAnkhs(s, hero);
+        drawKa(s, hero);
+        drawSun(s, hero);
         drawRelics(s, record);
         if (bossBar) {
             drawBossBar(s, boss);
@@ -86,6 +92,12 @@ public final class Hud {
         s.end();
 
         batch.begin();
+        if (hero.sun().isFull() && hero.state().form() != HeroForm.AKH) {
+            font.getData().setScale(1.3f);
+            font.setColor(0.25f, 0.12f, 0.02f, 0.75f + 0.25f * MathUtils.sin(time * 6));
+            layout.setText(font, "I");
+            font.draw(batch, "I", sunX(hero) - layout.width / 2, SUN_Y + layout.height / 2);
+        }
         if (bossBar) drawBossName(batch, boss);
         if (waveTimer > 0) centered(batch, waveText, VH * 0.74f, 2.2f, 0.95f, 0.82f, 0.5f, fade(waveTimer, WAVE_TIME));
         if (titleTimer > 0) {
@@ -138,6 +150,68 @@ public final class Hud {
             s.rectLine(cx + rx * MathUtils.cos(a0), cy + ry * MathUtils.sin(a0),
                     cx + rx * MathUtils.cos(a1), cy + ry * MathUtils.sin(a1), 4);
         }
+    }
+
+    /** Ka charges for the Scarab Bolt: small gold-rimmed teal scarab ovals under the ankhs, dark when spent. */
+    private static void drawKa(ShapeRenderer s, Hero hero) {
+        for (int i = 0; i < HeroTuning.MAX_KA; i++) {
+            float x = 40 + i * 30, y = VH - 88;
+            boolean full = i < hero.kaCharges();
+            s.setColor(full ? 0.95f : 0.3f, full ? 0.72f : 0.24f, full ? 0.28f : 0.18f, full ? 1 : 0.8f);
+            s.ellipse(x - 11, y - 8, 22, 16);
+            s.setColor(full ? 0.1f : 0.08f, full ? 0.55f : 0.1f, full ? 0.55f : 0.1f, 1);
+            s.ellipse(x - 8, y - 5.5f, 16, 11);
+            if (full) {
+                s.setColor(0.6f, 0.95f, 0.9f, 1);
+                s.circle(x - 3, y + 1.5f, 2.2f);
+            }
+        }
+    }
+
+    private static float sunX(Hero hero) {
+        return 34 + hero.stats().maxHealth() * 36 + 30;
+    }
+
+    /**
+     * The Sun meter: a dark disc that fills with a gold wedge; when full it grows rays and shows the Ult key,
+     * and during the Akh form a ring burns down with the radiant time left.
+     */
+    private void drawSun(ShapeRenderer s, Hero hero) {
+        float x = sunX(hero), y = SUN_Y, r = SUN_RADIUS;
+        boolean akh = hero.state().form() == HeroForm.AKH;
+        boolean full = hero.sun().isFull() && !akh;
+        if (full || akh) {
+            float pulse = 0.5f + 0.5f * MathUtils.sin(time * 6);
+            s.setColor(1f, 0.78f, 0.3f, 0.35f + 0.3f * pulse);
+            for (int k = 0; k < 10; k++) {
+                float a = time * 0.8f + k * MathUtils.PI2 / 10, len = r + 9 + 5 * pulse;
+                float ca = MathUtils.cos(a), sa = MathUtils.sin(a), cb = MathUtils.cos(a + 0.16f), sb = MathUtils.sin(a + 0.16f);
+                s.triangle(x + ca * (r + 1), y + sa * (r + 1), x + cb * (r + 1), y + sb * (r + 1),
+                        x + MathUtils.cos(a + 0.08f) * len, y + MathUtils.sin(a + 0.08f) * len);
+            }
+        }
+        s.setColor(0.55f, 0.4f, 0.18f, 1);
+        s.circle(x, y, r + 3, 40);
+        s.setColor(0.09f, 0.06f, 0.04f, 1);
+        s.circle(x, y, r, 40);
+        float fraction = akh ? remainingAkh(hero) : hero.sun().fraction();
+        if (fraction > 0) {
+            s.setColor(akh ? 1f : 0.95f, akh ? 0.86f : 0.66f, akh ? 0.5f : 0.22f, 1);
+            float degrees = 360 * fraction;
+            s.arc(x, y, r - 2, 90 - degrees, degrees, 40);
+        }
+        s.setColor(1f, 0.9f, 0.6f, full ? 1 : 0.55f);
+        s.circle(x, y, r * 0.28f, 20);
+    }
+
+    /** What is left of the radiant form: full through the awakening, burning down through the radiant phase. */
+    private static float remainingAkh(Hero hero) {
+        AkhState akh = (AkhState) hero.state();
+        return switch (akh.phase()) {
+            case AWAKEN -> akh.phaseProgress();
+            case RADIANT -> 1 - akh.phaseProgress();
+            case FINISHER -> 0;
+        };
     }
 
     private static void drawRelics(ShapeRenderer s, ThothRecord record) {

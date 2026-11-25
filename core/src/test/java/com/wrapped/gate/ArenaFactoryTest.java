@@ -53,7 +53,7 @@ class ArenaFactoryTest {
 
         Boss boss = factory.createBoss(new EventBus(), rng);
         assertEquals("SOBEK", boss.name());
-        assertEquals(40, boss.maxHp());
+        assertEquals(SobekArenaFactory.BOSS_HP, boss.maxHp());
         assertEquals(1700, boss.x(), 1e-3);
         assertEquals("WAKING", boss.phase().id());
 

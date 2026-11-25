@@ -3,11 +3,15 @@ package com.wrapped.fx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.MathUtils;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.AkhAwakened;
 import com.wrapped.events.Events.EnemyHit;
+import com.wrapped.events.Events.EyeOfRaUnleashed;
 import com.wrapped.events.Events.HeroDashed;
 import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.events.Events.HeroLanded;
 import com.wrapped.events.Events.SlashStruck;
+import com.wrapped.events.Events.SpellBurst;
+import com.wrapped.events.HitKind;
 
 /** Smooth follow camera with trauma-based screen shake (shake grows with trauma squared). */
 public final class CameraRig {
@@ -65,7 +69,10 @@ public final class CameraRig {
     }
 
     public void listenTo(EventBus bus) {
-        bus.subscribe(EnemyHit.class, e -> raiseTrauma(0.45f));
+        bus.subscribe(EnemyHit.class, e -> raiseTrauma(e.kind() == HitKind.SUN ? 0.15f : 0.45f));
+        bus.subscribe(SpellBurst.class, e -> raiseTrauma(0.35f));
+        bus.subscribe(AkhAwakened.class, e -> raiseTrauma(0.5f));
+        bus.subscribe(EyeOfRaUnleashed.class, e -> raiseTrauma(0.95f));
         bus.subscribe(HeroHurt.class, e -> raiseTrauma(0.6f));
         bus.subscribe(HeroLanded.class, e -> raiseTrauma(0.15f * e.impact()));
         bus.subscribe(HeroDashed.class, e -> raiseTrauma(0.18f));

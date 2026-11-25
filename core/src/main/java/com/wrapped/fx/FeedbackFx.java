@@ -9,8 +9,10 @@ import com.wrapped.events.Events.HeroJumped;
 import com.wrapped.events.Events.HeroLanded;
 import com.wrapped.events.Events.HeroStepped;
 import com.wrapped.events.Events.SlashStruck;
+import com.wrapped.events.Events.SpellBurst;
+import com.wrapped.events.Events.SpellCast;
 
-/** Observer that turns gameplay events into dust, sparks, shards and slash arcs. */
+/** Observer that turns gameplay events into dust, sparks, shards, slash arcs and spell flashes. */
 public final class FeedbackFx {
     private final ParticleSystem particles;
     private final SlashArcs arcs;
@@ -30,6 +32,12 @@ public final class FeedbackFx {
         bus.subscribe(HeroDashed.class, e -> particles.dust(e.x(), e.y() + 10, 8, -e.facing(), 260));
         bus.subscribe(EnemyHit.class, this::onEnemyHit);
         bus.subscribe(SlashStruck.class, this::onSlashStruck);
+        bus.subscribe(SpellCast.class, e -> particles.flash(e.x() + 30 * e.facing(), e.y(), 90));
+        bus.subscribe(SpellBurst.class, e -> {
+            particles.sparks(e.x(), e.y(), 18, 1);
+            particles.sparks(e.x(), e.y(), 18, -1);
+            particles.flash(e.x(), e.y(), 320);
+        });
     }
 
     private void onEnemyHit(EnemyHit e) {

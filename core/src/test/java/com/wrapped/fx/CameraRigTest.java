@@ -1,7 +1,11 @@
 package com.wrapped.fx;
 
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.AkhAwakened;
 import com.wrapped.events.Events.EnemyHit;
+import com.wrapped.events.Events.EyeOfRaUnleashed;
+import com.wrapped.events.Events.SpellBurst;
+import com.wrapped.events.HitKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,5 +54,31 @@ class CameraRigTest {
         rig.listenTo(bus);
         bus.publish(new EnemyHit(0, 0, 1, false));
         assertEquals(0.45f, rig.trauma(), 1e-6);
+    }
+
+    @Test
+    void sunHitsShakeLightly() {
+        EventBus bus = new EventBus();
+        rig.listenTo(bus);
+        bus.publish(new EnemyHit(0, 0, 1, false, HitKind.SUN));
+        assertEquals(0.15f, rig.trauma(), 1e-6);
+    }
+
+    @Test
+    void spellBurstAndAkhShake() {
+        EventBus bus = new EventBus();
+        rig.listenTo(bus);
+        bus.publish(new SpellBurst(0, 0));
+        assertEquals(0.35f, rig.trauma(), 1e-6);
+        bus.publish(new AkhAwakened(0, 0));
+        assertEquals(0.5f, rig.trauma(), 1e-6);
+    }
+
+    @Test
+    void eyeOfRaShakesHard() {
+        EventBus bus = new EventBus();
+        rig.listenTo(bus);
+        bus.publish(new EyeOfRaUnleashed(0, 0));
+        assertEquals(0.95f, rig.trauma(), 1e-6);
     }
 }

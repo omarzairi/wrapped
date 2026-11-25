@@ -2,8 +2,11 @@ package com.wrapped.debug;
 
 import com.wrapped.combat.SlashKind;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.AkhAwakened;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.SlashStarted;
+import com.wrapped.events.Events.SpellCast;
+import com.wrapped.events.HitKind;
 import com.wrapped.hero.HeroInput;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +39,23 @@ class AutoplayHarnessTest {
         assertTrue(in.slashPressed);
         script.sample(1.51f, 1.53f, in);
         assertFalse(in.slashPressed);
+    }
+
+    @Test
+    void scriptedSpellAndUltArePresses() {
+        ScriptedInput spells = new ScriptedInput(List.of(
+                new ScriptStep(1.0f, 1.05f, ScriptAction.SPELL),
+                new ScriptStep(2.0f, 2.05f, ScriptAction.ULT)));
+        HeroInput in = new HeroInput();
+        spells.sample(0.99f, 1.01f, in);
+        assertTrue(in.spellPressed);
+        assertFalse(in.ultPressed);
+        spells.sample(1.01f, 1.03f, in);
+        assertFalse(in.spellPressed);
+        spells.sample(1.99f, 2.01f, in);
+        assertTrue(in.ultPressed);
+        spells.sample(2.01f, 2.03f, in);
+        assertFalse(in.ultPressed);
     }
 
     @Test
@@ -72,6 +92,21 @@ class AutoplayHarnessTest {
         plan.listenTo(bus);
         bus.publish(new EnemyHit(0, 0, 1, false));
         assertEquals(List.of(), plan.due(0, 5f));
+    }
+
+    @Test
+    void countsBoltsAndUltsButNotSpellHitsAsPogos() {
+        EventBus bus = new EventBus();
+        AutoplayStats stats = new AutoplayStats();
+        stats.listenTo(bus);
+        bus.publish(new SlashStarted(SlashKind.DOWNWARD));
+        bus.publish(new EnemyHit(0, 0, 1, false, HitKind.SPELL));
+        bus.publish(new SpellCast("scarab_bolt", 0, 0, 1));
+        bus.publish(new SpellCast("sun_bolt", 0, 0, 1));
+        bus.publish(new AkhAwakened(0, 0));
+        String summary = stats.summary();
+        assertTrue(summary.contains("pogos=0"), summary);
+        assertTrue(summary.endsWith("bolts=1 ults=1"), summary);
     }
 
     @Test

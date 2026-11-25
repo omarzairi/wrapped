@@ -8,6 +8,8 @@ import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.HeroLanded;
 import com.wrapped.events.Events.SlashStruck;
+import com.wrapped.events.Events.SpellBurst;
+import com.wrapped.events.Events.SpellCast;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +34,20 @@ class FeedbackFxTest {
         Wired w = wire();
         w.bus().publish(new EnemyHit(500, 165, 1, false));
         assertTrue(w.particles().count() >= 22);
+    }
+
+    @Test
+    void burstMakesSparks() {
+        Wired w = wire();
+        w.bus().publish(new SpellBurst(500, 200));
+        assertTrue(w.particles().count() >= 30, "got " + w.particles().count());
+    }
+
+    @Test
+    void spellCastFlashesAtTheHand() {
+        Wired w = wire();
+        w.bus().publish(new SpellCast("scarab_bolt", 500, 200, 1));
+        assertTrue(w.particles().count() >= 1);
     }
 
     @Test

@@ -41,9 +41,11 @@ import com.wrapped.debug.ScriptedInput;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.AkhAwakened;
 import com.wrapped.events.Events.BossAppeared;
 import com.wrapped.events.Events.BossAttackStarted;
 import com.wrapped.events.Events.EnemyHit;
+import com.wrapped.events.Events.EyeOfRaUnleashed;
 import com.wrapped.events.Events.GateCleared;
 import com.wrapped.events.Events.HeroBlocked;
 import com.wrapped.events.Events.HeroRespawned;
@@ -60,6 +62,7 @@ import com.wrapped.fx.Lighting;
 import com.wrapped.fx.Noise;
 import com.wrapped.fx.ParticleSystem;
 import com.wrapped.fx.SlashArcs;
+import com.wrapped.fx.SlowMotion;
 import com.wrapped.fx.SoftTextures;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.ArenaTheme;
@@ -70,11 +73,13 @@ import com.wrapped.hero.HeroInput;
 import com.wrapped.input.InputLatch;
 import com.wrapped.input.KeyboardInput;
 import com.wrapped.record.ThothRecord;
+import com.wrapped.render.AkhAura;
 import com.wrapped.render.Backdrop;
 import com.wrapped.render.DummyRenderer;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.RelicArt;
+import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Arena;
 
@@ -114,6 +119,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final SlashArcs arcs = new SlashArcs();
     private final Afterimages afterimages = new Afterimages();
     private final HitStop hitStop = new HitStop();
+    private final SlowMotion slowMotion = new SlowMotion();
     private final CameraRig camera;
     private final Lighting lighting = new Lighting((int) VW, (int) VH);
     private final LightField lights = new LightField();
@@ -131,7 +137,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final AutoplayStats stats;
     private final Autopilot autopilot;
     private Texture relicTexture;
-    private float time, scriptTime, prevScriptTime, respawnTimer, ghostTimer, fireAccumulator, clearedAt = -1;
+    private float time, scriptTime, prevScriptTime, respawnTimer, ghostTimer, fireAccumulator, clearedAt = -1, ropeLift;
     private boolean finished;
 
     public ArenaScreen(ArenaFactory factory, String autoplayScriptOrNull) {
@@ -153,6 +159,7 @@ public final class ArenaScreen extends ScreenAdapter {
 
         ThothRecord.getInstance().listenTo(bus);
         hitStop.listenTo(bus);
+        slowMotion.listenTo(bus);
         camera.listenTo(bus);
         poser.listenTo(bus);
         hud.listenTo(bus);
@@ -164,6 +171,8 @@ public final class ArenaScreen extends ScreenAdapter {
         bus.subscribe(EnemyHit.class, e -> lighting.flash(e.x(), e.y() + 20, 1f));
         bus.subscribe(HeroBlocked.class, e -> lighting.flash(e.x(), e.y() + 80, 0.8f));
         bus.subscribe(BossAttackStarted.class, e -> lighting.flash(e.x(), e.y() + 220, 0.9f));
+        bus.subscribe(AkhAwakened.class, e -> lighting.flash(e.x(), e.y() + 100, 1f));
+        bus.subscribe(EyeOfRaUnleashed.class, e -> lighting.flash(e.x(), e.y(), 1f));
         bus.subscribe(BossAppeared.class, e -> {
             if (bossPoser != null) bossPoser.reset(gate.boss());
         });
@@ -210,13 +219,14 @@ public final class ArenaScreen extends ScreenAdapter {
     public void render(float delta) {
         float realDt = script != null ? 1 / 60f : Math.min(delta, GameConfig.MAX_FRAME_DT);
         time += realDt;
-        float dt = hitStop.filter(realDt);
+        float dt = slowMotion.filter(realDt, hitStop.filter(realDt));
         readInput(realDt);
 
         hero.update(inputLatch.next(input, dt > 0), dt);
         gate.update(dt);
         List<Enemy> enemies = gate.enemies();
         for (Enemy e : enemies) e.update(dt);
+        hero.projectiles().update(dt, enemies);
         combat.resolve(hero, enemies);
         if (hero.isDead()) {
             respawnTimer += realDt;
@@ -235,6 +245,7 @@ public final class ArenaScreen extends ScreenAdapter {
         viewport.apply();
         drawScene();
         lighting.apply(batch, screenProj);
+        drawAkhDim();
         drawGlow();
         drawOverlay();
         if (script != null) runAutoplayChecks();
@@ -269,7 +280,10 @@ public final class ArenaScreen extends ScreenAdapter {
         clips.apply(skeleton);
         skeleton.setPlacement(hero.body().x, hero.body().y, hero.facing(), poser.squashX(), poser.squashY());
         skeleton.update();
+        float liftTarget = hero.state().form() == HeroForm.AKH ? 1 : 0;
+        ropeLift += (liftTarget - ropeLift) * Math.min(1, 3 * dt);
         for (int i = 0; i < ropes.length; i++) {
+            ropes[i].setBuoyancy(ropeLift);
             skeleton.anchor(ROPE_ANCHORS[i], v);
             ropes[i].update(v.x, v.y, dt, hero.time(), hero.facing(), arena.floorY());
         }
@@ -318,6 +332,8 @@ public final class ArenaScreen extends ScreenAdapter {
         backdrop.addLights(lights, camera.x(), time, arena.floorY());
         skeleton.anchor("headCenter", v);
         lights.add(v.x, v.y, 270, 1f, 0.78f, 0.45f, 0.85f);
+        AkhAura.addLight(lights, hero, AkhAura.intensity(hero));
+        SpellRenderer.addLights(lights, hero.projectiles());
         Boss boss = gate.boss();
         if (bossVisible(boss)) {
             float tele = boss.currentAttack() == null ? 0 : boss.currentAttack().telegraph();
@@ -343,6 +359,7 @@ public final class ArenaScreen extends ScreenAdapter {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
             else MinionRenderer.draw(shapes, e);
         }
+        SpellRenderer.drawShapes(shapes, hero.projectiles(), time);
         particles.drawShards(shapes);
         for (BandageRope rope : ropes) rope.draw(shapes);
         shapes.end();
@@ -378,10 +395,25 @@ public final class ArenaScreen extends ScreenAdapter {
         shapes.end();
     }
 
+    /** The ultimate's cinematic: the lit scene darkens under the glow pass, so only the prince's light cuts through. */
+    private void drawAkhDim() {
+        float dim = AkhAura.dim(hero);
+        if (dim <= 0) return;
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.setProjectionMatrix(screenProj);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.02f, 0.01f, 0.03f, dim);
+        shapes.rect(0, 0, VW, VH);
+        shapes.end();
+    }
+
     private void drawGlow() {
+        float akh = AkhAura.intensity(hero);
         batch.setProjectionMatrix(cam.combined);
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.begin();
+        AkhAura.drawGlow(batch, soft, skeleton, hero, akh, time);
         float[] braziers = backdrop.brazierXs();
         for (int k = 0; k < braziers.length; k++) {
             batch.setColor(1f, 0.5f, 0.18f, 0.22f + 0.05f * Noise.wave(time * 12 + k));
@@ -397,6 +429,7 @@ public final class ArenaScreen extends ScreenAdapter {
             batch.draw(soft, v.x - 40, v.y - 40, 80, 80);
         }
         drawBossGlow(flicker);
+        SpellRenderer.drawGlow(batch, soft, hero.projectiles(), time);
         afterimages.draw(batch);
         batch.end();
         batch.setColor(Color.WHITE);
@@ -404,7 +437,10 @@ public final class ArenaScreen extends ScreenAdapter {
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        shapes.setProjectionMatrix(cam.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
+        AkhAura.drawRays(shapes, hero, akh, time);
+        SpellRenderer.drawGlowShapes(shapes, hero.projectiles(), time);
         arcs.draw(shapes);
         particles.drawSparks(shapes);
         shapes.end();
@@ -438,7 +474,7 @@ public final class ArenaScreen extends ScreenAdapter {
         layout.setText(font, title);
         font.draw(batch, title, (VW - layout.width) / 2, VH - 18);
         font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   F11 fullscreen    "
+        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
 

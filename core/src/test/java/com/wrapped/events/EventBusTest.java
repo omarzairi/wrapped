@@ -71,4 +71,20 @@ class EventBusTest {
         bus.publish(new Events.BossPhaseChanged("ENRAGED"));
         assertEquals(List.of(new Events.BossPhaseChanged("ENRAGED")), got);
     }
+
+    @Test
+    void enemyHitDefaultsToMelee() {
+        assertEquals(HitKind.MELEE, new Events.EnemyHit(0, 0, 1, false).kind());
+        assertEquals(HitKind.SUN, new Events.EnemyHit(0, 0, 1, false, HitKind.SUN).kind());
+    }
+
+    @Test
+    void spellEventsDeliver() {
+        List<Object> got = new ArrayList<>();
+        bus.subscribe(Events.AkhAwakened.class, got::add);
+        bus.subscribe(Events.SunMeterFull.class, got::add);
+        bus.publish(new Events.SunMeterFull());
+        bus.publish(new Events.AkhAwakened(3, 4));
+        assertEquals(List.of(new Events.SunMeterFull(), new Events.AkhAwakened(3, 4)), got);
+    }
 }

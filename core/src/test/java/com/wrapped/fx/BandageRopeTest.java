@@ -49,6 +49,19 @@ class BandageRopeTest {
     }
 
     @Test
+    void hangsBelowAnchorByDefault() {
+        for (int i = 0; i < 120; i++) rope.update(500, 300, 1 / 60f, i / 60f, 1, FLOOR);
+        assertTrue(rope.pointY(rope.size() - 1) < 300, "tail y " + rope.pointY(rope.size() - 1));
+    }
+
+    @Test
+    void buoyantBandageFloatsAboveAnchor() {
+        rope.setBuoyancy(1);
+        for (int i = 0; i < 120; i++) rope.update(500, 300, 1 / 60f, i / 60f, 1, FLOOR);
+        assertTrue(rope.pointY(rope.size() - 1) > 300, "tail y " + rope.pointY(rope.size() - 1));
+    }
+
+    @Test
     void ropeStableAtLowFrameRate() {
         for (int i = 0; i < 300; i++) {
             float t = i / 30f;

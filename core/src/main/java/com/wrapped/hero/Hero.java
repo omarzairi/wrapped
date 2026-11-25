@@ -16,6 +16,7 @@ import com.wrapped.events.Events.HeroStepped;
 import com.wrapped.hero.stats.BaseHeroStats;
 import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.record.ThothRecord;
+import com.wrapped.spell.Projectiles;
 import com.wrapped.world.Arena;
 import com.wrapped.world.Body;
 import com.wrapped.world.Physics;
@@ -25,6 +26,8 @@ import static com.wrapped.hero.HeroTuning.DASH_COOLDOWN;
 import static com.wrapped.hero.HeroTuning.HURT_KNOCKBACK_X;
 import static com.wrapped.hero.HeroTuning.HURT_KNOCKBACK_Y;
 import static com.wrapped.hero.HeroTuning.INVULNERABLE_AFTER_HURT;
+import static com.wrapped.hero.HeroTuning.KA_HITS_PER_CHARGE;
+import static com.wrapped.hero.HeroTuning.MAX_KA;
 import static com.wrapped.hero.HeroTuning.FALL_GRAVITY_MULTIPLIER;
 import static com.wrapped.hero.HeroTuning.GRAVITY;
 import static com.wrapped.hero.HeroTuning.GROUND_ACCEL;
@@ -44,11 +47,14 @@ public final class Hero {
     private final Arena arena;
     private final float spawnX;
     private final Body body = new Body();
+    private final Projectiles projectiles;
+    private final SunMeter sun;
     private HeroState state;
     private HeroStats stats = new BaseHeroStats();
     private RandomXS128 random = new RandomXS128();
     private int facing = 1;
     private int health = stats.maxHealth();
+    private int kaCharges = MAX_KA, kaHits;
     private float time, timeSinceGrounded, stepDistance, accelY;
     private boolean jumpConsumed, jumpCutArmed, airDashUsed;
     private float dashCooldown, invulnerableTimer, jumpBuffer;
@@ -58,6 +64,9 @@ public final class Hero {
         this.events = events;
         this.arena = arena;
         this.spawnX = spawnX;
+        this.projectiles = new Projectiles(arena, events);
+        this.sun = new SunMeter(events);
+        sun.listenTo();
         body.halfWidth = HALF_WIDTH;
         body.height = HEIGHT;
         placeAtSpawn();
@@ -91,15 +100,18 @@ public final class Hero {
         }
         health = Math.max(0, health - damage);
         invulnerableTimer = INVULNERABLE_AFTER_HURT;
-        float away = body.x == sourceX ? -facing : Math.signum(body.x - sourceX);
-        body.vx = away * HURT_KNOCKBACK_X;
-        body.vy = HURT_KNOCKBACK_Y;
-        body.grounded = false;
+        boolean knockedBack = health == 0 || !state.resistsKnockback();
+        if (knockedBack) {
+            float away = body.x == sourceX ? -facing : Math.signum(body.x - sourceX);
+            body.vx = away * HURT_KNOCKBACK_X;
+            body.vy = HURT_KNOCKBACK_Y;
+            body.grounded = false;
+        }
         events.publish(new HeroHurt(damage, health, body.x, body.y));
         if (health == 0) {
             events.publish(new HeroDied(body.x, body.y));
             changeState(new DeadState());
-        } else {
+        } else if (knockedBack) {
             changeState(new BaState());
         }
         return true;
@@ -107,6 +119,9 @@ public final class Hero {
 
     public void respawn() {
         health = stats.maxHealth();
+        kaCharges = MAX_KA;
+        kaHits = 0;
+        projectiles.clear();
         invulnerableTimer = 0;
         dashCooldown = 0;
         airDashUsed = false;
@@ -144,6 +159,7 @@ public final class Hero {
 
     public void changeState(HeroState next) {
         String from = state.id();
+        state.exit(this);
         state = next;
         events.publish(new HeroStateChanged(from, next.id()));
         next.enter(this);
@@ -155,6 +171,16 @@ public final class Hero {
 
     public Body body() {
         return body;
+    }
+
+    /** Everything the prince has fired that is still flying; the game loop moves them and combat resolves their hits. */
+    public Projectiles projectiles() {
+        return projectiles;
+    }
+
+    /** The Sun meter for the Akh ultimate; kept across respawns. */
+    public SunMeter sun() {
+        return sun;
     }
 
     public int facing() {
@@ -287,8 +313,27 @@ public final class Hero {
         return true;
     }
 
-    /** Called when a slash connects: a down-slash bounces the hero up (pogo), other slashes push him back. */
+    /** Ka charges left for the Scarab Bolt. */
+    public int kaCharges() {
+        return kaCharges;
+    }
+
+    /** Spends one Ka charge; false (and nothing spent) when there is none. */
+    public boolean spendKa() {
+        if (kaCharges <= 0) return false;
+        kaCharges--;
+        return true;
+    }
+
+    /**
+     * Called when a slash connects: a down-slash bounces the hero up (pogo), other slashes push him back.
+     * Every few melee hits refill a Ka charge; hits made while full are not banked.
+     */
     public void onSlashLanded(SlashKind kind) {
+        if (kaCharges < MAX_KA && ++kaHits >= KA_HITS_PER_CHARGE) {
+            kaHits = 0;
+            kaCharges++;
+        }
         if (kind == SlashKind.DOWNWARD) {
             body.vy = POGO_VELOCITY;
             body.grounded = false;

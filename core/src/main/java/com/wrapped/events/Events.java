@@ -38,7 +38,11 @@ public final class Events {
     public record HeroRespawned(float x, float y) implements GameEvent {
     }
 
-    public record EnemyHit(float x, float y, int facing, boolean killed) implements GameEvent {
+    public record EnemyHit(float x, float y, int facing, boolean killed, HitKind kind) implements GameEvent {
+        /** A melee hit, the common case. */
+        public EnemyHit(float x, float y, int facing, boolean killed) {
+            this(x, y, facing, killed, HitKind.MELEE);
+        }
     }
 
     public record WaveStarted(int index, int total) implements GameEvent {
@@ -67,5 +71,27 @@ public final class Events {
     }
 
     public record RelicGained(String relicId, String description) implements GameEvent {
+    }
+
+    /** The hero fired a spell: "scarab_bolt", "sun_bolt" or "sun_lance". */
+    public record SpellCast(String spell, float x, float y, int facing) implements GameEvent {
+    }
+
+    /** A scarab bolt exploded. */
+    public record SpellBurst(float x, float y) implements GameEvent {
+    }
+
+    public record SunMeterFull() implements GameEvent {
+    }
+
+    /** The prince rose into his Akh, Radiant Form. */
+    public record AkhAwakened(float x, float y) implements GameEvent {
+    }
+
+    public record EyeOfRaUnleashed(float x, float y) implements GameEvent {
+    }
+
+    /** The radiant form ended and the prince is back in Ka. */
+    public record AkhFaded(float x, float y) implements GameEvent {
     }
 }
