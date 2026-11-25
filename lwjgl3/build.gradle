@@ -21,4 +21,7 @@ tasks.named('run') {
     if (project.hasProperty('room')) {
         systemProperty 'wrapped.room', project.property('room')
     }
+    if (project.hasProperty('preview')) {
+        systemProperty 'wrapped.preview', project.property('preview')
+    }
 }
