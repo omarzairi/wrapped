@@ -50,7 +50,7 @@ public final class WaveDirector {
 
     private boolean currentWaveDead() {
         for (Enemy enemy : current) {
-            if (enemy.isAlive()) return false;
+            if (enemy.isAlive() || enemy.respawns()) return false;
         }
         return true;
     }

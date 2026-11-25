@@ -125,6 +125,22 @@ class GateTest {
     }
 
     @Test
+    void respawningTrainingDummiesStayAndNeverClearTheGate() {
+        TrainingArenaFactory training = new TrainingArenaFactory();
+        Hero trainee = new Hero(bus, training.createArena(), training.heroSpawnX());
+        Gate room = new Gate(training, bus, trainee, new RandomXS128(1));
+        room.start();
+        for (Enemy e : List.copyOf(room.enemies())) e.takeHit(99, 1);
+        for (int i = 0; i < 300; i++) {
+            room.update(1 / 60f);
+            for (Enemy e : List.copyOf(room.enemies())) e.update(1 / 60f);
+        }
+        assertEquals(2, room.enemies().size());
+        assertTrue(room.enemies().stream().allMatch(Enemy::isAlive), "dummies came back");
+        assertFalse(room.cleared());
+    }
+
+    @Test
     void demoInvincibleHeroTakesNoDamage() {
         ThothRecord.getInstance().setDemoInvincible(true);
         assertFalse(hero.hurt(2, hero.body().x + 10));

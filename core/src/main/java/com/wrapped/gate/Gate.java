@@ -57,7 +57,7 @@ public final class Gate {
     public void update(float dt) {
         if (director == null || cleared) return;
         director.update(dt, enemies);
-        enemies.removeIf(e -> e != boss && !e.isAlive());
+        enemies.removeIf(e -> e != boss && !e.isAlive() && !e.respawns());
         if (boss == null) {
             if (!director.wavesDone()) return;
             bossTimer += dt;
