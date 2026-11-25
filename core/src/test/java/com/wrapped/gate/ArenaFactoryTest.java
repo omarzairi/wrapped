@@ -1,0 +1,75 @@
+package com.wrapped.gate;
+
+import com.badlogic.gdx.math.RandomXS128;
+import com.wrapped.boss.Boss;
+import com.wrapped.enemy.CrocHatchling;
+import com.wrapped.enemy.DummyEnemy;
+import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.Scarab;
+import com.wrapped.events.EventBus;
+import com.wrapped.hero.stats.BaseHeroStats;
+import com.wrapped.hero.stats.HeroStats;
+import com.wrapped.world.Arena;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ArenaFactoryTest {
+    private final RandomXS128 rng = new RandomXS128(5);
+
+    private static long count(Wave wave, Class<?> type) {
+        return wave.spawns().stream().map(Supplier::get).filter(type::isInstance).count();
+    }
+
+    @Test
+    void sobekFactoryBuildsMatchingFamily() {
+        ArenaFactory factory = new SobekArenaFactory();
+        Arena arena = factory.createArena();
+        assertEquals("SOBEK", factory.gateName());
+        assertEquals(2400, arena.width(), 1e-3);
+        assertEquals(110, arena.floorY(), 1e-3);
+        assertEquals(2, arena.platforms().size());
+
+        List<Wave> waves = factory.createWaves(rng);
+        assertEquals(3, waves.size());
+        assertEquals(3, count(waves.get(0), Scarab.class));
+        assertEquals(2, count(waves.get(1), CrocHatchling.class));
+        assertEquals(2, count(waves.get(1), Scarab.class));
+        assertEquals(3, count(waves.get(2), CrocHatchling.class));
+        for (Wave wave : waves) {
+            for (Supplier<Enemy> spawn : wave.spawns()) {
+                Enemy e = spawn.get();
+                assertTrue(e.x() > arena.minX() && e.x() < arena.maxX(), "spawns inside the walls");
+            }
+        }
+
+        Boss boss = factory.createBoss(new EventBus(), rng);
+        assertEquals("SOBEK", boss.name());
+        assertEquals(40, boss.maxHp());
+        assertEquals(1700, boss.x(), 1e-3);
+        assertEquals("WAKING", boss.phase().id());
+
+        HeroStats stats = factory.relic().apply(new BaseHeroStats());
+        assertEquals("scale_of_sobek", factory.relicId());
+        assertTrue(stats.hasRelic(factory.relicId()));
+        assertTrue(factory.theme().water());
+        assertTrue(factory.heroSpawnX() < boss.x());
+    }
+
+    @Test
+    void trainingFactoryHasNoBoss() {
+        ArenaFactory factory = new TrainingArenaFactory();
+        assertNull(factory.createBoss(new EventBus(), rng));
+        assertNull(factory.relic());
+        assertNull(factory.relicId());
+        List<Wave> waves = factory.createWaves(rng);
+        assertEquals(1, waves.size());
+        assertEquals(2, count(waves.get(0), DummyEnemy.class));
+        assertEquals(false, factory.theme().water());
+    }
+}

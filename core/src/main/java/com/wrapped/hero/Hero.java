@@ -15,6 +15,7 @@ import com.wrapped.events.Events.HeroStateChanged;
 import com.wrapped.events.Events.HeroStepped;
 import com.wrapped.hero.stats.BaseHeroStats;
 import com.wrapped.hero.stats.HeroStats;
+import com.wrapped.record.ThothRecord;
 import com.wrapped.world.Arena;
 import com.wrapped.world.Body;
 import com.wrapped.world.Physics;
@@ -82,7 +83,7 @@ public final class Hero {
 
     /** Takes a hit unless dead, invulnerable, dashing or blocked by a relic. Returns true when the hit landed. */
     public boolean hurt(int damage, float sourceX) {
-        if (invulnerableTimer > 0 || state.blocksDamage()) return false;
+        if (invulnerableTimer > 0 || state.blocksDamage() || ThothRecord.getInstance().isDemoInvincible()) return false;
         if (random.nextFloat() < stats.blockChance()) {
             invulnerableTimer = INVULNERABLE_AFTER_HURT;
             events.publish(new HeroBlocked(body.x, body.y));
