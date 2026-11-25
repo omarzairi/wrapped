@@ -47,7 +47,7 @@ public final class RoomLoader {
             float[] at = e.get("at").asFloatArray();
             entries.put(e.name, new EntryDef(at[0], at[1], e.getFloat("boostVy", 0)));
         }
-        return new RoomDef(root.getString("id"), size[0], size[1], solids, platforms, water, exits,
+        return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
                 Collections.unmodifiableMap(entries), spawns, props);
     }
 
