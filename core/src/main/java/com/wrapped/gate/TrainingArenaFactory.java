@@ -48,6 +48,11 @@ public final class TrainingArenaFactory implements ArenaFactory {
     }
 
     @Override
+    public Boss createMiniBoss(EventBus bus, RandomXS128 rng, Arena room, float x, float y) {
+        return null;
+    }
+
+    @Override
     public Function<HeroStats, RelicDecorator> relic() {
         return null;
     }

@@ -31,6 +31,9 @@ public interface ArenaFactory {
     /** The gate's boss, or null for a gate without one. */
     Boss createBoss(EventBus bus, RandomXS128 rng);
 
+    /** The region's lesser boss guarding a room, feet at (x, y) in that room, or null for a region without one. */
+    Boss createMiniBoss(EventBus bus, RandomXS128 rng, Arena room, float x, float y);
+
     /** Wraps hero stats with this gate's relic, or null when the gate gives none. */
     Function<HeroStats, RelicDecorator> relic();
 

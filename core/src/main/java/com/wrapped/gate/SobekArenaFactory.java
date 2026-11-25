@@ -2,6 +2,7 @@ package com.wrapped.gate;
 
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
+import com.wrapped.boss.PriestPhaseOne;
 import com.wrapped.boss.SobekPhaseOne;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
@@ -25,6 +26,8 @@ public final class SobekArenaFactory implements ArenaFactory {
     private static final float LEFT_EDGE = 200, RIGHT_EDGE = 2200, SWARM_HEIGHT = 420;
     /** Sized for a prince with a ranged kit: about 60 slashes, fewer with bolts and the ultimate. */
     public static final int BOSS_HP = 60;
+    private static final int PRIEST_HP = 20;
+    private static final float PRIEST_HALF_WIDTH = 55, PRIEST_HEIGHT = 190;
 
     @Override
     public String gateName() {
@@ -71,6 +74,16 @@ public final class SobekArenaFactory implements ArenaFactory {
     @Override
     public Boss createBoss(EventBus bus, RandomXS128 rng) {
         return new Boss("SOBEK", BOSS_HP, 1700, ARENA, new SobekPhaseOne(), rng, bus);
+    }
+
+    /** The Drowned Priest: Sobek's servant in the sanctum before his throne, a man-sized crocodile with a staff. */
+    @Override
+    public Boss createMiniBoss(EventBus bus, RandomXS128 rng, Arena room, float x, float y) {
+        Boss priest = new Boss("DROWNED PRIEST", PRIEST_HP, x, y, room, new PriestPhaseOne(), rng, bus);
+        priest.body().halfWidth = PRIEST_HALF_WIDTH;
+        priest.body().height = PRIEST_HEIGHT;
+        priest.body().moveBy(0);
+        return priest;
     }
 
     @Override
