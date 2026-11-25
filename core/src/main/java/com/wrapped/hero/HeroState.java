@@ -27,4 +27,9 @@ public interface HeroState {
     default boolean resistsKnockback() {
         return false;
     }
+
+    /** True when the hero passes through enemy bodies unharmed; their attacks and hazards still land. */
+    default boolean ignoresBodyContact() {
+        return false;
+    }
 }

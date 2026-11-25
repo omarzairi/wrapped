@@ -177,4 +177,10 @@ public final class AkhState implements HeroState {
     public boolean resistsKnockback() {
         return true;
     }
+
+    /** A radiant spirit drifts through bodies: with no knockback to push him out, contact would bleed an ankh every second. */
+    @Override
+    public boolean ignoresBodyContact() {
+        return true;
+    }
 }
