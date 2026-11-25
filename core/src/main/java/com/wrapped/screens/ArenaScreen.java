@@ -67,6 +67,7 @@ import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
+import com.wrapped.render.WaterFx;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Arena;
@@ -99,6 +100,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
     private final SlashArcs arcs = new SlashArcs();
     private final MinionSprites minionSprites = new MinionSprites();
+    private final WaterFx waterFx = new WaterFx();
     private final HitStop hitStop = new HitStop();
     private final SlowMotion slowMotion = new SlowMotion();
     private final CameraRig camera;
@@ -274,6 +276,7 @@ public final class ArenaScreen extends ScreenAdapter {
             bossSkeleton.anchor("eye", v);
             lights.add(v.x, v.y, 260, 0.4f, 1f, 0.9f, 0.8f + 0.5f * tele);
         }
+        if (boss != null) boss.hazards().forEach(h -> lights.add(h.x(), h.y() + 40, 220, 0.4f, 1f, 0.92f, 0.75f));
         lighting.contribute(lights);
     }
 
@@ -325,9 +328,14 @@ public final class ArenaScreen extends ScreenAdapter {
                 boolean lurking = boss.currentAttack() != null && boss.currentAttack().stance() == Stance.LURK;
                 WaterStrip.drawRipples(shapes, boss.x(), arena.floorY(), time, lurking ? 1 : 0.35f);
             }
-            boss.hazards().forEach(h -> WaterStrip.drawWave(shapes, h));
+            if (!waterFx.ready()) boss.hazards().forEach(h -> WaterStrip.drawWave(shapes, h));
         }
         shapes.end();
+        if (boss != null && waterFx.ready() && boss.hazards().count() > 0) {
+            batch.begin();
+            boss.hazards().forEach(h -> waterFx.drawWave(batch, h));
+            batch.end();
+        }
     }
 
     /** The ultimate's cinematic: the lit scene darkens under the glow pass, so only the prince's light cuts through. */
@@ -438,5 +446,6 @@ public final class ArenaScreen extends ScreenAdapter {
         wall.dispose();
         heroView.dispose();
         minionSprites.dispose();
+        waterFx.dispose();
     }
 }
