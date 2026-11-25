@@ -13,7 +13,8 @@ public final class HeroTuning {
     public static final float RECOIL_GROUND = 260, RECOIL_AIR = 160;
     public static final int MAX_HEALTH = 5;
     public static final int MAX_KA = 3, KA_HITS_PER_CHARGE = 2;
-    public static final float BOLT_RECOIL = 120, BOLT_OFFSET_X = 50, BOLT_OFFSET_Y = 85;
+    /** The bolt leaves at hand height so it meets ground minions as well as Sobek. */
+    public static final float BOLT_RECOIL = 120, BOLT_OFFSET_X = 50, BOLT_OFFSET_Y = 55;
     public static final float AKH_AWAKEN = 0.6f, AKH_RADIANT = 6.0f, AKH_FINISHER = 1.0f;
     public static final float AKH_HOVER = 70, AKH_HOVER_BOB = 8, AKH_HOVER_STIFFNESS = 10, AKH_SPEED_FACTOR = 0.8f;
     /** Sun bolts fire at the melee slash rate: the ult buys range and safety, not a damage multiplier. */

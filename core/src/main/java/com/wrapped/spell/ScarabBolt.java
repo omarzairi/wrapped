@@ -10,7 +10,7 @@ import java.util.List;
 /** The Scarab Bolt spell: a glowing scarab that flies straight and bursts on the first enemy, a wall, or at the end of its range. */
 public final class ScarabBolt extends HeroProjectile {
     public static final float SPEED = 950, LIFE = 1.0f, BURST_TIME = 0.1f;
-    private static final float WIDTH = 44, HEIGHT = 32, BURST_WIDTH = 240, BURST_HEIGHT = 200;
+    private static final float WIDTH = 48, HEIGHT = 48, BURST_WIDTH = 240, BURST_HEIGHT = 200;
     private static final int DAMAGE = 3;
 
     private boolean bursting;

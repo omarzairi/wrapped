@@ -3,8 +3,10 @@ package com.wrapped.combat;
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
 import com.wrapped.boss.SobekPhaseOne;
+import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.enemy.Scarab;
+import com.wrapped.hero.HeroInput;
 import com.wrapped.events.Events.BossHit;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.SpellBurst;
@@ -35,6 +37,21 @@ class ProjectileCombatTest {
         assertEquals(HitKind.SPELL, hit.kind());
         assertTrue(hit.killed());
         assertEquals(1, h.events.count(SpellBurst.class), "the bolt explodes on contact");
+    }
+
+    @Test
+    void aCastBoltHitsAHatchlingOnTheFloor() {
+        CrocHatchling hatchling = new CrocHatchling(1350, h.arena.floorY());
+        HeroInput cast = HeroHarness.input();
+        cast.spellPressed = true;
+        h.hold(cast, HeroHarness.DT);
+        List<Enemy> enemies = List.of(hatchling);
+        for (int i = 0; i < 30 && h.events.count(EnemyHit.class) == 0; i++) {
+            h.hero.projectiles().update(HeroHarness.DT, enemies);
+            resolver.resolve(h.hero, enemies);
+        }
+        assertEquals(1, h.events.count(EnemyHit.class), "the bolt must not fly over ground minions");
+        assertFalse(hatchling.isAlive(), "3 damage kills a 2 HP hatchling");
     }
 
     @Test
