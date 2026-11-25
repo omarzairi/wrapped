@@ -2,6 +2,7 @@ package com.wrapped.fx;
 
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.EnemyHit;
+import com.wrapped.events.Events.EyeOfRaUnleashed;
 import com.wrapped.events.Events.HeroHurt;
 
 /** Freezes the simulation for a few frames on impact so hits feel heavy. */
@@ -26,7 +27,17 @@ public final class HitStop {
     }
 
     public void listenTo(EventBus bus) {
-        bus.subscribe(EnemyHit.class, e -> request(0.075f));
+        bus.subscribe(EnemyHit.class, e -> request(stopFor(e)));
         bus.subscribe(HeroHurt.class, e -> request(0.12f));
+        bus.subscribe(EyeOfRaUnleashed.class, e -> request(0.1f));
+    }
+
+    /** Melee lands heaviest; rapid sunlight would stutter if every bolt froze the game, so only a sun kill does. */
+    private static float stopFor(EnemyHit e) {
+        return switch (e.kind()) {
+            case MELEE -> 0.075f;
+            case SPELL -> 0.06f;
+            case SUN -> e.killed() ? 0.04f : 0f;
+        };
     }
 }

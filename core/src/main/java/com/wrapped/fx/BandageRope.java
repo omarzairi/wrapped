@@ -15,7 +15,7 @@ public final class BandageRope {
     private final float segment, widthStart, widthEnd;
     private final float[] px, py, ox, oy;
     private boolean initialised;
-    private float accumulator, lastAnchorX, lastAnchorY;
+    private float accumulator, lastAnchorX, lastAnchorY, buoyancy;
     private final Vector2 l1 = new Vector2(), r1 = new Vector2(), l2 = new Vector2(), r2 = new Vector2();
 
     public BandageRope(int segments, float segmentLength, float widthStart, float widthEnd) {
@@ -36,6 +36,11 @@ public final class BandageRope {
     /** Forgets the simulation so the next update lays the strip out fresh at its anchor (e.g. after a respawn). */
     public void reset() {
         initialised = false;
+    }
+
+    /** 0 hangs under gravity; 1 floats upward, as the bandages do in the Akh form. */
+    public void setBuoyancy(float buoyancy) {
+        this.buoyancy = MathUtils.clamp(buoyancy, 0, 1);
     }
 
     public float pointX(int i) {
@@ -85,7 +90,7 @@ public final class BandageRope {
             ox[i] = px[i];
             oy[i] = py[i];
             float wind = 70 * MathUtils.sin(time * 2.1f + i * 0.8f + anchorX * 0.01f) - 45 * facing;
-            float lift = -480 + 60 * MathUtils.sin(time * 1.7f + i);
+            float lift = MathUtils.lerp(-480, 420, buoyancy) + 60 * MathUtils.sin(time * 1.7f + i);
             px[i] += vx + wind * dt2;
             py[i] += vy + lift * dt2;
         }
