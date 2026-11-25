@@ -14,7 +14,8 @@ public final class ReedLurker implements Enemy {
     private static final int MAX_HP = 2, BOLT_DAMAGE = 1;
     private static final float REACH = 420, RISE = 0.4f, UP = 1.2f, SINK = 0.4f, CYCLE = 3f, MAX_DELAY = 0.4f;
     private static final float BOLT_SPEED = 380, BOLT_WIDTH = 36, BOLT_HEIGHT = 26, MOUTH = 52, MOUTH_AHEAD = 40;
-    private static final float WIDTH = 60, HEIGHT = 110, FLASH_TIME = 0.1f;
+    /** Neck and head, leaning the way it faces so a slash at its head lands. */
+    private static final float WIDTH = 90, HEIGHT = 110, HEAD_REACH = 14, FLASH_TIME = 0.1f;
 
     private final Arena arena;
     private final float x, surfaceY;
@@ -114,7 +115,7 @@ public final class ReedLurker implements Enemy {
 
     @Override
     public Rectangle hurtbox(Rectangle out) {
-        return out.set(x - WIDTH / 2, surfaceY, WIDTH, HEIGHT * emergence());
+        return out.set(x + facing * HEAD_REACH - WIDTH / 2, surfaceY, WIDTH, HEIGHT * emergence());
     }
 
     @Override
