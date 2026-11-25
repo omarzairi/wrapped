@@ -32,6 +32,23 @@ class ContinueTest {
     }
 
     @Test
+    void restPointWithMissingEntryFallsBackToStart() {
+        ThothRecord.getInstance().setRestPoint("test/b", "renamed_entry");
+        RunMemento broken = ThothRecord.getInstance().save();
+        EventBus bus = new EventBus();
+        EventRecorder events = EventRecorder.on(bus, EventRecorder.ALL);
+        Hero hero = new Hero(bus, new Arena(4000, 0, 0, List.of()), 0);
+        World world = new World(RoomCatalogTest.catalog(RoomCatalogTest.ROOM_A, RoomCatalogTest.ROOM_B),
+                new SobekArenaFactory(), hero, bus, new RandomXS128(3));
+        world.resume(broken);
+        assertEquals(new RoomEntered("test/a", "start"), events.last(RoomEntered.class), "no crash: back to the region start");
+        hero.hurt(99, hero.body().x + 10);
+        world.respawnHero();
+        for (int i = 0; i < 30; i++) world.update(1 / 60f);
+        assertEquals(new RoomEntered("test/a", "start"), events.last(RoomEntered.class), "respawn falls back too");
+    }
+
+    @Test
     void continueStartsAtRestPointWithStats() {
         ThothRecord record = ThothRecord.getInstance();
         record.addShard("continue_shard");

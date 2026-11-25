@@ -93,8 +93,13 @@ public final class World {
         hero.setStats(stats);
         hero.refresh();
         RestPoint rest = record.restPoint();
-        if (rest != null && catalog.has(rest.room())) start(rest.room(), rest.entry());
+        if (restsHere(rest)) start(rest.room(), rest.entry());
         else start(catalog.region().startRoom(), catalog.region().startEntry());
+    }
+
+    /** True when the rest point names a room of this region and an entry that still exists in it (an old save may not). */
+    private boolean restsHere(RestPoint rest) {
+        return rest != null && catalog.has(rest.room()) && catalog.room(rest.room()).entries().containsKey(rest.entry());
     }
 
     /** Puts the prince, standing still, at an entry of a room, with no fade. */
@@ -127,7 +132,7 @@ public final class World {
         if (pendingRespawn) {
             pendingRespawn = false;
             RestPoint rest = ThothRecord.getInstance().restPoint();
-            boolean atShrine = rest != null && catalog.has(rest.room());
+            boolean atShrine = restsHere(rest);
             String room = atShrine ? rest.room() : catalog.region().startRoom();
             String entryName = atShrine ? rest.entry() : catalog.region().startEntry();
             stage = new RoomStage(catalog.room(room), factory, rng, events);
