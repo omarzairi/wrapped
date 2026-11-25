@@ -162,7 +162,7 @@ public final class ArenaScreen extends ScreenAdapter {
             stats.listenTo(bus);
             script.shots().listenTo(bus);
             autopilot = script.autopilot() ? new Autopilot() : null;
-            if (autopilot != null) ThothRecord.getInstance().setDemoInvincible(true);
+            ThothRecord.getInstance().setDemoInvincible(script.invincible());
             bus.subscribe(GateCleared.class, e -> clearedAt = scriptTime);
         } else {
             script = null;

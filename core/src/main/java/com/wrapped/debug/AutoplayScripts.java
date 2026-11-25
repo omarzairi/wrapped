@@ -63,7 +63,7 @@ public final class AutoplayScripts {
                 .afterFirst(SlashStruck.class, e -> e.kind() == SlashKind.DOWNWARD, 0.03f, "down-slash")
                 .afterFirst(HeroHurt.class, e -> true, 0.05f, "hurt")
                 .atTime(9.6f, "resized");
-        return new AutoplayScript("m1", "training", steps, shots, 10.5f, false);
+        return new AutoplayScript("m1", "training", null, steps, shots, 10.5f, false, false, false);
     }
 
     /**
@@ -89,7 +89,7 @@ public final class AutoplayScripts {
                 .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 0.8f, "water-wave")
                 .afterFirst(BossPhaseChanged.class, e -> "ENRAGED".equals(e.phase()), 0.8f, "enraged")
                 .afterFirst(RelicGained.class, e -> true, 0.6f, "relic");
-        return new AutoplayScript("m2", "sobek", List.of(), shots, 90f, true);
+        return new AutoplayScript("m2", "sobek", null, List.of(), shots, 90f, true, true, false);
     }
 
     private static ScriptStep tap(float at, ScriptAction action) {

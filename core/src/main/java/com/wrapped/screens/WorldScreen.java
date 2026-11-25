@@ -1,0 +1,422 @@
+package com.wrapped.screens;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.PixmapIO;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.RandomXS128;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.wrapped.GameConfig;
+import com.wrapped.anim.RigAssets;
+import com.wrapped.combat.CombatResolver;
+import com.wrapped.debug.AutoplayScript;
+import com.wrapped.debug.AutoplayScripts;
+import com.wrapped.debug.AutoplayStats;
+import com.wrapped.debug.Autopilot;
+import com.wrapped.debug.ScriptedInput;
+import com.wrapped.enemy.DummyEnemy;
+import com.wrapped.enemy.Enemy;
+import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.AkhAwakened;
+import com.wrapped.events.Events.EnemyHit;
+import com.wrapped.events.Events.EyeOfRaUnleashed;
+import com.wrapped.events.Events.RoomEntered;
+import com.wrapped.events.Events.SlashStruck;
+import com.wrapped.fx.CameraRig;
+import com.wrapped.fx.FeedbackFx;
+import com.wrapped.fx.HitStop;
+import com.wrapped.fx.LightField;
+import com.wrapped.fx.Lighting;
+import com.wrapped.fx.ParticleSystem;
+import com.wrapped.fx.SlashArcs;
+import com.wrapped.fx.SlowMotion;
+import com.wrapped.fx.SoftTextures;
+import com.wrapped.gate.ArenaFactory;
+import com.wrapped.hero.Hero;
+import com.wrapped.hero.HeroInput;
+import com.wrapped.input.InputLatch;
+import com.wrapped.input.KeyboardInput;
+import com.wrapped.record.ThothRecord;
+import com.wrapped.render.AkhAura;
+import com.wrapped.render.DummyRenderer;
+import com.wrapped.render.HeroView;
+import com.wrapped.render.Hud;
+import com.wrapped.render.MinionRenderer;
+import com.wrapped.render.PropRenderer;
+import com.wrapped.render.RoomBackdrop;
+import com.wrapped.render.SpellRenderer;
+import com.wrapped.render.TerrainRenderer;
+import com.wrapped.render.WaterStrip;
+import com.wrapped.world.Arena;
+import com.wrapped.world.PropDef;
+import com.wrapped.world.RoomCatalog;
+import com.wrapped.world.RoomDef;
+import com.wrapped.world.WaterDef;
+import com.wrapped.world.World;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Plays a region room by room: the {@link World} decides where the prince is, this screen simulates the room,
+ * follows him with the camera and draws terrain, props, water, minions, spells and the fades between rooms.
+ * The boss arenas still run on {@link ArenaScreen} until they join the world.
+ */
+public final class WorldScreen extends ScreenAdapter {
+    private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT, RESPAWN_DELAY = 1.2f;
+
+    private final OrthographicCamera cam = new OrthographicCamera();
+    private final FitViewport viewport = new FitViewport(VW, VH, cam);
+    private final Matrix4 screenProj = new Matrix4().setToOrtho2D(0, 0, VW, VH);
+    private final SpriteBatch batch = new SpriteBatch();
+    private final ShapeRenderer shapes = new ShapeRenderer();
+    private final BitmapFont font = new BitmapFont();
+    private final EventBus bus = new EventBus();
+    private final RoomCatalog catalog;
+    private final Hero hero;
+    private final World world;
+    private final CombatResolver combat = new CombatResolver(bus);
+    private final RigAssets rigAssets = new RigAssets();
+    private final HeroView heroView = new HeroView(rigAssets);
+    private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
+    private final SlashArcs arcs = new SlashArcs();
+    private final HitStop hitStop = new HitStop();
+    private final SlowMotion slowMotion = new SlowMotion();
+    private final CameraRig camera = new CameraRig(VW, VH, VW);
+    private final Lighting lighting = new Lighting((int) VW, (int) VH);
+    private final LightField lights = new LightField();
+    private final Texture soft = SoftTextures.softCircle(128), vignette = SoftTextures.vignette(256);
+    private final Map<String, Texture> textures = new HashMap<>();
+    private final TerrainRenderer terrain;
+    private final Texture defaultBackdrop;
+    private final Hud hud;
+    private final KeyboardInput keyboard = new KeyboardInput();
+    private final HeroInput input = new HeroInput();
+    private final InputLatch inputLatch = new InputLatch();
+    private final Vector2 v = new Vector2();
+
+    private final AutoplayScript script;
+    private final ScriptedInput scripted;
+    private final AutoplayStats stats;
+    private final Autopilot autopilot;
+    private float time, scriptTime, prevScriptTime, respawnTimer, fireAccumulator;
+    private int overviewIndex;
+    private boolean finished;
+
+    public WorldScreen(RoomCatalog catalog, ArenaFactory factory, String room, String entry, String autoplayScriptOrNull) {
+        this.catalog = catalog;
+        hero = new Hero(bus, Arena.room(VW, VH, List.of(), List.of()), 0);
+        hero.setRandom(new RandomXS128(77));
+        world = new World(catalog, factory, hero, bus, new RandomXS128(1234));
+        String art = "world/" + catalog.region().id() + "/";
+        Texture stone = texture(art + "stone_wall.png");
+        if (stone != null) stone.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
+        terrain = new TerrainRenderer(stone, texture(art + "ledge.png"));
+        Texture regionBackdrop = texture(art + "bg_flooded_hall.png");
+        defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
+        hud = new Hud(font, null);
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+
+        ThothRecord.getInstance().listenTo(bus);
+        hitStop.listenTo(bus);
+        slowMotion.listenTo(bus);
+        camera.listenTo(bus);
+        heroView.listenTo(bus);
+        hud.listenTo(bus);
+        new FeedbackFx(particles, arcs, heroView.skeleton()).listenTo(bus);
+        bus.subscribe(SlashStruck.class, e -> {
+            heroView.skeleton().anchor("shoulder", v);
+            lighting.flash(v.x + 70 * e.facing(), v.y, 0.7f);
+        });
+        bus.subscribe(EnemyHit.class, e -> lighting.flash(e.x(), e.y() + 20, 1f));
+        bus.subscribe(AkhAwakened.class, e -> lighting.flash(e.x(), e.y() + 100, 1f));
+        bus.subscribe(EyeOfRaUnleashed.class, e -> lighting.flash(e.x(), e.y(), 1f));
+        bus.subscribe(RoomEntered.class, e -> onRoomEntered());
+
+        if (autoplayScriptOrNull != null) {
+            script = AutoplayScripts.byName(autoplayScriptOrNull);
+            scripted = new ScriptedInput(script.steps());
+            stats = new AutoplayStats();
+            stats.listenTo(bus);
+            script.shots().listenTo(bus);
+            autopilot = script.autopilot() ? new Autopilot() : null;
+            ThothRecord.getInstance().setDemoInvincible(script.invincible());
+        } else {
+            script = null;
+            scripted = null;
+            stats = null;
+            autopilot = null;
+        }
+        world.start(room, entry);
+    }
+
+    /** Loads (once) an optional texture; null when the file does not exist, so missing art falls back to stand-ins. */
+    private Texture texture(String path) {
+        if (path == null) return null;
+        if (!textures.containsKey(path)) {
+            FileHandle file = Gdx.files.internal(path);
+            Texture t = file.exists() ? new Texture(file, true) : null;
+            if (t != null) t.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+            textures.put(path, t);
+        }
+        return textures.get(path);
+    }
+
+    private RoomDef room() {
+        return world.stage().def();
+    }
+
+    private void onRoomEntered() {
+        RoomDef def = room();
+        camera.setWorld(def.width(), def.height());
+        camera.snapTo(hero.body().x, hero.body().y);
+        particles.clear();
+        particles.seedMotes((int) (def.width() * def.height() / 30000), 0, def.width(), 0, def.height());
+        heroView.resetTrails();
+    }
+
+    @Override
+    public void render(float delta) {
+        float realDt = script != null ? 1 / 60f : Math.min(delta, GameConfig.MAX_FRAME_DT);
+        time += realDt;
+        world.update(realDt);
+        float dt = world.frozen() ? 0 : slowMotion.filter(realDt, hitStop.filter(realDt));
+        readInput(realDt);
+
+        hero.update(inputLatch.next(input, dt > 0), dt);
+        world.stage().update(dt);
+        List<Enemy> enemies = world.stage().enemies();
+        for (Enemy e : enemies) e.update(dt);
+        hero.projectiles().update(dt, enemies);
+        combat.resolve(hero, enemies);
+        if (hero.isDead()) {
+            respawnTimer += realDt;
+            if (respawnTimer >= RESPAWN_DELAY) {
+                respawnTimer = 0;
+                world.respawnHero();
+            }
+        }
+
+        heroView.pose(hero, dt);
+        updateEffects(dt, realDt);
+        buildLights();
+
+        boolean overview = script != null && script.overview();
+        lighting.render(cam, lights, soft, batch);
+        viewport.apply();
+        drawScene();
+        if (!overview) {
+            lighting.apply(batch, screenProj);
+            drawAkhDim();
+            drawGlow();
+            drawOverlay();
+            drawFade();
+        }
+        if (script != null) runAutoplayChecks(overview);
+    }
+
+    private void readInput(float realDt) {
+        if (script != null) {
+            prevScriptTime = scriptTime;
+            scriptTime += realDt;
+            if (autopilot != null) autopilot.drive(hero, world.stage().enemies(), realDt, input);
+            else scripted.sample(prevScriptTime, scriptTime, input);
+            return;
+        }
+        keyboard.read(input);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
+            if (Gdx.graphics.isFullscreen()) Gdx.graphics.setWindowedMode((int) VW, (int) VH);
+            else Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
+        }
+    }
+
+    private void updateEffects(float dt, float realDt) {
+        fireAccumulator += dt * 60;
+        while (fireAccumulator >= 1) {
+            fireAccumulator--;
+            for (PropDef p : room().props()) particles.fire(p.x(), PropRenderer.fireY(p));
+        }
+        particles.update(dt, hero.arena().groundBelow(hero.body().x, hero.body().y + 1));
+        arcs.update(dt);
+        heroView.update(dt);
+        lighting.update(dt);
+        hud.update(realDt);
+        ThothRecord.getInstance().addPlayTime(realDt);
+        camera.update(realDt, hero.body().x, hero.body().y, hero.facing(), hero.body().vx, hero.body().vy);
+        camera.apply(cam);
+        if (script != null && script.overview()) {
+            RoomDef def = room();
+            cam.zoom = Math.max(def.width() / VW, def.height() / VH);
+            cam.position.set(def.width() / 2, def.height() / 2, 0);
+            cam.update();
+        }
+    }
+
+    private void buildLights() {
+        lights.clear();
+        heroView.addLights(lights, hero);
+        SpellRenderer.addLights(lights, hero.projectiles());
+        List<PropDef> props = room().props();
+        for (int i = 0; i < props.size(); i++) PropRenderer.addLight(lights, props.get(i), time, i);
+        lighting.contribute(lights);
+    }
+
+    private void drawScene() {
+        ScreenUtils.clear(0.02f, 0.015f, 0.03f, 1);
+        RoomDef def = room();
+        Arena arena = world.stage().arena();
+        float viewW = VW * cam.zoom, viewH = VH * cam.zoom;
+        float left = cam.position.x - viewW / 2, bottom = cam.position.y - viewH / 2;
+        Texture backdrop = def.backdrop() != null ? texture(def.backdrop()) : defaultBackdrop;
+
+        batch.setProjectionMatrix(cam.combined);
+        batch.begin();
+        if (backdrop != null) RoomBackdrop.draw(batch, backdrop, cam.position.x, cam.position.y, def.width(), def.height());
+        terrain.drawBatch(batch, arena, left, bottom, viewW, viewH);
+        batch.end();
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.setProjectionMatrix(cam.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        terrain.drawShapes(shapes, arena, left, bottom, viewW, viewH);
+        for (PropDef p : def.props()) PropRenderer.draw(shapes, p);
+        for (Enemy e : world.stage().enemies()) {
+            if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
+            else MinionRenderer.draw(shapes, e);
+        }
+        SpellRenderer.drawShapes(shapes, hero.projectiles(), time);
+        particles.drawShards(shapes);
+        heroView.drawRopes(shapes);
+        shapes.end();
+
+        batch.begin();
+        particles.drawNormal(batch, soft);
+        batch.setColor(Color.WHITE);
+        heroView.drawPuppet(batch);
+        batch.end();
+
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        for (WaterDef w : def.water()) WaterStrip.drawSegment(shapes, w.x(), w.surfaceY(), w.width(), time);
+        shapes.end();
+    }
+
+    private void drawAkhDim() {
+        float dim = AkhAura.dim(hero);
+        if (dim > 0) screenRect(0.02f, 0.01f, 0.03f, dim);
+    }
+
+    /** The fade between rooms, over everything but the HUD's text. */
+    private void drawFade() {
+        float fade = world.fade();
+        if (fade > 0) screenRect(0, 0, 0, fade);
+    }
+
+    private void screenRect(float r, float g, float b, float a) {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.setProjectionMatrix(screenProj);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(r, g, b, a);
+        shapes.rect(0, 0, VW, VH);
+        shapes.end();
+    }
+
+    private void drawGlow() {
+        batch.setProjectionMatrix(cam.combined);
+        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        batch.begin();
+        heroView.drawGlow(batch, soft, hero, time);
+        particles.drawAdditive(batch, soft, lights);
+        SpellRenderer.drawGlow(batch, soft, hero.projectiles(), time);
+        batch.end();
+        batch.setColor(Color.WHITE);
+        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        shapes.setProjectionMatrix(cam.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        heroView.drawGlowShapes(shapes, hero, time);
+        SpellRenderer.drawGlowShapes(shapes, hero.projectiles(), time);
+        arcs.draw(shapes);
+        particles.drawSparks(shapes);
+        shapes.end();
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+    }
+
+    private void drawOverlay() {
+        batch.setProjectionMatrix(screenProj);
+        batch.begin();
+        batch.setColor(Color.WHITE);
+        batch.draw(vignette, 0, 0, VW, VH);
+        font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
+        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
+                + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
+        batch.end();
+        shapes.setProjectionMatrix(screenProj);
+        hud.draw(batch, shapes, hero, null, ThothRecord.getInstance());
+    }
+
+    private void runAutoplayChecks(boolean overview) {
+        if (overview) {
+            capture("../shots/rooms/" + room().id().replace('/', '_') + ".png");
+            List<String> rooms = catalog.region().rooms();
+            if (++overviewIndex < rooms.size()) {
+                world.start(rooms.get(overviewIndex), catalog.room(rooms.get(overviewIndex)).firstEntry());
+                return;
+            }
+            finish();
+            return;
+        }
+        for (String label : script.shots().due(prevScriptTime, scriptTime)) {
+            capture("../shots/" + script.name() + "/" + label + ".png");
+        }
+        if (!finished && scriptTime >= script.endTime()) finish();
+    }
+
+    private void capture(String path) {
+        Pixmap pm = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
+        PixmapIO.writePNG(Gdx.files.local(path), pm, 6, true);
+        pm.dispose();
+    }
+
+    private void finish() {
+        if (finished) return;
+        finished = true;
+        System.out.println("AUTOPLAY " + script.name() + " " + stats.summary() + " room=" + room().id());
+        Gdx.app.exit();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height, false);
+    }
+
+    @Override
+    public void dispose() {
+        ThothRecord.getInstance().setDemoInvincible(false);
+        batch.dispose();
+        shapes.dispose();
+        font.dispose();
+        rigAssets.dispose();
+        lighting.dispose();
+        soft.dispose();
+        vignette.dispose();
+        heroView.dispose();
+        for (Texture t : textures.values()) if (t != null) t.dispose();
+    }
+}
