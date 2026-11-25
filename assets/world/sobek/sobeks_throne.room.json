@@ -1,0 +1,9 @@
+{ "id": "sobek/sobeks_throne", "size": [2400, 720], "backdrop": "arena/test_tomb.png",
+  "solids": [[0, 0, 2400, 110], [0, 700, 2400, 20], [0, 370, 80, 330], [2320, 110, 80, 590]],
+  "platforms": [[650, 900, 300], [1500, 1750, 300]],
+  "water": [[80, 134, 2240]],
+  "exits": [{"id": "west", "zone": [-100, 110, 184, 260], "to": "sobek/priests_sanctum", "entry": "east"}],
+  "entries": {"west": {"at": [300, 110]}},
+  "boss": {"type": "sobek", "at": [1700, 110], "doors": [[150, 110, 40, 590]]},
+  "props": [{"art": "brazier", "at": [420, 110]}, {"art": "brazier", "at": [1980, 110]},
+            {"art": "torch", "at": [1000, 500]}, {"art": "torch", "at": [1400, 500]}] }
