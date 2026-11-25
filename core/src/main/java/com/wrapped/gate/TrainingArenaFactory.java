@@ -3,6 +3,7 @@ package com.wrapped.gate;
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
 import com.wrapped.enemy.DummyEnemy;
+import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.hero.stats.RelicDecorator;
@@ -33,6 +34,12 @@ public final class TrainingArenaFactory implements ArenaFactory {
     public List<Wave> createWaves(RandomXS128 rng) {
         float floor = TestArena.ARENA.floorY();
         return List.of(new Wave(List.of(() -> new DummyEnemy(1500, floor, 0), () -> new DummyEnemy(1950, floor, 150))));
+    }
+
+    @Override
+    public Enemy createMinion(String type, Arena arena, float x, float y, RandomXS128 rng) {
+        if ("dummy".equals(type)) return new DummyEnemy(x, y, 0);
+        throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
     }
 
     @Override
