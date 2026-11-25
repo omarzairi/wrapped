@@ -41,6 +41,6 @@ public final class SummonHatchlings extends TimedPattern {
 
     @Override
     public Stance stance() {
-        return phase() == 0 ? Stance.WIND_UP : Stance.RECOVER;
+        return phase() == 0 ? Stance.SUMMON : Stance.RECOVER;
     }
 }

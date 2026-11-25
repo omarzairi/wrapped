@@ -43,6 +43,6 @@ public final class WaterVolley extends TimedPattern {
 
     @Override
     public Stance stance() {
-        return phase() == 0 ? Stance.WIND_UP : phase() <= LAST ? Stance.LUNGE : Stance.RECOVER;
+        return phase() == 0 ? Stance.CHANNEL : phase() <= LAST ? Stance.CAST : Stance.RECOVER;
     }
 }
