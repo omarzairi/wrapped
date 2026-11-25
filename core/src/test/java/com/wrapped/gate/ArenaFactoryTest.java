@@ -12,6 +12,8 @@ import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.world.Arena;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -60,6 +62,18 @@ class ArenaFactoryTest {
         assertTrue(stats.hasRelic(factory.relicId()));
         assertTrue(factory.theme().water());
         assertTrue(factory.heroSpawnX() < boss.x());
+        assertEquals("boss/sobek.rig.json", factory.theme().bossRig());
+        assertEquals("THE DROWNED JAW", factory.theme().bossEpithet());
+    }
+
+    @Test
+    void everyThemeNamesFilesThatExist() {
+        Path assets = Path.of(System.getProperty("wrapped.assets"));
+        for (ArenaFactory factory : List.of(new SobekArenaFactory(), new TrainingArenaFactory())) {
+            ArenaTheme theme = factory.theme();
+            assertTrue(Files.isRegularFile(assets.resolve(theme.backdrop())), theme.backdrop());
+            if (theme.bossRig() != null) assertTrue(Files.isRegularFile(assets.resolve(theme.bossRig())), theme.bossRig());
+        }
     }
 
     @Test
@@ -72,5 +86,6 @@ class ArenaFactoryTest {
         assertEquals(1, waves.size());
         assertEquals(2, count(waves.get(0), DummyEnemy.class));
         assertEquals(false, factory.theme().water());
+        assertNull(factory.theme().bossRig(), "no boss, so no boss puppet to load");
     }
 }

@@ -3,16 +3,27 @@ package com.wrapped.render;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.wrapped.hero.stats.ScaleOfSobek;
 
-/** Procedural relic art: a texture to wrap onto the puppet and a matching HUD icon. */
+/** The relic art catalogue, keyed by relic id: a texture to wrap onto the puppet and a matching HUD icon. */
 public final class RelicArt {
     private static final int SIZE = 64;
 
     private RelicArt() {
     }
 
-    /** A gold-rimmed teal crocodile scale; the caller owns and disposes the texture. */
-    public static Texture scaleOfSobek() {
+    /** The puppet texture for a relic id, or null when the relic has no art; the caller owns and disposes it. */
+    public static Texture texture(String relicId) {
+        return ScaleOfSobek.ID.equals(relicId) ? scaleOfSobek() : null;
+    }
+
+    /** Draws the HUD icon for a relic id centred on (x, y); unknown ids draw nothing. Filled ShapeRenderer. */
+    public static void drawIcon(ShapeRenderer s, String relicId, float x, float y, float size) {
+        if (ScaleOfSobek.ID.equals(relicId)) drawScaleIcon(s, x, y, size);
+    }
+
+    /** A gold-rimmed teal crocodile scale. */
+    private static Texture scaleOfSobek() {
         Pixmap p = new Pixmap(SIZE, SIZE, Pixmap.Format.RGBA8888);
         p.setColor(0, 0, 0, 0);
         p.fill();
@@ -41,8 +52,7 @@ public final class RelicArt {
         p.fillTriangle(cx - radius, cy + 2, cx + radius, cy + 2, cx, tipY);
     }
 
-    /** HUD icon of the same scale, centred on (x, y). Filled ShapeRenderer. */
-    public static void drawScaleIcon(ShapeRenderer s, float x, float y, float size) {
+    private static void drawScaleIcon(ShapeRenderer s, float x, float y, float size) {
         float r = size * 0.32f;
         s.setColor(0.95f, 0.72f, 0.28f, 1);
         s.circle(x, y + r * 0.4f, r + 2.5f);

@@ -52,6 +52,6 @@ public final class TrainingArenaFactory implements ArenaFactory {
 
     @Override
     public ArenaTheme theme() {
-        return new ArenaTheme("arena/test_tomb.png", 1, 1, 1, false);
+        return new ArenaTheme("arena/test_tomb.png", 1, 1, 1, false, null, null);
     }
 }

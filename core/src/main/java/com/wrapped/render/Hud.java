@@ -15,7 +15,6 @@ import com.wrapped.events.Events.BossAppeared;
 import com.wrapped.events.Events.RelicGained;
 import com.wrapped.events.Events.WaveStarted;
 import com.wrapped.hero.Hero;
-import com.wrapped.hero.stats.ScaleOfSobek;
 import com.wrapped.record.ThothRecord;
 
 /** Screen-space overlay: ankh health, the boss bar, relic icons, and the wave / boss / relic banners. */
@@ -24,16 +23,18 @@ public final class Hud {
     private static final float BAR_W = 640, BAR_H = 14, BAR_Y = 46;
     private static final float WAVE_TIME = 1.5f, TITLE_TIME = 2f, RELIC_TIME = 3.2f;
     private static final float NAME_SCALE = 1.25f, NAME_GAP = 34, NAME_Y = BAR_Y + BAR_H + 26;
-    private static final String EPITHET = "THE DROWNED JAW";
 
     private final BitmapFont font;
+    private final String epithet;
     private final GlyphLayout layout = new GlyphLayout();
     private final float[] widths = new float[2];
     private String waveText = "", titleName = "", relicText = "";
     private float waveTimer, titleTimer, relicTimer, chipHp = -1, time, lastDt;
 
-    public Hud(BitmapFont font) {
+    /** epithet is the boss's title from the gate's theme ("THE DROWNED JAW"), or null for none. */
+    public Hud(BitmapFont font, String epithet) {
         this.font = font;
+        this.epithet = epithet == null ? "" : epithet;
     }
 
     public void listenTo(EventBus bus) {
@@ -90,7 +91,7 @@ public final class Hud {
         if (titleTimer > 0) {
             float a = fade(titleTimer, TITLE_TIME);
             centered(batch, titleName, VH * 0.56f + 78, 3.6f, 0.98f, 0.86f, 0.55f, a);
-            centered(batch, EPITHET, VH * 0.56f + 30, 1.5f, 0.62f, 0.9f, 0.88f, a);
+            if (!epithet.isEmpty()) centered(batch, epithet, VH * 0.56f + 30, 1.5f, 0.62f, 0.9f, 0.88f, a);
         }
         if (relicTimer > 0) {
             float a = fade(relicTimer, RELIC_TIME);
@@ -142,7 +143,7 @@ public final class Hud {
     private static void drawRelics(ShapeRenderer s, ThothRecord record) {
         float x = VW - 40;
         for (String id : record.relics()) {
-            if (ScaleOfSobek.ID.equals(id)) RelicArt.drawScaleIcon(s, x, VH - 44, 34);
+            RelicArt.drawIcon(s, id, x, VH - 44, 34);
             x -= 44;
         }
     }
@@ -169,21 +170,26 @@ public final class Hud {
         }
     }
 
+    private float nameGap() {
+        return epithet.isEmpty() ? 0 : NAME_GAP;
+    }
+
     /**
-     * Lays out "SOBEK — THE DROWNED JAW" centred above the bar and returns the x of the name; the default
-     * font has no em dash, so the dash is a rule drawn in the gap between the two parts.
+     * Lays out "NAME — EPITHET" centred above the bar and returns the x of the name; the default font has no
+     * em dash, so the dash is a rule drawn in the gap between the two parts.
      */
     private float nameLayout(String name, float[] partWidths) {
         font.getData().setScale(NAME_SCALE);
         layout.setText(font, name);
         partWidths[0] = layout.width;
-        layout.setText(font, EPITHET);
+        layout.setText(font, epithet);
         partWidths[1] = layout.width;
         font.getData().setScale(1);
-        return (VW - (partWidths[0] + NAME_GAP + partWidths[1])) / 2;
+        return (VW - (partWidths[0] + nameGap() + partWidths[1])) / 2;
     }
 
     private void drawNameRule(ShapeRenderer s, Boss boss) {
+        if (epithet.isEmpty()) return;
         float x = nameLayout(boss.name(), widths) + widths[0];
         s.setColor(0.95f, 0.84f, 0.6f, 1);
         s.rect(x + 8, NAME_Y - 9, NAME_GAP - 16, 2);
@@ -194,6 +200,6 @@ public final class Hud {
         font.getData().setScale(NAME_SCALE);
         font.setColor(0.95f, 0.84f, 0.6f, 1);
         font.draw(batch, boss.name(), x, NAME_Y);
-        font.draw(batch, EPITHET, x + widths[0] + NAME_GAP, NAME_Y);
+        if (!epithet.isEmpty()) font.draw(batch, epithet, x + widths[0] + nameGap(), NAME_Y);
     }
 }

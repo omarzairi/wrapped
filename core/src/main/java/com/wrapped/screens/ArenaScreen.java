@@ -67,7 +67,6 @@ import com.wrapped.gate.Gate;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroForm;
 import com.wrapped.hero.HeroInput;
-import com.wrapped.hero.stats.ScaleOfSobek;
 import com.wrapped.input.InputLatch;
 import com.wrapped.input.KeyboardInput;
 import com.wrapped.record.ThothRecord;
@@ -105,10 +104,10 @@ public final class ArenaScreen extends ScreenAdapter {
     private final CombatResolver combat = new CombatResolver(bus);
     private final RigAssets rigAssets = new RigAssets();
     private final Skeleton skeleton = rigAssets.loadSkeleton(Gdx.files.internal("hero/hero.rig.json"));
-    private final Skeleton bossSkeleton = rigAssets.loadSkeleton(Gdx.files.internal("boss/sobek.rig.json"));
+    private final Skeleton bossSkeleton;
     private final Map<String, AnimationClip> clipLibrary = ClipLoader.parse(Gdx.files.internal("hero/hero.clips.json").readString("UTF-8"));
     private final HeroPoser poser = new HeroPoser(skeleton);
-    private final BossPoser bossPoser = new BossPoser(bossSkeleton);
+    private final BossPoser bossPoser;
     private final ClipPlayer clips = new ClipPlayer();
     private final BandageRope[] ropes = {new BandageRope(8, 12, 15, 9), new BandageRope(6, 11, 12, 8), new BandageRope(4, 10, 10, 7)};
     private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
@@ -121,7 +120,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final Texture soft = SoftTextures.softCircle(128), vignette = SoftTextures.vignette(256);
     private final Texture wall;
     private final Backdrop backdrop;
-    private final Hud hud = new Hud(font);
+    private final Hud hud;
     private final KeyboardInput keyboard = new KeyboardInput();
     private final HeroInput input = new HeroInput();
     private final InputLatch inputLatch = new InputLatch();
@@ -146,6 +145,9 @@ public final class ArenaScreen extends ScreenAdapter {
         wall = new Texture(Gdx.files.internal(theme.backdrop()), true);
         wall.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
         backdrop = new Backdrop(wall, theme);
+        bossSkeleton = theme.bossRig() == null ? null : rigAssets.loadSkeleton(Gdx.files.internal(theme.bossRig()));
+        bossPoser = bossSkeleton == null ? null : new BossPoser(bossSkeleton);
+        hud = new Hud(font, theme.bossEpithet());
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         particles.seedMotes(70, 0, arena.width(), arena.floorY(), VH);
 
@@ -162,7 +164,9 @@ public final class ArenaScreen extends ScreenAdapter {
         bus.subscribe(EnemyHit.class, e -> lighting.flash(e.x(), e.y() + 20, 1f));
         bus.subscribe(HeroBlocked.class, e -> lighting.flash(e.x(), e.y() + 80, 0.8f));
         bus.subscribe(BossAttackStarted.class, e -> lighting.flash(e.x(), e.y() + 220, 0.9f));
-        bus.subscribe(BossAppeared.class, e -> bossPoser.reset(gate.boss()));
+        bus.subscribe(BossAppeared.class, e -> {
+            if (bossPoser != null) bossPoser.reset(gate.boss());
+        });
         bus.subscribe(RelicGained.class, e -> wrapRelic(e.relicId()));
         bus.subscribe(HeroRespawned.class, e -> {
             for (BandageRope rope : ropes) rope.reset();
@@ -194,8 +198,9 @@ public final class ArenaScreen extends ScreenAdapter {
 
     /** Wraps the relic onto the prince's puppet: the Decorator's effect made visible. */
     private void wrapRelic(String relicId) {
-        if (!ScaleOfSobek.ID.equals(relicId) || relicTexture != null) return;
-        relicTexture = RelicArt.scaleOfSobek();
+        if (relicTexture != null) return;
+        relicTexture = RelicArt.texture(relicId);
+        if (relicTexture == null) return;
         TextureRegion region = new TextureRegion(relicTexture);
         region.flip(false, true);
         skeleton.attach("body", new PieceSprite(new PieceDef("relic_" + relicId, "body", null, 500, 840, 120, 120, 3), region));
@@ -281,7 +286,7 @@ public final class ArenaScreen extends ScreenAdapter {
 
     private void poseBoss(float dt) {
         Boss boss = gate.boss();
-        if (boss == null) return;
+        if (boss == null || bossSkeleton == null) return;
         bossSkeleton.resetPose();
         bossPoser.pose(boss, dt);
         bossSkeleton.setPlacement(boss.x(), boss.y(), BossPoser.artFacing(boss.body()), bossPoser.squashX(), bossPoser.squashY());
@@ -289,7 +294,7 @@ public final class ArenaScreen extends ScreenAdapter {
     }
 
     private boolean bossVisible(Boss boss) {
-        return boss != null && boss.isAlive() && !boss.body().submerged;
+        return boss != null && bossSkeleton != null && boss.isAlive() && !boss.body().submerged;
     }
 
     private void updateEffects(float dt, float realDt) {
@@ -344,7 +349,7 @@ public final class ArenaScreen extends ScreenAdapter {
 
         batch.begin();
         particles.drawNormal(batch, soft);
-        if (gate.boss() != null) {
+        if (gate.boss() != null && bossSkeleton != null) {
             float dim = gate.boss().isAlive() ? 1 : 0.55f;
             batch.setColor(dim, dim, dim, 1);
             bossSkeleton.draw(batch);

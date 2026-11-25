@@ -74,6 +74,6 @@ public final class SobekArenaFactory implements ArenaFactory {
 
     @Override
     public ArenaTheme theme() {
-        return new ArenaTheme("arena/test_tomb.png", 0.75f, 0.95f, 0.95f, true);
+        return new ArenaTheme("arena/test_tomb.png", 0.75f, 0.95f, 0.95f, true, "boss/sobek.rig.json", "THE DROWNED JAW");
     }
 }
