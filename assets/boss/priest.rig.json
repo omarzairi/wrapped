@@ -1,5 +1,5 @@
 {
-  "imageScale": 0.18,
+  "imageScale": 0.22,
   "origin": [505, 1295],
   "bones": [
     {"name": "root", "pivot": [505, 1295]},

@@ -28,7 +28,7 @@ public final class SobekArenaFactory implements ArenaFactory {
     public static final int BOSS_HP = 60;
     private static final int PRIEST_HP = 20;
     private static final String SOBEK_EPITHET = "THE DROWNED JAW";
-    private static final float PRIEST_HALF_WIDTH = 55, PRIEST_HEIGHT = 190;
+    private static final float PRIEST_HALF_WIDTH = 62, PRIEST_HEIGHT = 220;
 
     @Override
     public String gateName() {

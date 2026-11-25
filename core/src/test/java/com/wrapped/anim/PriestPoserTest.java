@@ -75,7 +75,8 @@ class PriestPoserTest {
         for (int i = 0; i < 30; i++) frame(1650);
         Vector2 head = at("staffHead");
         assertTrue(head.y - priest.y() > 100, "the staff's crocodile head stands high, at " + (head.y - priest.y()));
-        assertTrue(Math.abs(head.x - priest.x()) < 70, "beside him, not thrown out, dx " + (head.x - priest.x()));
+        float halfWidth = priest.body().halfWidth;
+        assertTrue(Math.abs(head.x - priest.x()) < 1.4f * halfWidth, "beside him, not thrown out, dx " + (head.x - priest.x()));
     }
 
     @Test
