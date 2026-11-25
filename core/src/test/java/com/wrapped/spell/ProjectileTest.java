@@ -106,6 +106,15 @@ class ProjectileTest {
     }
 
     @Test
+    void beamCoversTheWholeScreenHeight() {
+        EyeOfRaBeam beam = new EyeOfRaBeam(1000, 265);
+        beam.update(EyeOfRaBeam.GROW_TIME, List.of(), arena);
+        beam.hitbox(box);
+        assertTrue(box.overlaps(new Target(1100, 100).hurtbox(new Rectangle())), "a hatchling on the floor");
+        assertTrue(box.overlaps(new Target(900, 620).hurtbox(new Rectangle())), "a scarab near the ceiling");
+    }
+
+    @Test
     void projectilesDespawnOutsideArena() {
         projectiles.spawn(new SunLance(1900, 150, 1));
         projectiles.spawn(new SunBolt(100, 150, MathUtils.PI));
