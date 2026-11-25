@@ -19,6 +19,10 @@ public interface HeroState {
     default void exit(Hero hero) {
     }
 
+    /** Called after the hero moved into another room, for states that remember positions in the old one. */
+    default void onArenaChanged(Hero hero) {
+    }
+
     void update(Hero hero, HeroInput input, float dt);
 
     boolean blocksDamage();

@@ -14,9 +14,9 @@ import java.util.function.Consumer;
 public final class Projectiles {
     private static final float MARGIN = 100;
 
-    private final Arena arena;
     private final EventBus events;
     private final List<HeroProjectile> live = new ArrayList<>();
+    private Arena arena;
 
     public Projectiles(Arena arena, EventBus events) {
         this.arena = arena;
@@ -33,7 +33,17 @@ public final class Projectiles {
             p.update(dt, enemies, arena);
             publishBurst(p);
         }
-        live.removeIf(p -> !p.alive() || p.x() < arena.minX() - MARGIN || p.x() > arena.maxX() + MARGIN);
+        live.removeIf(p -> !p.alive() || outside(p));
+    }
+
+    private boolean outside(HeroProjectile p) {
+        return p.x() < -MARGIN || p.x() > arena.width() + MARGIN || p.y() < -MARGIN || p.y() > arena.height() + MARGIN;
+    }
+
+    /** Drops every projectile and follows the prince into another room. */
+    public void reset(Arena arena) {
+        live.clear();
+        this.arena = arena;
     }
 
     /** Publishes the projectile's explosion if it has one pending; combat calls this right after a hit. */
