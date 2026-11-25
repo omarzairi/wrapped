@@ -1,9 +1,11 @@
 package com.wrapped.hero;
 
+import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Rectangle;
 import com.wrapped.combat.Slash;
 import com.wrapped.combat.SlashKind;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.HeroBlocked;
 import com.wrapped.events.Events.HeroDied;
 import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.events.Events.HeroJumped;
@@ -11,6 +13,8 @@ import com.wrapped.events.Events.HeroLanded;
 import com.wrapped.events.Events.HeroRespawned;
 import com.wrapped.events.Events.HeroStateChanged;
 import com.wrapped.events.Events.HeroStepped;
+import com.wrapped.hero.stats.BaseHeroStats;
+import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.world.Arena;
 import com.wrapped.world.Body;
 import com.wrapped.world.Physics;
@@ -27,7 +31,6 @@ import static com.wrapped.hero.HeroTuning.GROUND_DECEL;
 import static com.wrapped.hero.HeroTuning.HALF_WIDTH;
 import static com.wrapped.hero.HeroTuning.HEIGHT;
 import static com.wrapped.hero.HeroTuning.MAX_FALL_SPEED;
-import static com.wrapped.hero.HeroTuning.MAX_HEALTH;
 import static com.wrapped.hero.HeroTuning.POGO_VELOCITY;
 import static com.wrapped.hero.HeroTuning.RECOIL_AIR;
 import static com.wrapped.hero.HeroTuning.RECOIL_GROUND;
@@ -41,8 +44,10 @@ public final class Hero {
     private final float spawnX;
     private final Body body = new Body();
     private HeroState state;
+    private HeroStats stats = new BaseHeroStats();
+    private RandomXS128 random = new RandomXS128();
     private int facing = 1;
-    private int health = MAX_HEALTH;
+    private int health = stats.maxHealth();
     private float time, timeSinceGrounded, stepDistance, accelY;
     private boolean jumpConsumed, jumpCutArmed, airDashUsed;
     private float dashCooldown, invulnerableTimer, jumpBuffer;
@@ -75,9 +80,14 @@ public final class Hero {
         state.update(this, input, dt);
     }
 
-    /** Takes a hit unless dead, invulnerable or dashing. Returns true when the hit landed. */
+    /** Takes a hit unless dead, invulnerable, dashing or blocked by a relic. Returns true when the hit landed. */
     public boolean hurt(int damage, float sourceX) {
         if (invulnerableTimer > 0 || state.blocksDamage()) return false;
+        if (random.nextFloat() < stats.blockChance()) {
+            invulnerableTimer = INVULNERABLE_AFTER_HURT;
+            events.publish(new HeroBlocked(body.x, body.y));
+            return false;
+        }
         health = Math.max(0, health - damage);
         invulnerableTimer = INVULNERABLE_AFTER_HURT;
         float away = body.x == sourceX ? -facing : Math.signum(body.x - sourceX);
@@ -95,7 +105,7 @@ public final class Hero {
     }
 
     public void respawn() {
-        health = MAX_HEALTH;
+        health = stats.maxHealth();
         invulnerableTimer = 0;
         dashCooldown = 0;
         airDashUsed = false;
@@ -160,6 +170,21 @@ public final class Hero {
 
     public int health() {
         return health;
+    }
+
+    public HeroStats stats() {
+        return stats;
+    }
+
+    /** Swaps in decorated stats (a relic was gained); current health is capped at the new maximum. */
+    public void setStats(HeroStats stats) {
+        this.stats = stats;
+        health = Math.min(health, stats.maxHealth());
+    }
+
+    /** Seeds the block roll so runs are reproducible. */
+    public void setRandom(RandomXS128 random) {
+        this.random = random;
     }
 
     public boolean isDead() {

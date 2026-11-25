@@ -1,10 +1,12 @@
 package com.wrapped.hero.stats;
 
+import com.wrapped.hero.HeroTuning;
+
 /** The unwrapped mummy prince: the concrete component every relic decorates. */
 public final class BaseHeroStats implements HeroStats {
     @Override
     public int maxHealth() {
-        return 5;
+        return HeroTuning.MAX_HEALTH;
     }
 
     @Override
