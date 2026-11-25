@@ -43,7 +43,7 @@ public final class EyeOfRaBeam extends HeroProjectile {
 
     @Override
     public int damage() {
-        return 8;
+        return 6;
     }
 
     @Override

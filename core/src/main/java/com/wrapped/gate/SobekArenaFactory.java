@@ -22,6 +22,8 @@ public final class SobekArenaFactory implements ArenaFactory {
     private static final Arena ARENA = new Arena(2400, 110, 80, 700,
             List.of(new Platform(650, 900, 300), new Platform(1500, 1750, 300)));
     private static final float LEFT_EDGE = 200, RIGHT_EDGE = 2200, SWARM_HEIGHT = 420;
+    /** Sized for a prince with a ranged kit: about 60 slashes, fewer with bolts and the ultimate. */
+    public static final int BOSS_HP = 60;
 
     @Override
     public String gateName() {
@@ -59,7 +61,7 @@ public final class SobekArenaFactory implements ArenaFactory {
 
     @Override
     public Boss createBoss(EventBus bus, RandomXS128 rng) {
-        return new Boss("SOBEK", 40, 1700, ARENA, new SobekPhaseOne(), rng, bus);
+        return new Boss("SOBEK", BOSS_HP, 1700, ARENA, new SobekPhaseOne(), rng, bus);
     }
 
     @Override

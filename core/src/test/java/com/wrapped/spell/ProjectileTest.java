@@ -81,7 +81,7 @@ class ProjectileTest {
         assertTrue(lance.canHit(b));
         lance.onHit(b);
         assertTrue(lance.alive(), "pierces");
-        assertEquals(3, lance.damage());
+        assertEquals(2, lance.damage());
     }
 
     @Test
@@ -102,7 +102,7 @@ class ProjectileTest {
         assertTrue(beam.canHit(right));
         beam.update(0.6f, List.of(), arena);
         assertFalse(beam.alive());
-        assertEquals(8, beam.damage());
+        assertEquals(6, beam.damage());
     }
 
     @Test

@@ -35,7 +35,7 @@ public final class SunLance extends HeroProjectile {
 
     @Override
     public int damage() {
-        return 3;
+        return 2;
     }
 
     @Override

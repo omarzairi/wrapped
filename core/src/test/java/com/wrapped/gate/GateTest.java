@@ -63,7 +63,7 @@ class GateTest {
         step(1.6f);
         assertNotNull(gate.boss());
         assertTrue(gate.enemies().contains(gate.boss()));
-        assertEquals(new BossAppeared("SOBEK", 40), events.last(BossAppeared.class));
+        assertEquals(new BossAppeared("SOBEK", SobekArenaFactory.BOSS_HP), events.last(BossAppeared.class));
     }
 
     @Test
@@ -91,7 +91,7 @@ class GateTest {
         gate.start();
         clearWaves();
         step(2.7f);
-        gate.boss().takeHit(40, 1);
+        gate.boss().takeHit(gate.boss().maxHp(), 1);
         step(1f);
         assertEquals(1, events.count(GateCleared.class));
         assertEquals(new GateCleared("SOBEK", "scale_of_sobek"), events.last(GateCleared.class));
@@ -107,7 +107,7 @@ class GateTest {
         gate.start();
         clearWaves();
         step(2.7f);
-        gate.boss().takeHit(40, 1);
+        gate.boss().takeHit(gate.boss().maxHp(), 1);
         step(0.1f);
         assertEquals(0.25f, hero.stats().blockChance(), 1e-6);
     }
@@ -168,7 +168,7 @@ class GateTest {
         gate.start();
         clearWaves();
         step(2.7f);
-        gate.boss().takeHit(40, 1);
+        gate.boss().takeHit(gate.boss().maxHp(), 1);
         step(0.1f);
         assertTrue(ThothRecord.getInstance().relics().contains("scale_of_sobek"));
     }
