@@ -5,34 +5,54 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.enemy.Scarab;
 
 /**
- * The student's ChatGPT minions as small cut-out puppets: a scarab whose two wings flap over its shell, and a
- * hatchling built from head, snapping jaw, body, a two-piece swinging tail and walking legs. Pieces come from
+ * The student's ChatGPT minions as small cut-out puppets: a scarab whose two wings beat from under its shell,
+ * and a hatchling built from body, head, snapping jaw, a two-piece swinging tail and four walking legs.
+ * Every piece turns about a joint picked on its source image, and child pieces hang from their parent's joint,
+ * so a turned tail base carries its tip and a lifted head carries its jaw. Pieces come from
  * {@code assets/enemies/}; when they are missing, {@link MinionRenderer}'s drawn shapes stand in.
  */
 public final class MinionSprites implements Disposable {
     /** Drawn a little larger than their hitboxes so they read clearly in the dark rooms. */
     private static final float SCALE = 1.6f;
-    private final Matrix4 saved = new Matrix4(), scaled = new Matrix4();
-    private final Texture scarabBody, wingFront, wingBack, head, jaw, body, tailBase, tailTip, legFront, legBack;
+    private static final float SCARAB_K = 0.068f, WING_K = 0.046f, CROC_K = 0.085f, LEG_K = 0.075f;
+
+    /** One cut-out piece: its joint in source pixels (from the image's top-left), its size, and whether its art faces backward. */
+    private record Part(Texture tex, float jointX, float jointY, float k, boolean backward) {
+    }
+
+    private final Texture[] textures;
+    private final Part scarabBody, wingFront, wingBack;
+    private final Part body, head, jaw, tailBase, tailTip, legFront, legFrontFar, legBack, legBackFar;
+    private final Vector2 joint = new Vector2();
+    private float originX, originY;
+    private boolean left;
 
     public MinionSprites() {
-        scarabBody = load("scarab_body");
-        wingFront = load("scarab_wing_front");
-        wingBack = load("scarab_wing_back");
-        head = load("hatchling_00");
-        jaw = load("hatchling_01");
-        body = load("hatchling_02");
-        tailBase = load("hatchling_03");
-        tailTip = load("hatchling_04");
-        legFront = load("hatchling_05");
-        legBack = load("hatchling_07");
+        Texture sBody = load("scarab_body"), wFront = load("scarab_wing_front"), wBack = load("scarab_wing_back");
+        Texture cHead = load("hatchling_00"), cJaw = load("hatchling_01"), cBody = load("hatchling_02");
+        Texture cTail = load("hatchling_03"), cTip = load("hatchling_04");
+        Texture cFront = load("hatchling_05"), cFrontFar = load("hatchling_06");
+        Texture cBack = load("hatchling_07"), cBackFar = load("hatchling_08");
+        textures = new Texture[]{sBody, wFront, wBack, cHead, cJaw, cBody, cTail, cTip, cFront, cFrontFar, cBack, cBackFar};
+        scarabBody = new Part(sBody, 384, 300, SCARAB_K, false);
+        wingFront = new Part(wFront, 82, 196, WING_K, true);
+        wingBack = new Part(wBack, 66, 118, WING_K, true);
+        body = new Part(cBody, 272, 220, CROC_K, false);
+        head = new Part(cHead, 80, 150, CROC_K, false);
+        jaw = new Part(cJaw, 34, 56, CROC_K, false);
+        tailBase = new Part(cTail, 24, 118, CROC_K, true);
+        tailTip = new Part(cTip, 22, 98, CROC_K, true);
+        legFront = new Part(cFront, 96, 48, LEG_K, false);
+        legFrontFar = new Part(cFrontFar, 90, 44, LEG_K, false);
+        legBack = new Part(cBack, 110, 70, LEG_K, false);
+        legBackFar = new Part(cBackFar, 104, 60, LEG_K, false);
     }
 
     private static Texture load(String name) {
@@ -45,57 +65,96 @@ public final class MinionSprites implements Disposable {
 
     /** True when this enemy is drawn here (in the batch pass) rather than by the shape renderer. */
     public boolean draws(Enemy e) {
-        return (e instanceof Scarab && scarabBody != null) || (e instanceof CrocHatchling && body != null);
+        return (e instanceof Scarab && scarabBody.tex() != null) || (e instanceof CrocHatchling && body.tex() != null);
     }
 
     public void draw(SpriteBatch batch, Enemy e) {
         if (!e.isAlive() || !draws(e)) return;
-        saved.set(batch.getTransformMatrix());
-        batch.setTransformMatrix(scaled.set(saved).translate(e.x(), e.y(), 0).scale(SCALE, SCALE, 1).translate(-e.x(), -e.y(), 0));
         if (e.flash() > 0) batch.setColor(1f, 0.55f, 0.5f, 1);
-        if (e instanceof Scarab s) drawScarab(batch, s);
-        else if (e instanceof CrocHatchling c) drawHatchling(batch, c);
+        if (e instanceof Scarab s) drawScarab(batch, s.x(), s.y(), s.time(), s.facing() < 0);
+        else if (e instanceof CrocHatchling c) drawHatchling(batch, c.x(), c.y(), c.time(), c.facing() < 0, c.airborne());
         batch.setColor(1, 1, 1, 1);
-        batch.setTransformMatrix(saved);
     }
 
-    private void drawScarab(SpriteBatch batch, Scarab s) {
-        float x = s.x(), y = s.y(), flap = MathUtils.sin(s.time() * 38);
-        boolean left = s.facing() < 0;
-        piece(batch, wingBack, x - 4, y + 6, 46, 18, 0.15f, 0.2f, 8 + 14 * flap, left, x, 1 + 0.35f * flap);
-        piece(batch, scarabBody, x, y - 2, 50, 37, 0.5f, 0.5f, 0, left, x, 1);
-        piece(batch, wingFront, x + 2, y + 8, 50, 21, 0.15f, 0.2f, 14 - 16 * flap, left, x, 1 - 0.35f * flap);
+    /** A scarab centred on (x, y): the wings hinge where the shell meets the collar and beat up and back. */
+    public void drawScarab(SpriteBatch batch, float x, float y, float time, boolean facingLeft) {
+        pose(x, y, facingLeft);
+        float beat = MathUtils.sin(time * 38), lift = 28 + 22 * beat;
+        place(batch, wingBack, 7, 9, -(lift - 10), 1 - 0.3f * beat);
+        place(batch, scarabBody, 0, -2, 0, 1);
+        place(batch, wingFront, 4, 10, -lift, 1 + 0.3f * beat);
     }
 
-    private void drawHatchling(SpriteBatch batch, CrocHatchling c) {
-        float x = c.x(), y = c.y(), t = c.time();
-        boolean left = c.facing() < 0, air = c.airborne();
-        float stride = air ? 0 : MathUtils.sin(t * 16), swing = MathUtils.sin(t * 7), snap = Math.max(0, MathUtils.sin(t * 9)) * 14;
-        piece(batch, legBack, x - 22, y + 2, 30, 42, 0.5f, 0.9f, air ? 25 : 22 * stride, left, x, 1);
-        piece(batch, tailBase, x - 48, y + 22, 34, 29, 0.95f, 0.5f, 6 * swing, !left, x, 1);
-        piece(batch, tailTip, x - 76, y + 26, 34, 22, 0.95f, 0.4f, 12 * swing, !left, x, 1);
-        piece(batch, body, x - 6, y + 22, 70, 52, 0.5f, 0.5f, air ? 8 : 0, left, x, 1);
-        piece(batch, legFront, x + 16, y + 2, 26, 40, 0.5f, 0.9f, air ? -25 : -22 * stride, left, x, 1);
-        piece(batch, jaw, x + 40, y + 30, 54, 16, 0.1f, 0.6f, -snap, left, x, 1);
-        piece(batch, head, x + 36, y + 42, 72, 36, 0.15f, 0.5f, 0, left, x, 1);
+    /** A hatchling standing with its feet on (x, y): legs stride on the ground and tuck in the air, the tail sways, the jaw snaps. */
+    public void drawHatchling(SpriteBatch batch, float x, float y, float time, boolean facingLeft, boolean airborne) {
+        pose(x, y, facingLeft);
+        float stride = airborne ? 0 : MathUtils.sin(time * 16), sway = MathUtils.sin(time * 7);
+        float snap = Math.max(0, MathUtils.sin(time * 9)) * 18, tilt = airborne ? 6 : 2 * MathUtils.sin(time * 16 + 1);
+        float bodyY = 24 + (airborne ? 0 : Math.abs(stride) * 1.2f);
+        float tuck = airborne ? 28 : 0;
+
+        place(batch, legBackFar, -14, bodyY - 6, -20 * stride + tuck, 1, 0.75f);
+        place(batch, legFrontFar, 10, bodyY - 8, 20 * stride - tuck, 1, 0.75f);
+
+        float baseDeg = 4 * sway - tilt;
+        place(batch, tailBase, -22, bodyY - 2, baseDeg, 1);
+        end(tailBase, 248, 112, -22, bodyY - 2, baseDeg);
+        float tipX = joint.x, tipY = joint.y;
+        place(batch, tailTip, tipX, tipY, baseDeg + 10 * sway, 1);
+
+        place(batch, body, -4, bodyY, tilt, 1);
+        place(batch, legBack, -18, bodyY - 8, 20 * stride + tuck, 1);
+        place(batch, legFront, 8, bodyY - 10, -20 * stride - tuck, 1);
+
+        end(body, 392, 66, -4, bodyY, tilt);
+        float neckX = joint.x, neckY = joint.y, headDeg = tilt + 4 + 3 * MathUtils.sin(time * 5);
+        end(head, 150, 214, neckX, neckY, headDeg);
+        place(batch, jaw, joint.x, joint.y, headDeg - snap, 1);
+        place(batch, head, neckX, neckY, headDeg, 1);
+    }
+
+    private void pose(float x, float y, boolean facingLeft) {
+        originX = x;
+        originY = y;
+        left = facingLeft;
+    }
+
+    private void place(SpriteBatch batch, Part part, float dx, float dy, float deg, float scaleY) {
+        place(batch, part, dx, dy, deg, scaleY, 1);
     }
 
     /**
-     * Draws one piece centred near (cx, cy) with its pivot at (px, py) as fractions of its size, rotated by deg;
-     * facing left mirrors the piece and its position around the minion's centre x (mirrorX).
+     * Draws a part with its joint at (dx, dy) from the minion's origin (local units, facing right) turned deg
+     * counter-clockwise; facing left mirrors the whole pose. A shade below 1 darkens it, for the far-side legs.
      */
-    private static void piece(SpriteBatch batch, Texture t, float cx, float cy, float w, float h, float px, float py,
-                              float deg, boolean left, float mirrorX, float scaleY) {
+    private void place(SpriteBatch batch, Part part, float dx, float dy, float deg, float scaleY, float shade) {
+        Texture t = part.tex();
         if (t == null) return;
-        float x = left ? 2 * mirrorX - cx : cx;
-        float ox = (left ? 1 - px : px) * w, oy = py * h;
-        batch.draw(t, x - ox, cy - oy, ox, oy, w, h, 1, scaleY, left ? -deg : deg,
-                0, 0, t.getWidth(), t.getHeight(), left, false);
+        float w = t.getWidth() * part.k() * SCALE, h = t.getHeight() * part.k() * SCALE;
+        boolean flip = part.backward() != left;
+        float jx = part.jointX() / t.getWidth() * w, jy = (1 - part.jointY() / t.getHeight()) * h;
+        float ox = flip ? w - jx : jx;
+        float ax = originX + (left ? -dx : dx) * SCALE, ay = originY + dy * SCALE;
+        float r = batch.getColor().r, g = batch.getColor().g, b = batch.getColor().b;
+        if (shade < 1) batch.setColor(r * shade, g * shade, b * shade, 1);
+        batch.draw(t, ax - ox, ay - jy, ox, jy, w, h, 1, scaleY, left ? -deg : deg,
+                0, 0, t.getWidth(), t.getHeight(), flip, false);
+        if (shade < 1) batch.setColor(r, g, b, 1);
+    }
+
+    /**
+     * Sets {@link #joint} to where a point of a part (source pixels) lands, in local units facing right, when
+     * the part's joint sits at (dx, dy) turned deg. Child parts hang from the point this returns.
+     */
+    private void end(Part part, float srcX, float srcY, float dx, float dy, float deg) {
+        float sx = (srcX - part.jointX()) * part.k() * (part.backward() ? -1 : 1);
+        float sy = -(srcY - part.jointY()) * part.k();
+        joint.set(sx, sy).rotateDeg(deg).add(dx, dy);
     }
 
     @Override
     public void dispose() {
-        for (Texture t : new Texture[]{scarabBody, wingFront, wingBack, head, jaw, body, tailBase, tailTip, legFront, legBack}) {
+        for (Texture t : textures) {
             if (t != null) t.dispose();
         }
     }
