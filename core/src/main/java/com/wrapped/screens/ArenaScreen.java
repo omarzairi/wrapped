@@ -9,8 +9,6 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
@@ -68,6 +66,8 @@ import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
+import com.wrapped.render.Typography;
+import com.wrapped.render.Typography.Glyph;
 import com.wrapped.render.WaterFx;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.WaterStrip;
@@ -85,8 +85,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final Matrix4 screenProj = new Matrix4().setToOrtho2D(0, 0, VW, VH);
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
-    private final BitmapFont font = new BitmapFont();
-    private final GlyphLayout layout = new GlyphLayout();
+    private final Typography type = new Typography();
     private final EventBus bus = new EventBus();
     private final ArenaFactory factory;
     private final ArenaTheme theme;
@@ -137,8 +136,7 @@ public final class ArenaScreen extends ScreenAdapter {
         backdrop = new Backdrop(wall, theme);
         bossSkeleton = theme.bossRig() == null ? null : rigAssets.loadSkeleton(Gdx.files.internal(theme.bossRig()));
         bossPoser = bossSkeleton == null ? null : new BossPoser(bossSkeleton);
-        hud = new Hud(font, theme.bossEpithet());
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        hud = new Hud(type, theme.bossEpithet());
         particles.seedMotes(70, 0, arena.width(), arena.floorY(), VH);
 
         ThothRecord.getInstance().listenTo(bus);
@@ -410,11 +408,9 @@ public final class ArenaScreen extends ScreenAdapter {
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
         String title = "WRAPPED  ·  GATE OF " + factory.gateName();
-        font.setColor(0.95f, 0.82f, 0.55f, 0.85f);
-        layout.setText(font, title);
-        font.draw(batch, title, (VW - layout.width) / 2, VH - 18);
-        font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
+        type.framed(batch, type.small, title, Glyph.SUN, VW / 2, VH - 16, 0.95f, 0.82f, 0.55f, 0.85f);
+        type.small.setColor(0.8f, 0.75f, 0.65f, 0.7f);
+        type.small.draw(batch,"A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
 
@@ -445,7 +441,7 @@ public final class ArenaScreen extends ScreenAdapter {
     public void dispose() {
         batch.dispose();
         shapes.dispose();
-        font.dispose();
+        type.dispose();
         rigAssets.dispose();
         lighting.dispose();
         soft.dispose();

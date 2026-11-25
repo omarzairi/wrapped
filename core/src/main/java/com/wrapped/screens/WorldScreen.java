@@ -10,7 +10,6 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
@@ -57,6 +56,7 @@ import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
+import com.wrapped.render.Typography;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SpellRenderer;
@@ -96,7 +96,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final Matrix4 screenProj = new Matrix4().setToOrtho2D(0, 0, VW, VH);
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
-    private final BitmapFont font = new BitmapFont();
+    private final Typography type = new Typography();
     private final EventBus bus = new EventBus();
     private final RoomCatalog catalog;
     private final Hero hero;
@@ -144,8 +144,7 @@ public final class WorldScreen extends ScreenAdapter {
         terrain = new TerrainRenderer(stone, texture(art + "ledge.png"));
         Texture regionBackdrop = texture(art + "bg_flooded_hall.png");
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
-        hud = new Hud(font, null);
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        hud = new Hud(type, null);
         minionSprites.clipTo(viewport);
 
         ThothRecord.getInstance().listenTo(bus);
@@ -433,8 +432,8 @@ public final class WorldScreen extends ScreenAdapter {
         batch.begin();
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
-        font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   E rest   F11 fullscreen    "
+        type.small.setColor(0.8f, 0.75f, 0.65f, 0.7f);
+        type.small.draw(batch,"A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   E rest   F11 fullscreen    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
         shapes.setProjectionMatrix(screenProj);
@@ -481,7 +480,7 @@ public final class WorldScreen extends ScreenAdapter {
         ThothRecord.getInstance().setDemoInvincible(false);
         batch.dispose();
         shapes.dispose();
-        font.dispose();
+        type.dispose();
         rigAssets.dispose();
         lighting.dispose();
         soft.dispose();
