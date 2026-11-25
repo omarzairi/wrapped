@@ -164,3 +164,4 @@ Exact tuning numbers; rig JSON schema details; keyframe data format; minion desi
 - 2026-11-24: The student asked for an ultimate that shoots from a distance, which became the Akh Radiant Form (§5.4), plus the Scarab Bolt spell.
 - 2026-11-24: The builder writes all code; the students study and present it. Deadline not soon and not fixed. The students handle diagrams later.
 - Still assumed, not confirmed: Java is required by the course.
+- 2026-11-25: Structure changed from single-room gates to explorable regions of connected rooms; see `2026-11-25-wrapped-explorable-world-design.md`, which amends §2, §5.2–5.3 and §9.
