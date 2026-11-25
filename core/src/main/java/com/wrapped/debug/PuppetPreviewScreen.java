@@ -33,7 +33,7 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
     private static final float DT = 1 / 60f, PRIEST_FLOOR = 40;
     /** Which priest attack the priest page films ({@code -Ppreview=priest:water_volley}), and at how many seconds after it starts. */
     private static final String PRIEST_STRIP = System.getProperty("wrapped.preview", "").startsWith("priest:")
-            ? System.getProperty("wrapped.preview").substring("priest:".length()) : "staff_sweep";
+            ? System.getProperty("wrapped.preview").substring("priest:".length()).replace("rest", "") : "staff_sweep";
     private static final float[] PRIEST_MOMENTS = {0.15f, 0.4f, 0.6f, 0.7f, 0.95f};
     private final RigAssets rigs = new RigAssets();
     private Skeleton[] priests;
@@ -132,6 +132,7 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
         Skeleton skeleton = rigs.loadSkeleton(Gdx.files.internal("boss/priest.rig.json"));
         PriestPoser poser = new PriestPoser(skeleton);
         poser.reset(priest);
+        if (attack != null && attack.isEmpty()) attack = null;
         float left = attack == null ? seconds : -1;
         for (int i = 0; i < 60 * 30 && (left < 0 || left > 0); i++) {
             priest.track(x + 200, PRIEST_FLOOR);
