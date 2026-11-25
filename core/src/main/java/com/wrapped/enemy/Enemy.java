@@ -1,6 +1,7 @@
 package com.wrapped.enemy;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.wrapped.boss.Hazards;
 
 public interface Enemy {
     float x();
@@ -31,6 +32,11 @@ public interface Enemy {
     }
 
     void update(float dt);
+
+    /** What this enemy has thrown that still flies (a boss's waves, a lurker's bolts); null for enemies that throw nothing. */
+    default Hazards hazards() {
+        return null;
+    }
 
     /** Seconds of white hit-flash left, for rendering. */
     float flash();

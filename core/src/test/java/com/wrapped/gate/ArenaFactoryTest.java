@@ -5,6 +5,7 @@ import com.wrapped.boss.Boss;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.ReedLurker;
 import com.wrapped.enemy.Scarab;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.BaseHeroStats;
@@ -39,6 +40,9 @@ class ArenaFactoryTest {
         assertTrue(hatchling instanceof CrocHatchling);
         assertEquals(600, hatchling.x(), 1e-3);
         assertEquals(100, hatchling.y(), 1e-3);
+        Enemy lurker = factory.createMinion("lurker", room, 900, 78, rng);
+        assertTrue(lurker instanceof ReedLurker);
+        assertEquals(78, lurker.y(), 1e-3, "a lurker's spawn height is the water surface it hides under");
     }
 
     @Test

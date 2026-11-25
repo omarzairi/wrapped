@@ -2,6 +2,7 @@ package com.wrapped.combat;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.wrapped.boss.Boss;
+import com.wrapped.boss.Hazards;
 import com.wrapped.boss.Hazards.Hazard;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
@@ -43,7 +44,10 @@ public final class CombatResolver {
         hero.bodyBox(heroBox);
         boolean contactHurts = !hero.state().ignoresBodyContact();
         for (Enemy enemy : enemies) {
-            if (enemy instanceof Boss boss) resolveBoss(hero, boss);
+            if (enemy instanceof Boss boss && boss.attackHitbox(hitbox) && heroBox.overlaps(hitbox)) hero.hurt(boss.attackDamage(), boss.x());
+            Hazards thrown = enemy.hazards();
+            Hazard hazard = thrown == null ? null : thrown.firstOverlap(heroBox);
+            if (hazard != null) hero.hurt(hazard.damage(), hazard.x());
             if (contactHurts && enemy.contactDamage() > 0 && enemy.isTangible() && heroBox.overlaps(enemy.hurtbox(hurtbox))) hero.hurt(enemy.contactDamage(), enemy.x());
         }
     }
@@ -57,11 +61,5 @@ public final class CombatResolver {
             hero.projectiles().publishBurst(p);
             bus.publish(new EnemyHit(enemy.x(), enemy.y() + HIT_HEIGHT, p.facing(), killed, p.hitKind()));
         }
-    }
-
-    private void resolveBoss(Hero hero, Boss boss) {
-        if (boss.attackHitbox(hitbox) && heroBox.overlaps(hitbox)) hero.hurt(boss.attackDamage(), boss.x());
-        Hazard hazard = boss.hazards().firstOverlap(heroBox);
-        if (hazard != null) hero.hurt(hazard.damage(), hazard.x());
     }
 }

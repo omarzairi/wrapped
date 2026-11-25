@@ -62,13 +62,14 @@ public final class Hazards {
         hazards.add(new Hazard(x, y, vx, width, height, damage));
     }
 
-    /** Moves every hazard and drops those whose center left the arena. */
+    /** Moves every hazard and drops those whose center left the arena or ran into a wall. */
     public void update(float dt, Arena arena) {
         for (int i = hazards.size() - 1; i >= 0; i--) {
             Hazard h = hazards.get(i);
             h.x += h.vx * dt;
             h.age += dt;
-            if (h.x < arena.minX() || h.x > arena.maxX()) hazards.remove(i);
+            boolean gone = h.x < arena.minX() || h.x > arena.maxX() || arena.solidAt(h.x, h.y + h.height / 2);
+            if (gone) hazards.remove(i);
         }
     }
 

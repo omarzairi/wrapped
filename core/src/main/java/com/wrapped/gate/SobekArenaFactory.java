@@ -5,6 +5,7 @@ import com.wrapped.boss.Boss;
 import com.wrapped.boss.SobekPhaseOne;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.ReedLurker;
 import com.wrapped.enemy.Scarab;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.HeroStats;
@@ -62,6 +63,7 @@ public final class SobekArenaFactory implements ArenaFactory {
         return switch (type) {
             case "scarab" -> new Scarab(arena, x, y, rng);
             case "hatchling" -> new CrocHatchling(arena, x, y);
+            case "lurker" -> new ReedLurker(arena, x, y, rng);
             default -> throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
         };
     }
