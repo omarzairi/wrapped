@@ -1,0 +1,20 @@
+{
+  "imageScale": 0.62,
+  "origin": [395, 540],
+  "bones": [
+    {"name": "root", "pivot": [395, 540]},
+    {"name": "legs", "parent": "root", "pivot": [395, 470]},
+    {"name": "body", "parent": "root", "pivot": [395, 455]},
+    {"name": "head", "parent": "body", "pivot": [380, 225]}
+  ],
+  "pieces": [
+    {"name": "sobek_legs", "bone": "legs", "image": "boss/sobek_legs.png", "rect": [228, 452, 329, 94], "z": 0},
+    {"name": "sobek_body", "bone": "body", "image": "boss/sobek_body.png", "rect": [228, 176, 329, 288], "z": 1},
+    {"name": "sobek_head", "bone": "head", "image": "boss/sobek_head.png", "rect": [228, 28, 329, 208], "z": 2}
+  ],
+  "anchors": [
+    {"name": "eye", "bone": "head", "at": [300, 140]},
+    {"name": "jaw", "bone": "head", "at": [245, 165]},
+    {"name": "chest", "bone": "body", "at": [390, 260]}
+  ]
+}
