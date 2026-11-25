@@ -10,7 +10,7 @@ import java.util.Map;
 public record RoomDef(String id, float width, float height, String backdrop, List<Solid> solids, List<Platform> platforms,
                       List<WaterDef> water, List<ExitDef> exits, Map<String, EntryDef> entries,
                       List<SpawnDef> spawns, List<PropDef> props, List<BreakableDef> breakables,
-                      List<PickupDef> pickups, AmbushDef ambush) {
+                      List<PickupDef> pickups, AmbushDef ambush, ShrineDef shrine) {
 
     /** The entry listed first in the file, used when jumping straight into the room. */
     public String firstEntry() {

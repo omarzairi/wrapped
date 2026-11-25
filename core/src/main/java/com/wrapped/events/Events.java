@@ -103,6 +103,10 @@ public final class Events {
     public record AmbushCleared(String room) implements GameEvent {
     }
 
+    /** The prince rested at a shrine: healed, and this is where he comes back from now on. */
+    public record HeroRested(String room) implements GameEvent {
+    }
+
     /** A cracked secret wall gave way. */
     public record WallBroken(String id) implements GameEvent {
     }

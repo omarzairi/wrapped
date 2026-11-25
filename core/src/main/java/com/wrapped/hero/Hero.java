@@ -226,6 +226,13 @@ public final class Hero {
         return stats;
     }
 
+    /** Full health and every Ka charge back, as resting at a shrine gives. */
+    public void refresh() {
+        health = stats.maxHealth();
+        kaCharges = MAX_KA;
+        kaHits = 0;
+    }
+
     /** Restores health, never past the maximum. */
     public void heal(int amount) {
         health = Math.min(stats.maxHealth(), health + amount);

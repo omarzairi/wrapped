@@ -56,7 +56,14 @@ public final class RoomLoader {
             entries.put(e.name, new EntryDef(at[0], at[1], e.getFloat("boostVy", 0)));
         }
         return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
-                Collections.unmodifiableMap(entries), spawns, props, breakables, pickups, ambush(root.get("ambush")));
+                Collections.unmodifiableMap(entries), spawns, props, breakables, pickups, ambush(root.get("ambush")),
+                shrine(root.get("shrine")));
+    }
+
+    private static ShrineDef shrine(JsonValue s) {
+        if (s == null) return null;
+        float[] at = s.get("at").asFloatArray();
+        return new ShrineDef(at[0], at[1], s.getString("entry"));
     }
 
     private static AmbushDef ambush(JsonValue a) {

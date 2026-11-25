@@ -22,6 +22,20 @@ class InputLatchTest {
     }
 
     @Test
+    void latchKeepsInteractThroughHitStop() {
+        InputLatch latch = new InputLatch();
+        HeroInput raw = new HeroInput();
+        raw.interactPressed = true;
+        latch.next(raw, false);
+        assertTrue(latch.next(new HeroInput(), true).interactPressed);
+        assertFalse(latch.next(new HeroInput(), true).interactPressed);
+        HeroInput copy = raw.copy();
+        assertTrue(copy.interactPressed);
+        copy.clearPresses();
+        assertFalse(copy.interactPressed);
+    }
+
+    @Test
     void latchKeepsSpellAndUltPressesThroughHitStop() {
         InputLatch latch = new InputLatch();
         HeroInput raw = new HeroInput();

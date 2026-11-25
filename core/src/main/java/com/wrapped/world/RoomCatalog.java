@@ -38,6 +38,10 @@ public final class RoomCatalog {
         return region;
     }
 
+    public boolean has(String id) {
+        return rooms.containsKey(id);
+    }
+
     public RoomDef room(String id) {
         RoomDef room = rooms.get(id);
         if (room == null) throw new IllegalArgumentException("no room '" + id + "' in region " + region.id());

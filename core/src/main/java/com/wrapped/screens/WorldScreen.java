@@ -198,7 +198,9 @@ public final class WorldScreen extends ScreenAdapter {
         float dt = world.frozen() ? 0 : slowMotion.filter(realDt, hitStop.filter(realDt));
         readInput(realDt);
 
-        hero.update(inputLatch.next(input, dt > 0), dt);
+        HeroInput frame = inputLatch.next(input, dt > 0);
+        if (frame.interactPressed) world.tryRest();
+        hero.update(frame, dt);
         world.stage().update(dt, hero);
         List<Enemy> enemies = world.stage().enemies();
         for (Enemy e : enemies) e.update(dt);
@@ -366,7 +368,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
         font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
+        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   E rest   F11 fullscreen    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
         shapes.setProjectionMatrix(screenProj);

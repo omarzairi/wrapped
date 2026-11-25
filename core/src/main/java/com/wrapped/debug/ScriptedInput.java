@@ -31,6 +31,7 @@ public final class ScriptedInput {
                 case DASH -> out.dashPressed |= pressed;
                 case SPELL -> out.spellPressed |= pressed;
                 case ULT -> out.ultPressed |= pressed;
+                case INTERACT -> out.interactPressed |= pressed;
                 default -> {
                 }
             }
