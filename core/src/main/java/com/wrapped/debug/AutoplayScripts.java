@@ -90,6 +90,7 @@ public final class AutoplayScripts {
                 .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 0.95f, "lurking")
                 .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 1.2f, "erupt")
                 .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 0.8f, "water-wave")
+                .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 1.25f, "water-serpent")
                 .afterFirst(BossPhaseChanged.class, e -> "ENRAGED".equals(e.phase()), 0.8f, "enraged")
                 .afterFirst(RelicGained.class, e -> true, 0.6f, "relic");
         return new AutoplayScript("m2", "sobek", null, List.of(), shots, 90f, true, true, false);
