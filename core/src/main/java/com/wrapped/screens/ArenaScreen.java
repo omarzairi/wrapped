@@ -41,6 +41,7 @@ import com.wrapped.debug.ScriptedInput;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.BossAppeared;
 import com.wrapped.events.Events.BossAttackStarted;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.GateCleared;
@@ -161,6 +162,7 @@ public final class ArenaScreen extends ScreenAdapter {
         bus.subscribe(EnemyHit.class, e -> lighting.flash(e.x(), e.y() + 20, 1f));
         bus.subscribe(HeroBlocked.class, e -> lighting.flash(e.x(), e.y() + 80, 0.8f));
         bus.subscribe(BossAttackStarted.class, e -> lighting.flash(e.x(), e.y() + 220, 0.9f));
+        bus.subscribe(BossAppeared.class, e -> bossPoser.reset(gate.boss()));
         bus.subscribe(RelicGained.class, e -> wrapRelic(e.relicId()));
         bus.subscribe(HeroRespawned.class, e -> {
             for (BandageRope rope : ropes) rope.reset();

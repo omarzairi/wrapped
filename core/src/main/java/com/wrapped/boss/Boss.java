@@ -12,7 +12,7 @@ import com.wrapped.world.Arena;
 
 /** State pattern context for a boss fight: the current {@link BossPhase} picks the {@link AttackPattern}s it runs. */
 public final class Boss implements Enemy {
-    private static final float WALK_SPEED = 120, KEEP_DISTANCE = 380, FLASH_TIME = 0.1f;
+    private static final float WALK_SPEED = 120, KEEP_DISTANCE = 380, FLASH_TIME = 0.1f, ENTRANCE_TIME = 1.0f;
 
     private final String name;
     private final int maxHp;
@@ -24,7 +24,7 @@ public final class Boss implements Enemy {
     private BossPhase phase;
     private AttackPattern currentAttack;
     private int hp, nextAttack;
-    private float heroX, idleTimer, flash, time;
+    private float heroX, idleTimer, flash, time, entranceTimer;
 
     public Boss(String name, int maxHp, float x, Arena arena, BossPhase first, RandomXS128 random, EventBus events) {
         this.name = name;
@@ -47,6 +47,14 @@ public final class Boss implements Enemy {
         idleTimer = next.idleGap();
     }
 
+    /** Starts the boss hidden under the water at x; it rises after a moment, untouchable until then. */
+    public void beginEntrance(float x) {
+        body.x = x;
+        body.moveBy(0);
+        body.submerged = true;
+        entranceTimer = ENTRANCE_TIME;
+    }
+
     @Override
     public void track(float heroX, float heroY) {
         this.heroX = heroX;
@@ -58,6 +66,11 @@ public final class Boss implements Enemy {
         time += dt;
         hazards.update(dt, arena);
         if (!isAlive()) return;
+        if (entranceTimer > 0) {
+            entranceTimer -= dt;
+            if (entranceTimer <= 0) endAttack();
+            return;
+        }
         if (currentAttack != null) {
             if (currentAttack.update(body, heroX, dt, hazards)) endAttack();
             return;

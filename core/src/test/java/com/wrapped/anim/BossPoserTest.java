@@ -78,6 +78,19 @@ class BossPoserTest {
     }
 
     @Test
+    void resetSnapsToANewBossStillUnderwater() {
+        for (int i = 0; i < 30; i++) frame(1400);
+        Boss next = new Boss("SOBEK", 40, 1600, arena, new SobekPhaseOne(), new RandomXS128(5), new EventBus());
+        next.beginEntrance(700);
+        poser.reset(next);
+        skeleton.resetPose();
+        poser.pose(next, DT);
+        skeleton.setPlacement(next.x(), next.y(), BossPoser.artFacing(next.body()), poser.squashX(), poser.squashY());
+        skeleton.update();
+        assertTrue(skeleton.anchor("eye", v).y < FLOOR, "starts hidden, no pop-in then sink; eye y=" + v.y);
+    }
+
+    @Test
     void submergedSinks() {
         frame(1400);
         boss.body().submerged = true;

@@ -36,7 +36,10 @@ class GateTest {
     }
 
     private void step(float seconds) {
-        for (int i = 0; i < Math.round(seconds * 60); i++) gate.update(1 / 60f);
+        for (int i = 0; i < Math.round(seconds * 60); i++) {
+            gate.update(1 / 60f);
+            for (Enemy e : List.copyOf(gate.enemies())) e.update(1 / 60f);
+        }
     }
 
     private void killEverything() {
@@ -64,6 +67,18 @@ class GateTest {
     }
 
     @Test
+    void bossRisesOnTheFarSideOfTheHero() {
+        gate.start();
+        clearWaves();
+        hero.body().x = 1700;
+        step(1.6f);
+        assertNotNull(gate.boss());
+        assertTrue(Math.abs(gate.boss().x() - hero.body().x) > 800, "boss x=" + gate.boss().x());
+        assertTrue(gate.boss().body().submerged, "rises out of the water");
+        assertFalse(gate.boss().isTangible());
+    }
+
+    @Test
     void deadMinionsLeaveTheField() {
         gate.start();
         killEverything();
@@ -75,7 +90,7 @@ class GateTest {
     void relicGrantedOnce() {
         gate.start();
         clearWaves();
-        step(1.6f);
+        step(2.7f);
         gate.boss().takeHit(40, 1);
         step(1f);
         assertEquals(1, events.count(GateCleared.class));
@@ -91,7 +106,7 @@ class GateTest {
         hero.setStats(RelicDecorator.wrapOnce(hero.stats(), ScaleOfSobek::new, ScaleOfSobek.ID));
         gate.start();
         clearWaves();
-        step(1.6f);
+        step(2.7f);
         gate.boss().takeHit(40, 1);
         step(0.1f);
         assertEquals(0.25f, hero.stats().blockChance(), 1e-6);
@@ -152,7 +167,7 @@ class GateTest {
         ThothRecord.getInstance().listenTo(bus);
         gate.start();
         clearWaves();
-        step(1.6f);
+        step(2.7f);
         gate.boss().takeHit(40, 1);
         step(0.1f);
         assertTrue(ThothRecord.getInstance().relics().contains("scale_of_sobek"));

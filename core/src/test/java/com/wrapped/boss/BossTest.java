@@ -128,6 +128,24 @@ class BossTest {
     }
 
     @Test
+    void entranceRisesFromTheWaterThenFights() {
+        Boss boss = sobek(new SobekPhaseOne());
+        boss.beginEntrance(900);
+        assertEquals(900, boss.x(), 1e-3);
+        assertTrue(boss.body().submerged);
+        assertFalse(boss.isTangible(), "cannot touch or be touched while rising");
+        assertFalse(boss.takeHit(1, 1));
+        step(boss, 800, 0.5f);
+        assertTrue(boss.body().submerged);
+        assertEquals(null, boss.currentAttack());
+        assertEquals(900, boss.x(), 1e-3, "holds still while rising");
+        step(boss, 800, 0.6f);
+        assertFalse(boss.body().submerged);
+        assertTrue(boss.isTangible());
+        assertEquals(null, boss.currentAttack(), "a breath before the first attack");
+    }
+
+    @Test
     void attackStartPublishesEvent() {
         Boss boss = sobek(new SobekPhaseOne());
         step(boss, 1400, 1.0f);

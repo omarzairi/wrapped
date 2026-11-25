@@ -12,6 +12,7 @@ import com.wrapped.events.Events.RelicGained;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.hero.stats.RelicDecorator;
+import com.wrapped.world.Arena;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.List;
 /** Runs one gate built by an {@link ArenaFactory}: minion waves, then the boss, then the relic. Dying sends the hero back to wave 1. */
 public final class Gate {
     static final float BOSS_DELAY = 3.0f;
+    private static final float BOSS_WALL_GAP = 300;
 
     private final ArenaFactory factory;
     private final EventBus events;
@@ -73,8 +75,16 @@ public final class Gate {
             clear();
             return;
         }
+        boss.beginEntrance(farSideFromHero());
         enemies.add(boss);
         events.publish(new BossAppeared(boss.name(), boss.maxHp()));
+    }
+
+    /** Where the boss rises: well away from the hero, so his arrival can never land a free hit. */
+    private float farSideFromHero() {
+        Arena arena = factory.createArena();
+        float middle = (arena.minX() + arena.maxX()) / 2;
+        return hero.body().x < middle ? arena.maxX() - BOSS_WALL_GAP : arena.minX() + BOSS_WALL_GAP;
     }
 
     private void clear() {

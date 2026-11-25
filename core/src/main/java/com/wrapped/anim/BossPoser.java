@@ -17,14 +17,29 @@ public final class BossPoser {
     private static final float SINK_DEPTH = 540, BREATH_HZ = 1.8f;
 
     private final Skeleton skeleton;
-    private final Spring squashX = new Spring(1, 320, 13), squashY = new Spring(1, 320, 13);
-    private final Spring lean = new Spring(0, 170, 15), headTilt = new Spring(0, 200, 16);
     private final Rectangle scratch = new Rectangle();
+    private Spring squashX, squashY, lean, headTilt;
     private float sink, walkPhase;
     private boolean wasDashing, wasErupting;
 
     public BossPoser(Skeleton skeleton) {
         this.skeleton = skeleton;
+        resetSprings();
+    }
+
+    /** Forgets the previous boss: springs at rest and the sink matching the new boss, so a fresh boss never pops in. */
+    public void reset(Boss boss) {
+        resetSprings();
+        sink = boss.body().submerged ? SINK_DEPTH : 0;
+        walkPhase = 0;
+        wasDashing = wasErupting = false;
+    }
+
+    private void resetSprings() {
+        squashX = new Spring(1, 320, 13);
+        squashY = new Spring(1, 320, 13);
+        lean = new Spring(0, 170, 15);
+        headTilt = new Spring(0, 200, 16);
     }
 
     /** The source art faces left, so it is mirrored whenever the boss faces right. */
