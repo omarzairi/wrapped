@@ -85,6 +85,13 @@ class BossRoomTest {
     }
 
     @Test
+    void anEntryShutOutOfTheFightIsRejected() {
+        String outside = bossRoom("test/a", "priest").replace("[[100, 40, 40, 640], [1100, 40, 40, 640]]", "[[700, 40, 40, 640]]");
+        List<String> problems = RoomCatalogTest.catalog(outside, RoomCatalogTest.ROOM_B).validate();
+        assertTrue(problems.stream().anyMatch(p -> p.contains("entry 'start' is shut out of the boss fight")), problems.toString());
+    }
+
+    @Test
     void aBossTheRegionCannotMakeIsRejected() {
         RoomCatalog catalog = RoomCatalogTest.catalog(bossRoom("test/a", "anubis"), RoomCatalogTest.ROOM_B);
         IllegalStateException e = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,

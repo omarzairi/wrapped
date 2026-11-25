@@ -170,9 +170,12 @@ public final class RoomCatalog {
                 }
             }
             if (room.boss() == null) return;
+            float bossX = room.boss().x();
             for (Solid door : room.boss().doors()) {
                 if (door.contains(x, feet) || door.contains(x, centre)) {
                     problems.add(room.id() + ": entry '" + name + "' is inside a boss door");
+                } else if (door.x() > Math.min(x, bossX) && door.right() < Math.max(x, bossX) && door.contains(door.x() + 1, centre)) {
+                    problems.add(room.id() + ": entry '" + name + "' is shut out of the boss fight");
                 }
             }
         });
