@@ -89,6 +89,7 @@ public final class AutoplayScripts {
                 .afterFirst(BossPhaseChanged.class, e -> "DROWNING".equals(e.phase()), 0.8f, "phase-2")
                 .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 0.95f, "lurking")
                 .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 1.2f, "erupt")
+                .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 1.5f, "erupt-burst")
                 .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 0.8f, "water-wave")
                 .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 1.25f, "water-serpent")
                 .afterFirst(BossPhaseChanged.class, e -> "ENRAGED".equals(e.phase()), 0.8f, "enraged")
