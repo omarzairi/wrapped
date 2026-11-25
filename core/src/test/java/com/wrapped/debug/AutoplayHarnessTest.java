@@ -2,8 +2,11 @@ package com.wrapped.debug;
 
 import com.wrapped.combat.SlashKind;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.AkhAwakened;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.SlashStarted;
+import com.wrapped.events.Events.SpellCast;
+import com.wrapped.events.HitKind;
 import com.wrapped.hero.HeroInput;
 import org.junit.jupiter.api.Test;
 
@@ -89,6 +92,21 @@ class AutoplayHarnessTest {
         plan.listenTo(bus);
         bus.publish(new EnemyHit(0, 0, 1, false));
         assertEquals(List.of(), plan.due(0, 5f));
+    }
+
+    @Test
+    void countsBoltsAndUltsButNotSpellHitsAsPogos() {
+        EventBus bus = new EventBus();
+        AutoplayStats stats = new AutoplayStats();
+        stats.listenTo(bus);
+        bus.publish(new SlashStarted(SlashKind.DOWNWARD));
+        bus.publish(new EnemyHit(0, 0, 1, false, HitKind.SPELL));
+        bus.publish(new SpellCast("scarab_bolt", 0, 0, 1));
+        bus.publish(new SpellCast("sun_bolt", 0, 0, 1));
+        bus.publish(new AkhAwakened(0, 0));
+        String summary = stats.summary();
+        assertTrue(summary.contains("pogos=0"), summary);
+        assertTrue(summary.endsWith("bolts=1 ults=1"), summary);
     }
 
     @Test
