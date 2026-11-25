@@ -94,4 +94,8 @@ public final class Events {
     /** The radiant form ended and the prince is back in Ka. */
     public record AkhFaded(float x, float y) implements GameEvent {
     }
+
+    /** The prince arrived in a room (by a door, at the start, or by respawning) at the named entry. */
+    public record RoomEntered(String room, String entry) implements GameEvent {
+    }
 }
