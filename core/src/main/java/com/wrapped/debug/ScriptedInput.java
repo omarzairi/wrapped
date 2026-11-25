@@ -29,6 +29,8 @@ public final class ScriptedInput {
                 }
                 case SLASH -> out.slashPressed |= pressed;
                 case DASH -> out.dashPressed |= pressed;
+                case SPELL -> out.spellPressed |= pressed;
+                case ULT -> out.ultPressed |= pressed;
                 default -> {
                 }
             }

@@ -20,4 +20,19 @@ class InputLatchTest {
         assertTrue(out.right);
         assertFalse(latch.next(quiet, true).slashPressed, "delivered only once");
     }
+
+    @Test
+    void latchKeepsSpellAndUltPressesThroughHitStop() {
+        InputLatch latch = new InputLatch();
+        HeroInput raw = new HeroInput();
+        raw.spellPressed = true;
+        raw.ultPressed = true;
+        latch.next(raw, false);
+        HeroInput out = latch.next(new HeroInput(), true);
+        assertTrue(out.spellPressed);
+        assertTrue(out.ultPressed);
+        HeroInput after = latch.next(new HeroInput(), true);
+        assertFalse(after.spellPressed);
+        assertFalse(after.ultPressed);
+    }
 }

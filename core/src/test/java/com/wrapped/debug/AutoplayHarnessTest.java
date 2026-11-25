@@ -39,6 +39,23 @@ class AutoplayHarnessTest {
     }
 
     @Test
+    void scriptedSpellAndUltArePresses() {
+        ScriptedInput spells = new ScriptedInput(List.of(
+                new ScriptStep(1.0f, 1.05f, ScriptAction.SPELL),
+                new ScriptStep(2.0f, 2.05f, ScriptAction.ULT)));
+        HeroInput in = new HeroInput();
+        spells.sample(0.99f, 1.01f, in);
+        assertTrue(in.spellPressed);
+        assertFalse(in.ultPressed);
+        spells.sample(1.01f, 1.03f, in);
+        assertFalse(in.spellPressed);
+        spells.sample(1.99f, 2.01f, in);
+        assertTrue(in.ultPressed);
+        spells.sample(2.01f, 2.03f, in);
+        assertFalse(in.ultPressed);
+    }
+
+    @Test
     void resizeActionsFireOnce() {
         assertEquals(List.of(ScriptAction.RESIZE_SMALL), script.windowActionsDue(2.99f, 3.01f));
         assertEquals(List.of(), script.windowActionsDue(3.01f, 3.03f));

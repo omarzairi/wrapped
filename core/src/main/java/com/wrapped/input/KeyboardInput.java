@@ -14,6 +14,8 @@ public final class KeyboardInput {
         out.slashPressed = pressed(Input.Keys.J) || pressed(Input.Keys.X) || Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
         out.dashPressed = pressed(Input.Keys.K) || pressed(Input.Keys.SHIFT_LEFT) || pressed(Input.Keys.C)
                 || Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT);
+        out.spellPressed = pressed(Input.Keys.L);
+        out.ultPressed = pressed(Input.Keys.I);
     }
 
     private static boolean held(int key) {
