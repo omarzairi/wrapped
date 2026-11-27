@@ -4,9 +4,11 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.JackalBeast;
+import com.wrapped.enemy.SandWraith;
 import com.wrapped.enemy.Scarab;
 
-/** Procedural art for the gate's minions. Call inside a filled ShapeRenderer batch with alpha blending. */
+/** Procedural art for the minions, standing in when their cut-out pieces are missing. Call inside a filled ShapeRenderer batch with alpha blending. */
 public final class MinionRenderer {
     private MinionRenderer() {
     }
@@ -15,6 +17,49 @@ public final class MinionRenderer {
         if (!e.isAlive()) return;
         if (e instanceof Scarab scarab) drawScarab(s, scarab);
         else if (e instanceof CrocHatchling croc) drawHatchling(s, croc);
+        else if (e instanceof JackalBeast jackal) drawJackal(s, jackal);
+        else if (e instanceof SandWraith wraith) drawWraith(s, wraith);
+    }
+
+    /** A crimson hound: four leg strokes, a long body, a pointed head and ears; it sinks when it crouches. */
+    private static void drawJackal(ShapeRenderer s, JackalBeast e) {
+        float x = e.x(), y = e.y(), stride = e.running() ? 10 * MathUtils.sin(e.time() * 15) : 0, body = y + 42 - 8 * e.crouch();
+        int f = e.facing();
+        s.setColor(0.33f, 0.16f, 0.12f, 1);
+        for (int i = -1; i <= 1; i += 2) {
+            s.rectLine(x + f * 30, body, x + f * (30 + i * stride), y, 7);
+            s.rectLine(x - f * 30, body, x - f * (30 - i * stride), y, 8);
+        }
+        s.rectLine(x - f * 50, body + 20, x - f * 80, body + 30, 6);
+        s.setColor(0.62f, 0.2f, 0.14f, 1);
+        s.ellipse(x - 52, body - 6, 104, 40);
+        s.setColor(0.85f, 0.62f, 0.24f, 1);
+        s.rectLine(x - 30, body + 30, x + 30, body + 30, 4);
+        s.setColor(0.55f, 0.18f, 0.13f, 1);
+        s.triangle(x + f * 40, body + 22, x + f * 92, body + 26, x + f * 48, body + 50);
+        s.triangle(x + f * 48, body + 44, x + f * 54, body + 76, x + f * 62, body + 46);
+        if (e.flash() > 0) {
+            s.setColor(1, 1, 1, Math.min(1, e.flash() / 0.1f) * 0.85f);
+            s.ellipse(x - 52, body - 6, 104, 40);
+        }
+    }
+
+    /** A hooded column of sand with two glowing eyes, see-through as it comes apart. */
+    private static void drawWraith(ShapeRenderer s, SandWraith e) {
+        float x = e.x(), y = e.y(), a = e.opacity();
+        if (a <= 0) return;
+        int f = e.facing();
+        s.setColor(0.86f, 0.74f, 0.55f, 0.5f * a);
+        s.triangle(x - 40, y, x + 40, y, x, y + 100);
+        s.setColor(0.5f, 0.15f, 0.12f, a);
+        s.triangle(x - 34, y + 70, x + 34, y + 70, x, y + 135);
+        s.setColor(0.06f, 0.03f, 0.03f, a);
+        s.circle(x + f * 4, y + 92, 15);
+        s.setColor(1f, 0.75f, 0.35f, a);
+        s.circle(x + f * 9 - 5, y + 95, 2.5f);
+        s.circle(x + f * 9 + 5, y + 95, 2.5f);
+        s.setColor(0.86f, 0.74f, 0.55f, a);
+        s.rectLine(x + f * 20, y + 60, x + f * (48 - 10 * e.casting()), y + 60 + 30 * e.casting(), 5);
     }
 
     private static void drawScarab(ShapeRenderer s, Scarab e) {

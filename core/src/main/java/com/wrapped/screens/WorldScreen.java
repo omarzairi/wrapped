@@ -416,7 +416,7 @@ public final class WorldScreen extends ScreenAdapter {
     /** What the room's minions have thrown, drawn over the water (the boss's own is drawn by the boss view). */
     private void drawThrown(Consumer<Hazard> draw) {
         for (Enemy e : world.stage().enemies()) {
-            if (!(e instanceof Boss) && e.hazards() != null) e.hazards().forEach(draw);
+            if (!(e instanceof Boss) && e.hazards() != null && !minionSprites.drawsThrown(e)) e.hazards().forEach(draw);
         }
     }
 

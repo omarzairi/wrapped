@@ -29,7 +29,7 @@ import java.util.List;
  */
 public final class PuppetPreviewScreen extends ScreenAdapter {
     private static final float VW = 640, VH = 360;
-    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "priest"};
+    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "desert", "priest"};
     private static final float DT = 1 / 60f, PRIEST_FLOOR = 40;
     /** Which priest attack the priest page films ({@code -Ppreview=priest:water_volley}), and at how many seconds after it starts. */
     private static final String PRIEST_STRIP = System.getProperty("wrapped.preview", "").startsWith("priest:")
@@ -67,6 +67,7 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
             case 0 -> scarabs();
             case 1 -> hatchlings();
             case 2 -> lurkers();
+            case 3 -> desert();
             default -> priests();
         }
         batch.end();
@@ -111,6 +112,26 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
             shapes.line(x - 75, 40, x + 75, 40);
             shapes.rect(x - 30, 210, 60, 110 * rise[i]);
             shapes.rect(x - 30, 40, 60, 110 * rise[i]);
+        }
+    }
+
+    /** Seth's minions: a jackal running, crouched and in the rising and falling halves of a pounce; a wraith whole, winding up, fading. */
+    private void desert() {
+        boolean[] running = {true, false, false, false};
+        float[] crouch = {0, 1, 0, 0}, vy = {0, 0, 500, -500};
+        boolean[] air = {false, false, true, true};
+        for (int i = 0; i < 4; i++) {
+            float x = 85 + i * 157;
+            sprites.drawJackal(batch, x, 215, i * 0.13f, i % 2 == 1, running[i], crouch[i], air[i], vy[i]);
+            shapes.rect(x - 60, 215, 120, 95);
+        }
+        float[] opacity = {1, 1, 0.5f}, casting = {0, 1, 0};
+        for (int i = 0; i < 3; i++) {
+            float x = 110 + i * 210;
+            batch.setColor(1, 1, 1, opacity[i]);
+            sprites.drawWraith(batch, x, 30, i * 0.5f, i == 1, opacity[i], casting[i]);
+            batch.setColor(1, 1, 1, 1);
+            shapes.rect(x - 40, 30, 80, 130);
         }
     }
 
