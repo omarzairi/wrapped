@@ -3,6 +3,8 @@ package com.wrapped.gate;
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.JackalBeast;
+import com.wrapped.enemy.SandWraith;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.FeatherOfChaos;
 import com.wrapped.hero.stats.HeroStats;
@@ -51,7 +53,11 @@ public final class SethArenaFactory implements ArenaFactory {
 
     @Override
     public Enemy createMinion(String type, Arena arena, float x, float y, RandomXS128 rng) {
-        throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
+        return switch (type) {
+            case "jackal" -> new JackalBeast(arena, x, y);
+            case "wraith" -> new SandWraith(arena, x, y, rng);
+            default -> throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
+        };
     }
 
     @Override

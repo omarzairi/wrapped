@@ -5,7 +5,9 @@ import com.wrapped.boss.Boss;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.ReedLurker;
+import com.wrapped.enemy.SandWraith;
 import com.wrapped.enemy.Scarab;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.BaseHeroStats;
@@ -135,5 +137,21 @@ class ArenaFactoryTest {
                 () -> factory.createMinion("scarab", factory.createArena(), 0, 0, rng));
         assertTrue(e.getMessage().contains("SETH") && e.getMessage().contains("scarab"), "Sobek's minions never come out of Seth's family: " + e.getMessage());
         assertThrows(IllegalArgumentException.class, () -> factory.createRoomBoss("sobek", new EventBus(), rng, factory.createArena(), 900, 110));
+    }
+
+    @Test
+    void sethCreatesItsMinionsByName() {
+        ArenaFactory factory = new SethArenaFactory();
+        Arena room = Arena.room(1280, 720, List.of(), List.of());
+        Enemy jackal = factory.createMinion("jackal", room, 600, 100, rng);
+        Enemy wraith = factory.createMinion("wraith", room, 800, 300, rng);
+        assertTrue(jackal instanceof JackalBeast);
+        assertTrue(wraith instanceof SandWraith);
+        assertEquals(600, jackal.x(), 1e-3);
+        assertEquals(100, jackal.y(), 1e-3);
+        List<Wave> waves = factory.createWaves(rng);
+        assertEquals(2, waves.size());
+        assertEquals(2, count(waves.get(0), JackalBeast.class));
+        assertEquals(2, count(waves.get(1), SandWraith.class));
     }
 }
