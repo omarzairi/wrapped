@@ -12,5 +12,6 @@
   "spawns": [{"type": "hatchling", "at": [1200, 60]}, {"type": "hatchling", "at": [2900, 60]},
              {"type": "scarab", "at": [1600, 420]}, {"type": "scarab", "at": [2500, 450]},
              {"type": "lurker", "at": [2050, 78]}],
+  "checkpoints": [{"id": "gallery_mid", "at": [1900, 60]}],
   "props": [{"art": "brazier", "at": [500, 60]}, {"art": "brazier", "at": [3200, 60]},
             {"art": "torch", "at": [1300, 450]}, {"art": "torch", "at": [2200, 450]}] }
