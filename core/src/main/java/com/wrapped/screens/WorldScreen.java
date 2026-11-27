@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Vector2;
@@ -70,6 +71,7 @@ import com.wrapped.render.WaterFx;
 import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Ambush;
 import com.wrapped.world.BossFight;
+import com.wrapped.world.CheckpointDef;
 import com.wrapped.world.Arena;
 import com.wrapped.world.BreakableDef;
 import com.wrapped.world.BreakableWall;
@@ -94,7 +96,7 @@ public final class WorldScreen extends ScreenAdapter {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT, RESPAWN_DELAY = 1.2f;
     /** The save file, next to the game's assets. */
     public static final String SAVE_FILE = "wrapped-save.json";
-    private static final float SHRINE_HEIGHT = 230;
+    private static final float SHRINE_HEIGHT = 230, OBELISK_HEIGHT = 170;
 
     private final OrthographicCamera cam = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(VW, VH, cam);
@@ -350,6 +352,10 @@ public final class WorldScreen extends ScreenAdapter {
             if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, 0.4f, 1f, 0.92f, 0.7f));
         }
         bossView.addLights(lights);
+        for (CheckpointDef c : room().checkpoints()) {
+            boolean lit = ThothRecord.getInstance().isDone(room().id() + "#" + c.entry());
+            lights.add(c.x(), c.y() + 120, lit ? 260 : 120, 0.4f, 1f, 0.92f, lit ? 0.9f : 0.25f);
+        }
         List<PropDef> props = room().props();
         for (int i = 0; i < props.size(); i++) PropRenderer.addLight(lights, props.get(i), time, i);
         lighting.contribute(lights);
@@ -434,6 +440,15 @@ public final class WorldScreen extends ScreenAdapter {
         if (door != null && ambush != null && ambush.fighting()) {
             for (Solid d : ambush.def().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());
         }
+        Texture obelisk = texture(art + "props/obelisk.png");
+        for (CheckpointDef c : def.checkpoints()) {
+            if (obelisk == null) break;
+            boolean lit = ThothRecord.getInstance().isDone(def.id() + "#" + c.entry());
+            float h = OBELISK_HEIGHT, w = h * obelisk.getWidth() / obelisk.getHeight(), glow = lit ? 0.85f + 0.15f * MathUtils.sin(time * 2.5f) : 0.45f;
+            batch.setColor(lit ? glow : 0.5f, lit ? 1f : 0.5f, lit ? 0.95f : 0.55f, 1);
+            batch.draw(obelisk, c.x() - w / 2, c.y(), w, h);
+        }
+        batch.setColor(Color.WHITE);
         BossFight fight = world.stage().bossFight();
         if (door != null && fight != null && !fight.over()) {
             for (Solid d : def.boss().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());

@@ -51,6 +51,7 @@ public final class Hud {
         });
         bus.subscribe(HeroRested.class, e -> banner("RESTED", "The Shrine of Osiris keeps your place"));
         bus.subscribe(ShardGained.class, e -> banner("ANKH SHARD", "+1 ankh"));
+        bus.subscribe(com.wrapped.events.Events.CheckpointReached.class, e -> banner("CHECKPOINT", "The obelisk will call you back"));
         bus.subscribe(BossAppeared.class, e -> {
             titleName = e.name();
             titleTimer = TITLE_TIME;
