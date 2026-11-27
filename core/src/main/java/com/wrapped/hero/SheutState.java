@@ -42,4 +42,10 @@ public final class SheutState implements HeroState {
     public boolean blocksDamage() {
         return true;
     }
+
+    /** A dash cuts straight through a sandstorm. */
+    @Override
+    public boolean ignoresWind() {
+        return true;
+    }
 }

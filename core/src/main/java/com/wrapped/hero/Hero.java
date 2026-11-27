@@ -56,7 +56,7 @@ public final class Hero {
     private int kaCharges = MAX_KA, kaHits;
     private float time, timeSinceGrounded, stepDistance, accelY;
     private boolean jumpConsumed, jumpCutArmed, airDashUsed;
-    private float dashCooldown, invulnerableTimer, jumpBuffer;
+    private float dashCooldown, invulnerableTimer, jumpBuffer, wind;
     private Slash activeSlash;
 
     public Hero(EventBus events, Arena arena, float spawnX) {
@@ -288,13 +288,26 @@ public final class Hero {
         events.publish(new HeroJumped(body.x, body.y));
     }
 
+    /** The sandstorm push on him this frame in px/s (0 in still air); the room sets it before each update. */
+    public void setWind(float push) {
+        wind = push;
+    }
+
+    public float wind() {
+        return wind;
+    }
+
     public void moveAndCollide(float dt) {
         float startVy = body.vy;
         float endVy = startVy + accelY * dt;
         accelY = 0;
         float prevX = body.x;
         body.vy = (startVy + endVy) / 2;
+        float ownVx = body.vx, push = state.ignoresWind() ? 0 : wind;
+        body.vx = ownVx + push;
         boolean landed = Physics.move(body, arena, dt);
+        boolean blocked = body.vx == 0 && ownVx + push != 0;
+        body.vx = blocked ? 0 : ownVx;
         if (!body.grounded) body.vy = Math.max(endVy, -MAX_FALL_SPEED);
 
         if (landed) {

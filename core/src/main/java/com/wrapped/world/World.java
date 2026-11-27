@@ -119,11 +119,13 @@ public final class World {
     }
 
     public void update(float realDt) {
+        hero.setWind(0);
         if (transition.active()) {
             if (transition.update(realDt)) swap();
             return;
         }
         if (hero.isDead()) return;
+        hero.setWind(windAt(hero.body()));
         stage.collectPickups(hero);
         touchCheckpoints();
         ExitDef exit = stage.exitFor(hero.body());
@@ -131,6 +133,13 @@ public final class World {
             pendingExit = exit;
             transition.start();
         }
+    }
+
+    /** The push of every sandstorm zone the prince's middle is in, or 0 in still air. */
+    private float windAt(Body body) {
+        float push = 0, middle = body.y + body.height / 2;
+        for (WindDef w : stage.def().wind()) if (w.contains(body.x, middle)) push += w.push();
+        return push;
     }
 
     /**
