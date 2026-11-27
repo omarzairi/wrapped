@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.utils.Disposable;
 import com.wrapped.GameConfig;
 import com.wrapped.boss.Boss;
 import com.wrapped.events.EventBus;
@@ -23,7 +25,7 @@ import com.wrapped.record.ThothRecord;
 import com.wrapped.render.Typography.Glyph;
 
 /** Screen-space overlay: ankh health, Ka charges, the Sun meter, the boss bar, relic icons, and the banners. */
-public final class Hud {
+public final class Hud implements Disposable {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT;
     private static final float BAR_W = 640, BAR_H = 14, BAR_Y = 46;
     private static final float WAVE_TIME = 1.5f, TITLE_TIME = 2f, RELIC_TIME = 3.2f, AREA_TIME = 3.4f;
@@ -37,6 +39,54 @@ public final class Hud {
     private String waveText = "", titleName = "", relicText = "", bannerTitle = "";
     private float waveTimer, titleTimer, relicTimer, areaTimer, chipHp = -1, time, lastDt;
     private String areaName = "";
+
+    private final Texture ankhIcon = Art.load("ui/icon_ankh.png"), scarabIcon = Art.load("ui/icon_scarab.png");
+    private final Texture[] abilityIcons = {Art.load("ui/icon_bolt.png"), Art.load("ui/icon_ult.png"), Art.load("ui/icon_dash.png")};
+    private static final String[] ABILITY_KEYS = {"L", "I", "K"};
+
+    /**
+     * The student's icons: an ankh per point of health (dark once lost, pulsing at the last), a scarab per Ka charge,
+     * and the three abilities with their keys, bright when ready.
+     */
+    private void drawIcons(SpriteBatch batch, Hero hero) {
+        float pulse = hero.health() == 1 ? 0.75f + 0.25f * MathUtils.sin(time * 9) : 1;
+        if (ankhIcon != null) {
+            for (int i = 0; i < hero.stats().maxHealth(); i++) {
+                boolean full = i < hero.health();
+                float h = 40, w = h * ankhIcon.getWidth() / ankhIcon.getHeight();
+                if (full) batch.setColor(pulse, pulse, pulse, 1);
+                else batch.setColor(0.22f, 0.19f, 0.17f, 0.85f);
+                batch.draw(ankhIcon, 34 + i * 36 - w / 2, VH - 67, w, h);
+            }
+        }
+        if (scarabIcon != null) {
+            for (int i = 0; i < HeroTuning.MAX_KA; i++) {
+                boolean full = i < hero.kaCharges();
+                float h = 20, w = h * scarabIcon.getWidth() / scarabIcon.getHeight();
+                if (full) batch.setColor(1, 1, 1, 1);
+                else batch.setColor(0.25f, 0.22f, 0.2f, 0.8f);
+                batch.draw(scarabIcon, 40 + i * 30 - w / 2, VH - 98, w, h);
+            }
+        }
+        boolean[] ready = {hero.kaCharges() > 0, hero.sun().isFull() || hero.state().form() == HeroForm.AKH, true};
+        for (int i = 0; i < abilityIcons.length; i++) {
+            Texture icon = abilityIcons[i];
+            if (icon == null) continue;
+            float size = 38, x = 24 + i * 50, y = 44, a = ready[i] ? 1 : 0.35f;
+            batch.setColor(ready[i] ? 1 : 0.45f, ready[i] ? 1 : 0.45f, ready[i] ? 1 : 0.45f, a);
+            batch.draw(icon, x, y, size, size * icon.getHeight() / icon.getWidth());
+            type.small.setColor(0.98f, 0.86f, 0.55f, a);
+            type.small.draw(batch, ABILITY_KEYS[i], x + size - 8, y + 12);
+        }
+        batch.setColor(1, 1, 1, 1);
+    }
+
+    @Override
+    public void dispose() {
+        for (Texture t : new Texture[]{ankhIcon, scarabIcon, abilityIcons[0], abilityIcons[1], abilityIcons[2]}) {
+            if (t != null) t.dispose();
+        }
+    }
 
     /** epithet is the boss's title from the gate's theme ("THE DROWNED JAW"), or null; a boss's own title wins. */
     public Hud(Typography type, String epithet) {
@@ -99,8 +149,8 @@ public final class Hud {
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         s.begin(ShapeRenderer.ShapeType.Filled);
-        drawAnkhs(s, hero);
-        drawKa(s, hero);
+        if (ankhIcon == null) drawAnkhs(s, hero);
+        if (scarabIcon == null) drawKa(s, hero);
         drawSun(s, hero);
         drawRelics(s, record);
         if (bossBar) {
@@ -118,6 +168,7 @@ public final class Hud {
         s.end();
 
         batch.begin();
+        drawIcons(batch, hero);
         if (hero.sun().isFull() && hero.state().form() != HeroForm.AKH) {
             BitmapFont key = type.heading;
             float h = key.getCapHeight();

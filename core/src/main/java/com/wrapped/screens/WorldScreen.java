@@ -558,6 +558,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.dispose();
         shapes.dispose();
         type.dispose();
+        hud.dispose();
         rigAssets.dispose();
         lighting.dispose();
         soft.dispose();
