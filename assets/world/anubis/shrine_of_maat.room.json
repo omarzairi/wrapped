@@ -1,0 +1,8 @@
+{ "id": "anubis/shrine_of_maat", "name": "THE SHRINE OF MA'AT", "size": [1280, 720],
+  "solids": [[0, 0, 1280, 40], [0, 680, 1280, 40], [0, 300, 40, 420], [1240, 300, 40, 420]],
+  "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "anubis/shaft_of_souls", "entry": "from_shrine"},
+            {"id": "east", "zone": [1236, 40, 144, 260], "to": "anubis/ushabti_barracks", "entry": "west"}],
+  "entries": {"west": {"at": [130, 40]}, "east": {"at": [1150, 40]}, "shrine": {"at": [760, 40]}},
+  "shrine": {"at": [640, 40], "entry": "shrine"},
+  "props": [{"art": "column", "at": [260, 40]}, {"art": "brazier_blue", "at": [460, 40]}, {"art": "brazier_blue", "at": [820, 40]},
+            {"art": "column", "at": [1020, 40]}, {"art": "lantern", "at": [640, 560]}] }

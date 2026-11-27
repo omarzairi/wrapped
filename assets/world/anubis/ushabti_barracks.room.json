@@ -1,0 +1,13 @@
+{ "id": "anubis/ushabti_barracks", "name": "THE USHABTI BARRACKS", "size": [2560, 720],
+  "solids": [[0, 0, 2560, 40], [0, 680, 2560, 40], [0, 300, 40, 420], [2520, 300, 40, 420]],
+  "platforms": [[800, 1100, 220], [1460, 1760, 220]],
+  "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "anubis/shrine_of_maat", "entry": "east"},
+            {"id": "east", "zone": [2516, 40, 144, 260], "to": "anubis/devourers_den", "entry": "west"}],
+  "entries": {"west": {"at": [130, 40]}, "east": {"at": [2430, 40]}},
+  "ambush": {"trigger": [900, 40, 400, 300], "doors": [[160, 40, 40, 640], [2360, 40, 40, 640]],
+             "waves": [[{"type": "ushabti", "at": [1700, 40]}, {"type": "ushabti", "at": [600, 40]}],
+                       [{"type": "soul", "at": [1300, 380]}, {"type": "soul", "at": [1900, 380]}, {"type": "ushabti", "at": [2200, 40]}],
+                       [{"type": "ushabti", "at": [2250, 40]}, {"type": "ushabti", "at": [400, 40]}, {"type": "soul", "at": [1200, 400]}]]},
+  "checkpoints": [{"id": "barracks_east", "at": [2250, 40]}],
+  "props": [{"art": "statue_priest", "at": [330, 40]}, {"art": "column", "at": [700, 40]}, {"art": "brazier_blue", "at": [1280, 40]},
+            {"art": "column", "at": [1880, 40]}, {"art": "jar", "at": [2050, 40]}, {"art": "vase", "at": [2120, 40]}] }

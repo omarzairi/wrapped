@@ -1,0 +1,13 @@
+{ "id": "anubis/shaft_of_souls", "name": "THE SHAFT OF SOULS", "size": [1280, 2160],
+  "solids": [[0, 0, 1280, 40], [0, 2120, 1280, 40], [0, 300, 40, 1445], [0, 2005, 40, 155], [1240, 300, 40, 1860]],
+  "platforms": [[40, 700, 195], [580, 1240, 350], [40, 700, 505], [580, 1240, 660], [40, 700, 815], [580, 1240, 970],
+                [40, 700, 1125], [580, 1240, 1280], [40, 700, 1435], [580, 1240, 1590], [40, 700, 1745]],
+  "breakables": [{"id": "vault_wall", "rect": [0, 40, 60, 260], "hp": 3}],
+  "exits": [{"id": "up", "zone": [-100, 1745, 144, 260], "to": "anubis/weighing_chamber", "entry": "east"},
+            {"id": "west", "zone": [-100, 40, 144, 260], "to": "anubis/embalmers_vault", "entry": "east"},
+            {"id": "east", "zone": [1236, 40, 144, 260], "to": "anubis/shrine_of_maat", "entry": "west"}],
+  "entries": {"west": {"at": [180, 1745]}, "from_vault": {"at": [180, 40]}, "from_shrine": {"at": [1100, 40]}},
+  "spawns": [{"type": "soul", "at": [900, 1500]}, {"type": "soul", "at": [300, 1000]}, {"type": "soul", "at": [900, 500]}],
+  "checkpoints": [{"id": "shaft_floor", "at": [640, 40]}],
+  "props": [{"art": "brazier_blue", "at": [400, 40]}, {"art": "jar", "at": [900, 40]}, {"art": "lantern", "at": [1100, 1300]},
+            {"art": "lantern", "at": [180, 900]}, {"art": "lantern", "at": [1100, 500]}] }
