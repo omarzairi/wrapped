@@ -60,7 +60,7 @@ public final class RelicArt {
         p.fillTriangle(cx - radius, cy + 2, cx + radius, cy + 2, cx, tipY);
     }
 
-    /** Seth's crimson feather, gold-edged, slanting up to the right along a pale quill, with two notches torn in its vane. */
+    /** Seth's crimson feather, gold-edged, slanting up to the right along a pale quill whose bare stem shows below, with two notches torn in its vane. */
     private static void drawFeatherIcon(ShapeRenderer s, float x, float y, float size) {
         float ax = x - size * 0.28f, ay = y - size * 0.46f, bx = x + size * 0.24f, by = y + size * 0.46f;
         for (int pass = 0; pass < 2; pass++) {
@@ -78,7 +78,7 @@ public final class RelicArt {
             s.rectLine(cx, cy, cx + size * 0.16f, cy - size * 0.05f, 1.4f);
         }
         s.setColor(0.98f, 0.85f, 0.5f, 1);
-        s.rectLine(ax, ay, bx, by, 1.6f);
+        s.rectLine(ax - (bx - ax) * 0.2f, ay - (by - ay) * 0.2f, bx, by, 1.6f);
     }
 
     private static void drawScaleIcon(ShapeRenderer s, float x, float y, float size) {
