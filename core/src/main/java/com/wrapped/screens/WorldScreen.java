@@ -406,7 +406,7 @@ public final class WorldScreen extends ScreenAdapter {
         shapes.setProjectionMatrix(cam.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         terrain.drawShapes(shapes, arena, left, bottom, viewW, viewH);
-        ScalesRenderer.draw(shapes, world.stage().scales());
+        ScalesRenderer.draw(shapes, world.stage().scales(), arena);
         for (PropDef p : def.props()) PropRenderer.draw(shapes, p);
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
