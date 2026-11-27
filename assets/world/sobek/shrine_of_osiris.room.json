@@ -4,4 +4,5 @@
             {"id": "east", "zone": [1236, 40, 144, 260], "to": "sobek/hall_of_offerings", "entry": "west"}],
   "entries": {"west": {"at": [130, 40]}, "east": {"at": [1150, 40]}, "shrine": {"at": [760, 40]}},
   "shrine": {"at": [640, 40], "entry": "shrine"},
-  "props": [{"art": "torch", "at": [380, 360]}, {"art": "torch", "at": [900, 360]}] }
+  "props": [{"art": "palm", "at": [250, 40]}, {"art": "vase", "at": [460, 40]}, {"art": "jar", "at": [840, 40]}, {"art": "lantern", "at": [1010, 520]},
+            {"art": "torch", "at": [380, 360]}, {"art": "torch", "at": [900, 360]}] }

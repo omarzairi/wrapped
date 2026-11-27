@@ -5,5 +5,6 @@
   "exits": [{"id": "west", "zone": [-100, 110, 184, 260], "to": "sobek/priests_sanctum", "entry": "east"}],
   "entries": {"west": {"at": [300, 110]}},
   "boss": {"type": "sobek", "at": [1700, 110], "doors": [[150, 110, 40, 590]]},
-  "props": [{"art": "brazier", "at": [420, 110]}, {"art": "brazier", "at": [1980, 110]},
+  "props": [{"art": "column", "at": [600, 110]}, {"art": "lilies", "at": [760, 118]}, {"art": "rubble", "at": [1000, 110]}, {"art": "lilies", "at": [1300, 118]}, {"art": "column", "at": [1820, 110]}, {"art": "ruin_pillar", "at": [2120, 110]},
+            {"art": "brazier", "at": [420, 110]}, {"art": "brazier", "at": [1980, 110]},
             {"art": "torch", "at": [1000, 500]}, {"art": "torch", "at": [1400, 500]}] }
