@@ -1,6 +1,7 @@
 package com.wrapped.hero.stats;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 /** Every gods' relic by id, so a saved run can wrap the prince in all of them again whichever region he wakes in. */
@@ -10,6 +11,11 @@ public final class Relics {
             FeatherOfChaos.ID, FeatherOfChaos::new);
 
     private Relics() {
+    }
+
+    /** Every relic id the registry can wrap. */
+    public static Set<String> ids() {
+        return BY_ID.keySet();
     }
 
     /** Wraps the stats with the relic of that id once; an id no relic answers to (an old save's) changes nothing. */
