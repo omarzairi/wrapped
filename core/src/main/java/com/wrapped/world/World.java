@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.events.EventBus;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.Events.AmbushCleared;
+import com.wrapped.events.Events.CheckpointReached;
 import com.wrapped.events.Events.HeroRested;
 import com.wrapped.events.Events.RoomEntered;
 import com.wrapped.events.Events.RunResumed;
@@ -27,7 +28,7 @@ import java.util.function.Consumer;
  * The screen calls {@link #update} first each frame and skips the simulation while {@link #frozen()}.
  */
 public final class World {
-    private static final float REST_REACH = 80, SAFE_DISTANCE = 500;
+    private static final float REST_REACH = 80, SAFE_DISTANCE = 500, CHECKPOINT_REACH = 70, CHECKPOINT_HEIGHT = 120;
     private final RoomCatalog catalog;
     private final ArenaFactory factory;
     private final Hero hero;
@@ -120,10 +121,29 @@ public final class World {
         }
         if (hero.isDead()) return;
         stage.collectPickups(hero);
+        touchCheckpoints();
         ExitDef exit = stage.exitFor(hero.body());
         if (exit != null) {
             pendingExit = exit;
             transition.start();
+        }
+    }
+
+    /**
+     * A checkpoint the prince stands at becomes his respawn point and lights for the run; the run is saved. Unlike a
+     * shrine it neither heals nor brings the room's enemies back.
+     */
+    private void touchCheckpoints() {
+        ThothRecord record = ThothRecord.getInstance();
+        String room = stage.def().id();
+        for (CheckpointDef c : stage.def().checkpoints()) {
+            boolean near = Math.abs(hero.body().x - c.x()) <= CHECKPOINT_REACH && Math.abs(hero.body().y - c.y()) <= CHECKPOINT_HEIGHT;
+            RestPoint here = new RestPoint(room, c.entry());
+            if (!near || here.equals(record.restPoint())) continue;
+            record.setRestPoint(room, c.entry());
+            record.markDone(room + "#" + c.entry());
+            events.publish(new CheckpointReached(room, c.id()));
+            saveRun();
         }
     }
 
