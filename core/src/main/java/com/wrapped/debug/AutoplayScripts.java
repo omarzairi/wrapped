@@ -45,6 +45,7 @@ public final class AutoplayScripts {
         if ("sands".equals(name)) return sands();
         if ("desert".equals(name)) return desert();
         if ("storm".equals(name)) return storm();
+        if ("dunes".equals(name)) return dunes();
         throw new IllegalArgumentException("unknown autoplay script '" + name + "'");
     }
 
@@ -162,6 +163,20 @@ public final class AutoplayScripts {
                 .afterFirst(BossDefeated.class, e -> true, 0.8f, "seth-falls")
                 .afterFirst(RelicGained.class, e -> true, 0.6f, "feather");
         return new AutoplayScript("storm", null, "seth/seths_storm", List.of(), shots, 120f, true, true, false);
+    }
+
+    /** W4 walk: the prince runs east from the dune gate past the jackals and into the sandstorm, which pushes him back. */
+    public static AutoplayScript dunes() {
+        List<ScriptStep> steps = List.of(
+                new ScriptStep(0.5f, 24f, RIGHT),
+                tap(2.0f, JUMP), tap(4.0f, JUMP), tap(6.0f, JUMP), tap(12.0f, DASH), tap(14.0f, DASH), tap(16.0f, DASH));
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .atTime(1.2f, "dune-gate")
+                .atTime(3.4f, "jackals")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("seth/sandstorm_path"), 1.5f, "sandstorm")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("seth/sandstorm_path"), 3.5f, "headwind")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("seth/sandstorm_path"), 6.0f, "wraith");
+        return new AutoplayScript("dunes", null, "seth/dune_gate", steps, shots, 22f, false, true, false);
     }
 
     /** A photo of every room of the Sobek region, whole and unlit, for checking layouts. */
