@@ -14,6 +14,7 @@ import com.wrapped.hero.Hero;
 import com.wrapped.hero.stats.AnkhShard;
 import com.wrapped.hero.stats.BaseHeroStats;
 import com.wrapped.hero.stats.HeroStats;
+import com.wrapped.hero.stats.Relics;
 import com.wrapped.hero.stats.RelicDecorator;
 import com.wrapped.record.RestPoint;
 import com.wrapped.record.RunMemento;
@@ -89,16 +90,14 @@ public final class World {
     }
 
     /**
-     * Resumes a saved run: the record is restored from the snapshot, the prince gets back his shards and this
-     * region's relic (rebuilt from base stats, so nothing doubles), and he wakes at his last shrine.
+     * Resumes a saved run: the record is restored from the snapshot, the prince gets back his shards and the
+     * relics from every region (rebuilt from base stats, so nothing doubles), and he wakes at his last shrine.
      */
     public void resume(RunMemento memento) {
         ThothRecord record = ThothRecord.getInstance();
         record.restore(memento);
         HeroStats stats = new BaseHeroStats();
-        if (factory.relicId() != null && record.relics().contains(factory.relicId())) {
-            stats = RelicDecorator.wrapOnce(stats, factory.relic(), factory.relicId());
-        }
+        for (String relic : record.relics()) stats = Relics.wrap(stats, relic);
         for (String shard : record.shards()) stats = RelicDecorator.wrapOnce(stats, s -> new AnkhShard(s, shard), shard);
         hero.setStats(stats);
         hero.refresh();

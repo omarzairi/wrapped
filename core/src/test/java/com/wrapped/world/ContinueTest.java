@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.RoomEntered;
 import com.wrapped.events.Events.RunResumed;
+import com.wrapped.gate.SethArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.stats.ScaleOfSobek;
@@ -87,5 +88,21 @@ class ContinueTest {
         assertEquals(6, hero.health());
         assertTrue(hero.stats().hasRelic(ScaleOfSobek.ID), "and the relic");
         assertTrue(ThothRecord.getInstance().shards().contains("continue_shard"));
+    }
+
+    @Test
+    void relicsFromEarlierRegionsStayWrappedInTheNextOne() {
+        ThothRecord record = ThothRecord.getInstance();
+        record.restore(RunMemento.fromJson("{}"));
+        record.addRelic(ScaleOfSobek.ID);
+        record.setRestPoint("test/b", "west");
+        RunMemento saved = RunMemento.fromJson(record.save().toJson());
+        EventBus bus = new EventBus();
+        Hero hero = new Hero(bus, new Arena(4000, 0, 0, List.of()), 0);
+        World world = new World(RoomCatalogTest.catalog(RoomCatalogTest.ROOM_A, RoomCatalogTest.ROOM_B),
+                new SethArenaFactory(), hero, bus, new RandomXS128(3));
+        world.resume(saved);
+        assertTrue(hero.stats().hasRelic(ScaleOfSobek.ID), "Sobek's scale is still on him in Seth's desert");
+        assertEquals(0.25f, hero.stats().blockChance(), 1e-6);
     }
 }
