@@ -146,7 +146,7 @@ public final class TitleScreen extends ScreenAdapter {
 
     private void act(String id) {
         switch (id) {
-            case "continue" -> game.startWorld(save);
+            case "continue" -> game.continueJourney(save);
             case "new" -> game.startNewJourney();
             case "levels" -> game.showLevels();
             case "quit" -> Gdx.app.exit();

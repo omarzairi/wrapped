@@ -32,7 +32,7 @@ public final class LevelsScreen extends ScreenAdapter {
     private static final int COLUMNS = 3;
 
     private final WrappedGame game;
-    private final List<Level> levels = LevelCatalog.levels(ThothRecord.getInstance());
+    private final List<Level> levels = LevelCatalog.levels(ThothRecord.getInstance(), WrappedGame::regionBuilt);
     private final List<Texture> arts = new ArrayList<>();
     private final OrthographicCamera camera = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(VW, VH, camera);
@@ -133,7 +133,7 @@ public final class LevelsScreen extends ScreenAdapter {
 
     private void enter(Level level) {
         switch (level.id()) {
-            case "sobek" -> game.startWorld(game.savedRun().orElse(null));
+            case "sobek", "seth" -> game.startRegion(level.id(), game.savedRun().orElse(null));
             case "gate" -> game.startGate("sobek");
             case "training" -> game.startGate("training");
             default -> {

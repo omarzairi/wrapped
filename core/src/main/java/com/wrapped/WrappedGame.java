@@ -8,8 +8,10 @@ import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.CaptureScreen;
 import com.wrapped.debug.PuppetPreviewScreen;
 import com.wrapped.gate.ArenaFactory;
+import com.wrapped.gate.SethArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.gate.TrainingArenaFactory;
+import com.wrapped.record.RestPoint;
 import com.wrapped.record.RunMemento;
 import com.wrapped.record.SaveFile;
 import com.wrapped.record.ThothRecord;
@@ -24,7 +26,7 @@ import java.util.Optional;
 /**
  * Opens on the title screen and switches between it, the levels screen, the world and the arenas. Debug flags skip
  * the menus: {@code -Pautoplay=...}, {@code -Pgate=training|sobek} (a single arena), {@code -Proom=sobek/well_shaft}
- * (straight into a room) and {@code -Ppreview=minions} (puppet close-ups).
+ * (straight into a room of any region) and {@code -Ppreview=minions} (puppet close-ups).
  */
 public class WrappedGame extends Game {
     @Override
@@ -47,9 +49,10 @@ public class WrappedGame extends Game {
         }
         String room = System.getProperty("wrapped.room", script != null ? script.room() : null);
         if (room != null) {
-            RoomCatalog catalog = sobekRegion();
+            String region = new RestPoint(room, "").region();
+            RoomCatalog catalog = validRegion(region);
             String entry = room.equals(catalog.region().startRoom()) ? catalog.region().startEntry() : catalog.room(room).firstEntry();
-            setScreen(new WorldScreen(this, catalog, factoryFor("sobek"), room, entry, null, autoplay));
+            setScreen(new WorldScreen(this, catalog, factoryFor(region), room, entry, null, autoplay));
             return;
         }
         showTitle();
@@ -70,17 +73,33 @@ public class WrappedGame extends Game {
         return saveFile().read();
     }
 
-    /** Into the Sobek region: continuing the saved journey, or from its first room when resume is null. */
-    public void startWorld(RunMemento resume) {
+    /** Continues the saved journey in the region of its last rest point (Sobek's when that region is gone or unknown). */
+    public void continueJourney(RunMemento save) {
+        ThothRecord.getInstance().restore(save);
+        RestPoint rest = ThothRecord.getInstance().restPoint();
+        String region = rest == null ? null : rest.region();
+        startRegion(region != null && regionBuilt(region) ? region : "sobek", save);
+    }
+
+    /**
+     * Into a region by id: continuing the saved journey (he wakes at his rest point if it lies in this region, else at
+     * the region's first room, wearing every relic so far), or a new journey from its first room when resume is null.
+     */
+    public void startRegion(String region, RunMemento resume) {
         if (resume == null) ThothRecord.getInstance().beginNewJourney();
-        RoomCatalog catalog = sobekRegion();
-        switchTo(new WorldScreen(this, catalog, factoryFor("sobek"), catalog.region().startRoom(), catalog.region().startEntry(), resume, null));
+        RoomCatalog catalog = validRegion(region);
+        switchTo(new WorldScreen(this, catalog, factoryFor(region), catalog.region().startRoom(), catalog.region().startEntry(), resume, null));
     }
 
     /** Starts over: the old save is deleted first, so a new journey never inherits the old one's record. */
     public void startNewJourney() {
         saveFile().delete();
-        startWorld(null);
+        startRegion("sobek", null);
+    }
+
+    /** True once a region's rooms exist in the assets. */
+    public static boolean regionBuilt(String region) {
+        return Gdx.files.internal("world/" + region + "/region.json").exists();
     }
 
     /** One of the single-room arenas (the Gate of Sobek, the Training Hall). */
@@ -98,8 +117,8 @@ public class WrappedGame extends Game {
         return new SaveFile(Gdx.files.local(WorldScreen.SAVE_FILE).file().toPath());
     }
 
-    private static RoomCatalog sobekRegion() {
-        return regionCatalog("sobek").requireValid(factoryFor("sobek"));
+    private static RoomCatalog validRegion(String region) {
+        return regionCatalog(region).requireValid(factoryFor(region));
     }
 
     /** Picks the region family by name: the only place that knows the concrete factories. */
@@ -107,7 +126,8 @@ public class WrappedGame extends Game {
         return switch (gate) {
             case "training" -> new TrainingArenaFactory();
             case "sobek" -> new SobekArenaFactory();
-            default -> throw new IllegalArgumentException("unknown gate '" + gate + "' (try training or sobek)");
+            case "seth" -> new SethArenaFactory();
+            default -> throw new IllegalArgumentException("unknown gate '" + gate + "' (try training, sobek or seth)");
         };
     }
 
