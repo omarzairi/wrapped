@@ -61,6 +61,18 @@ class AssetIntegrityTest {
     }
 
     @Test
+    void sethRigParsesAndImagesExist() throws IOException {
+        RigDefinition rig = RigLoader.parse(read("boss/seth.rig.json"));
+        for (PieceDef piece : rig.pieces()) {
+            assertTrue(Files.isRegularFile(ASSETS.resolve(piece.image())), "missing image " + piece.image());
+        }
+        Skeleton skeleton = Skeleton.build(rig, image -> null);
+        for (String anchor : new String[]{"eye", "scepterHead", "palm"}) {
+            assertDoesNotThrow(() -> skeleton.anchor(anchor, new Vector2()), anchor);
+        }
+    }
+
+    @Test
     void heroRigHasRequiredAnchors() throws IOException {
         Skeleton skeleton = Skeleton.build(RigLoader.parse(read("hero/hero.rig.json")), image -> null);
         for (String anchor : new String[]{"eyeLeft", "eyeRight", "headCenter", "shoulder", "swordTip", "tailHead", "tailWaist", "tailKilt"}) {

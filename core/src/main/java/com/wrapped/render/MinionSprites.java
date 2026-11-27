@@ -11,15 +11,19 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.wrapped.boss.Hazards.Hazard;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.ReedLurker;
+import com.wrapped.enemy.SandWraith;
 import com.wrapped.enemy.Scarab;
 
 /**
  * The student's ChatGPT minions as small cut-out puppets: a scarab whose two wings beat from under its shell,
- * a hatchling built from body, head, snapping jaw, a two-piece swinging tail and four walking legs, and a reed
- * lurker rising out of the water as hump, fin, neck and head.
+ * a hatchling built from body, head, snapping jaw, a two-piece swinging tail and four walking legs, a reed
+ * lurker rising out of the water as hump, fin, neck and head, Seth's jackal-beast (body, head, tail and four
+ * galloping legs) and the sand wraith (hood, wispy body and two clawed hands) with its spinning sand orbs.
  * Every piece turns about a joint picked on its source image, and child pieces hang from their parent's joint,
  * so a turned tail base carries its tip and a lifted head carries its jaw. Pieces come from
  * {@code assets/enemies/}; when they are missing, {@link MinionRenderer}'s drawn shapes stand in.
@@ -28,6 +32,7 @@ public final class MinionSprites implements Disposable {
     /** Drawn a little larger than their hitboxes so they read clearly in the dark rooms. */
     private static final float SCALE = 1.6f;
     private static final float SCARAB_K = 0.068f, WING_K = 0.046f, CROC_K = 0.085f, LEG_K = 0.075f, LURKER_K = 0.065f;
+    private static final float JACKAL_K = 0.12f, WRAITH_K = 0.15f, CLAW_K = 0.11f, ORB_SCALE = 1.9f;
     /** How far below the water line a fully sunk lurker sits, in local units. */
     private static final float LURKER_DEPTH = 70;
 
@@ -39,7 +44,10 @@ public final class MinionSprites implements Disposable {
     private final Part scarabBody, wingFront, wingBack;
     private final Part body, head, jaw, tailBase, tailTip, legFront, legFrontFar, legBack, legBackFar;
     private final Part lurkerHead, lurkerNeck, lurkerHump, lurkerFin;
-    private final Vector2 joint = new Vector2();
+    private final Part jackalBody, jackalHead, jackalTail, jackalFront, jackalFrontFar, jackalBack, jackalBackFar;
+    private final Part wraithHood, wraithBody, wraithHand, wraithHandFar;
+    private final Texture orb;
+    private final Vector2 joint = new Vector2(), front = new Vector2(), back = new Vector2();
     private final Rectangle area = new Rectangle(), scissor = new Rectangle();
     private Viewport clip;
     private float originX, originY;
@@ -52,8 +60,24 @@ public final class MinionSprites implements Disposable {
         Texture cFront = load("hatchling_05"), cFrontFar = load("hatchling_06");
         Texture cBack = load("hatchling_07"), cBackFar = load("hatchling_08");
         Texture lHead = load("lurker_head"), lNeck = load("lurker_neck"), lHump = load("lurker_body"), lFin = load("lurker_fin");
+        Texture jBody = load("jackal_body"), jHead = load("jackal_head"), jTail = load("jackal_tail");
+        Texture jFront = load("jackal_leg_front_a"), jFrontFar = load("jackal_leg_front_b");
+        Texture jBack = load("jackal_leg_back_a"), jBackFar = load("jackal_leg_back_b");
+        Texture wHood = load("wraith_hood"), wBody = load("wraith_body"), wHand = load("wraith_hand_front"), wHandFar = load("wraith_hand_back");
+        orb = loadFile("boss/fx/seth_orb.png");
         textures = new Texture[]{sBody, wFront, wBack, cHead, cJaw, cBody, cTail, cTip, cFront, cFrontFar, cBack, cBackFar,
-                lHead, lNeck, lHump, lFin};
+                lHead, lNeck, lHump, lFin, jBody, jHead, jTail, jFront, jFrontFar, jBack, jBackFar, wHood, wBody, wHand, wHandFar, orb};
+        jackalBody = new Part(jBody, 265, 210, JACKAL_K, false);
+        jackalHead = new Part(jHead, 125, 205, JACKAL_K, false);
+        jackalTail = new Part(jTail, 18, 45, JACKAL_K, true);
+        jackalFront = new Part(jFront, 95, 30, JACKAL_K, false);
+        jackalFrontFar = new Part(jFrontFar, 82, 35, JACKAL_K, false);
+        jackalBack = new Part(jBack, 108, 38, JACKAL_K, false);
+        jackalBackFar = new Part(jBackFar, 90, 35, JACKAL_K, false);
+        wraithBody = new Part(wBody, 330, 110, WRAITH_K, false);
+        wraithHood = new Part(wHood, 165, 300, WRAITH_K, false);
+        wraithHand = new Part(wHand, 55, 185, CLAW_K, false);
+        wraithHandFar = new Part(wHandFar, 60, 130, CLAW_K, false);
         lurkerHead = new Part(lHead, 110, 270, LURKER_K, false);
         lurkerNeck = new Part(lNeck, 205, 495, LURKER_K, false);
         lurkerHump = new Part(lHump, 390, 330, LURKER_K, false);
@@ -73,7 +97,11 @@ public final class MinionSprites implements Disposable {
     }
 
     private static Texture load(String name) {
-        FileHandle file = Gdx.files.internal("enemies/" + name + ".png");
+        return loadFile("enemies/" + name + ".png");
+    }
+
+    private static Texture loadFile(String path) {
+        FileHandle file = Gdx.files.internal(path);
         if (!file.exists()) return null;
         Texture t = new Texture(file, true);
         t.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
@@ -88,16 +116,82 @@ public final class MinionSprites implements Disposable {
     /** True when this enemy is drawn here (in the batch pass) rather than by the shape renderer. */
     public boolean draws(Enemy e) {
         return (e instanceof Scarab && scarabBody.tex() != null) || (e instanceof CrocHatchling && body.tex() != null)
-                || (e instanceof ReedLurker && lurkerHead.tex() != null);
+                || (e instanceof ReedLurker && lurkerHead.tex() != null) || (e instanceof JackalBeast && jackalBody.tex() != null)
+                || (e instanceof SandWraith && wraithBody.tex() != null);
+    }
+
+    /** True when this enemy's thrown things are drawn here with it (a wraith's sand orbs) rather than as water bolts. */
+    public boolean drawsThrown(Enemy e) {
+        return e instanceof SandWraith && orb != null;
     }
 
     public void draw(SpriteBatch batch, Enemy e) {
+        if (drawsThrown(e)) e.hazards().forEach(h -> drawOrb(batch, h));
         if (!e.isAlive() || !draws(e)) return;
-        if (e.flash() > 0) batch.setColor(1f, 0.55f, 0.5f, 1);
+        float alpha = e instanceof SandWraith w ? w.opacity() : 1;
+        if (e.flash() > 0) batch.setColor(1f, 0.55f, 0.5f, alpha);
+        else batch.setColor(1, 1, 1, alpha);
         if (e instanceof Scarab s) drawScarab(batch, s.x(), s.y(), s.time(), s.facing() < 0);
         else if (e instanceof CrocHatchling c) drawHatchling(batch, c.x(), c.y(), c.time(), c.facing() < 0, c.airborne());
         else if (e instanceof ReedLurker l) drawLurker(batch, l.x(), l.y(), l.time(), l.facing() < 0, l.emergence(), l.spitting());
+        else if (e instanceof JackalBeast j) drawJackal(batch, j.x(), j.y(), j.time(), j.facing() < 0, j.running(), j.crouch(), j.airborne(), j.vy());
+        else if (e instanceof SandWraith w) drawWraith(batch, w.x(), w.y(), w.time(), w.facing() < 0, w.opacity(), w.casting());
         batch.setColor(1, 1, 1, 1);
+    }
+
+    /**
+     * A jackal-beast with its feet on (x, y): legs gallop while it runs, it sinks and lifts its tail in the crouch
+     * before a pounce, and in the air the front legs reach forward and the hind legs kick back while the body pitches
+     * with its climb (vy).
+     */
+    public void drawJackal(SpriteBatch batch, float x, float y, float time, boolean facingLeft, boolean running, float crouch,
+                           boolean airborne, float vy) {
+        pose(x, y, facingLeft);
+        float stride = running && !airborne ? MathUtils.sin(time * 15) : 0, breathe = MathUtils.sin(time * 3);
+        float tilt = airborne ? MathUtils.clamp(vy / 45f, -14, 14) : -5 * crouch + (running ? 1.5f * MathUtils.sin(time * 30) : 0);
+        float bodyY = 40 - 7 * crouch + (running ? Math.abs(stride) * 2 : 0.6f * breathe);
+        float reachFront = airborne ? (vy > 0 ? 55 : 25) : -12 * crouch, reachBack = airborne ? -50 : 20 * crouch;
+
+        end(jackalBody, 430, 235, 0, bodyY, tilt);
+        front.set(joint);
+        end(jackalBody, 135, 230, 0, bodyY, tilt);
+        back.set(joint);
+        place(batch, jackalFrontFar, front.x + 4, front.y, 28 * stride + reachFront, 1, 0.7f);
+        place(batch, jackalBackFar, back.x + 4, back.y, -28 * stride + reachBack, 1, 0.7f);
+
+        end(jackalBody, 45, 120, 0, bodyY, tilt);
+        place(batch, jackalTail, joint.x, joint.y, tilt - 10 + 8 * MathUtils.sin(time * 6) + 30 * crouch + (airborne ? 15 : 0), 1);
+        place(batch, jackalBody, 0, bodyY, tilt, 1);
+        place(batch, jackalBack, back.x, back.y, 28 * stride + reachBack, 1);
+        place(batch, jackalFront, front.x, front.y, -28 * stride + reachFront, 1);
+
+        end(jackalBody, 470, 105, 0, bodyY, tilt);
+        float headDeg = tilt - 12 * crouch + 3 * MathUtils.sin(time * 4) + (airborne && vy > 0 ? 8 : 0);
+        place(batch, jackalHead, joint.x, joint.y, headDeg, 1);
+    }
+
+    /**
+     * A sand wraith whose body's bottom is at (x, y): the far claw behind, the trailing body, the hood, and the near
+     * claw that rises through the wind-up (casting 0..1) and thrusts at the throw. As it comes apart (opacity
+     * toward 0) the body spreads.
+     */
+    public void drawWraith(SpriteBatch batch, float x, float y, float time, boolean facingLeft, float opacity, float casting) {
+        if (opacity <= 0) return;
+        pose(x, y, facingLeft);
+        float drift = MathUtils.sin(time * 2.4f), spread = 1 + (1 - opacity) * 0.6f;
+        float raise = Interpolation.pow2Out.apply(casting);
+        place(batch, wraithHandFar, -8, 50 + 3 * MathUtils.sin(time * 2 + 1), -12 + 6 * drift + 20 * raise, 1, 0.7f);
+        place(batch, wraithBody, 0, 40, 3 * drift, spread);
+        place(batch, wraithHood, 6, 50 + 1.5f * drift, -4 * drift, 1);
+        place(batch, wraithHand, 16, 44 + 2 * MathUtils.sin(time * 2.6f), -14 + 4 * drift + 55 * raise, 1);
+    }
+
+    /** A sand orb spinning as it flies, centred on the hazard. */
+    private void drawOrb(SpriteBatch batch, Hazard h) {
+        float size = h.width() * ORB_SCALE, aspect = (float) orb.getHeight() / orb.getWidth();
+        batch.setColor(1, 1, 1, 1);
+        batch.draw(orb, h.x() - size / 2, h.y() + h.height() / 2 - size * aspect / 2, size / 2, size * aspect / 2, size, size * aspect,
+                1, 1, -h.age() * 400 * Math.signum(h.vx()), 0, 0, orb.getWidth(), orb.getHeight(), false, false);
     }
 
     /**
@@ -189,11 +283,11 @@ public final class MinionSprites implements Disposable {
         float jx = part.jointX() / t.getWidth() * w, jy = (1 - part.jointY() / t.getHeight()) * h;
         float ox = flip ? w - jx : jx;
         float ax = originX + (left ? -dx : dx) * SCALE, ay = originY + dy * SCALE;
-        float r = batch.getColor().r, g = batch.getColor().g, b = batch.getColor().b;
-        if (shade < 1) batch.setColor(r * shade, g * shade, b * shade, 1);
+        float r = batch.getColor().r, g = batch.getColor().g, b = batch.getColor().b, alpha = batch.getColor().a;
+        if (shade < 1) batch.setColor(r * shade, g * shade, b * shade, alpha);
         batch.draw(t, ax - ox, ay - jy, ox, jy, w, h, 1, scaleY, left ? -deg : deg,
                 0, 0, t.getWidth(), t.getHeight(), flip, false);
-        if (shade < 1) batch.setColor(r, g, b, 1);
+        if (shade < 1) batch.setColor(r, g, b, alpha);
     }
 
     /**

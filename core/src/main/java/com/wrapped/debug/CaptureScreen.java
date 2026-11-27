@@ -3,8 +3,6 @@ package com.wrapped.debug;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.PixmapIO;
 
 /** Shows a menu screen for a moment, saves a screenshot of it to shots/preview/, and quits ({@code -Ppreview=title|levels}). */
 public final class CaptureScreen extends ScreenAdapter {
@@ -28,9 +26,7 @@ public final class CaptureScreen extends ScreenAdapter {
         inner.render(delta);
         time += delta;
         if (time < SHOOT_AT) return;
-        Pixmap pm = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
-        PixmapIO.writePNG(Gdx.files.local(path), pm, 6, true);
-        pm.dispose();
+        FrameCapture.save(path);
         Gdx.app.exit();
     }
 

@@ -7,8 +7,6 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -22,6 +20,7 @@ import com.wrapped.GameConfig;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.combat.CombatResolver;
 import com.wrapped.debug.AutoplayScript;
+import com.wrapped.debug.FrameCapture;
 import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.AutoplayStats;
 import com.wrapped.debug.Autopilot;
@@ -62,6 +61,7 @@ import com.wrapped.ui.Menu;
 import com.wrapped.WrappedGame;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
+import com.wrapped.render.SandstormFx;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.boss.Boss;
@@ -76,12 +76,14 @@ import com.wrapped.world.Arena;
 import com.wrapped.world.BreakableDef;
 import com.wrapped.world.BreakableWall;
 import com.wrapped.world.PropDef;
+import com.wrapped.world.RegionDef;
 import com.wrapped.world.RoomCatalog;
 import com.wrapped.world.RoomDef;
 import com.wrapped.world.Solid;
 import com.wrapped.world.WaterDef;
 import com.wrapped.world.World;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -97,6 +99,10 @@ public final class WorldScreen extends ScreenAdapter {
     /** The save file, next to the game's assets. */
     public static final String SAVE_FILE = "wrapped-save.json";
     private static final float SHRINE_HEIGHT = 230, OBELISK_HEIGHT = 170;
+    /** The paler teal Sobek's creatures have always glowed with, beside the region's teal for what they throw. */
+    private static final float[] NILE_CREATURE_GLOW = {0.55f, 0.95f, 0.85f};
+    /** Where a region without its own temple fixtures borrows them from. */
+    private static final String SHARED_ART = "world/sobek/";
 
     private final OrthographicCamera cam = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(VW, VH, cam);
@@ -130,6 +136,8 @@ public final class WorldScreen extends ScreenAdapter {
     private final Map<String, Texture> textures = new HashMap<>();
     private final TerrainRenderer terrain;
     private final Texture defaultBackdrop;
+    /** The light the region's creatures, and what they throw, give off. */
+    private final float[] creatureGlow, thrownGlow;
     private final Hud hud;
     private final KeyboardInput keyboard = new KeyboardInput();
     private final HeroInput input = new HeroInput();
@@ -160,6 +168,9 @@ public final class WorldScreen extends ScreenAdapter {
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
         hud = new Hud(type, null);
         minionSprites.clipTo(viewport);
+        lighting.setAmbient(catalog.region().ambient());
+        thrownGlow = catalog.region().glow();
+        creatureGlow = Arrays.equals(thrownGlow, RegionDef.NILE_TEAL) ? NILE_CREATURE_GLOW : thrownGlow;
 
         ThothRecord.getInstance().listenTo(bus);
         hitStop.listenTo(bus);
@@ -200,6 +211,15 @@ public final class WorldScreen extends ScreenAdapter {
     }
 
     /** Loads (once) an optional texture; null when the file does not exist, so missing art falls back to stand-ins. */
+    /**
+     * A piece of this region's art (a path under its folder), or the same piece of the Sobek temple's when the region
+     * has none of its own: shrines, doors, cracked walls, checkpoint obelisks and common props are shared temple work.
+     */
+    private Texture regionTexture(String name) {
+        Texture own = texture("world/" + catalog.region().id() + "/" + name);
+        return own != null ? own : texture(SHARED_ART + name);
+    }
+
     private Texture texture(String path) {
         if (path == null) return null;
         if (!textures.containsKey(path)) {
@@ -351,8 +371,8 @@ public final class WorldScreen extends ScreenAdapter {
         SpellRenderer.addLights(lights, hero.projectiles());
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof Boss) continue;
-            if (e.isTangible() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, 0.55f, 0.95f, 0.85f, 0.6f);
-            if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, 0.4f, 1f, 0.92f, 0.7f));
+            if (e.isTangible() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, creatureGlow[0], creatureGlow[1], creatureGlow[2], 0.6f);
+            if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, thrownGlow[0], thrownGlow[1], thrownGlow[2], 0.7f));
         }
         bossView.addLights(lights);
         for (CheckpointDef c : room().checkpoints()) {
@@ -416,7 +436,7 @@ public final class WorldScreen extends ScreenAdapter {
     /** What the room's minions have thrown, drawn over the water (the boss's own is drawn by the boss view). */
     private void drawThrown(Consumer<Hazard> draw) {
         for (Enemy e : world.stage().enemies()) {
-            if (!(e instanceof Boss) && e.hazards() != null) e.hazards().forEach(draw);
+            if (!(e instanceof Boss) && e.hazards() != null && !minionSprites.drawsThrown(e)) e.hazards().forEach(draw);
         }
     }
 
@@ -425,9 +445,8 @@ public final class WorldScreen extends ScreenAdapter {
      * solids already get from the terrain pass (so a region without this art still shows them as stone).
      */
     private void drawFixtures(RoomDef def) {
-        String art = "world/" + catalog.region().id() + "/";
-        Texture shrine = texture(art + "shrine.png"), wall = texture(art + "cracked_wall.png"), door = texture(art + "door.png");
-        for (PropDef p : def.props()) PropRenderer.drawDecor(batch, this::texture, art + "props/", p);
+        Texture shrine = regionTexture("shrine.png"), wall = regionTexture("cracked_wall.png"), door = regionTexture("door.png");
+        for (PropDef p : def.props()) PropRenderer.drawDecor(batch, this::regionTexture, "props/", p);
         if (shrine != null && def.shrine() != null) {
             float h = SHRINE_HEIGHT, w = h * shrine.getWidth() / shrine.getHeight();
             batch.draw(shrine, def.shrine().x() - w / 2, def.shrine().y(), w, h);
@@ -444,7 +463,7 @@ public final class WorldScreen extends ScreenAdapter {
         if (door != null && ambush != null && ambush.fighting()) {
             for (Solid d : ambush.def().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());
         }
-        Texture obelisk = texture(art + "props/obelisk.png");
+        Texture obelisk = regionTexture("props/obelisk.png");
         for (CheckpointDef c : def.checkpoints()) {
             if (obelisk == null) break;
             boolean lit = ThothRecord.getInstance().isDone(def.id() + "#" + c.entry());
@@ -481,7 +500,18 @@ public final class WorldScreen extends ScreenAdapter {
     }
 
     private void drawGlow() {
+        if (!room().wind().isEmpty()) {
+            Gdx.gl.glEnable(GL20.GL_BLEND);
+            Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            shapes.setProjectionMatrix(cam.combined);
+            shapes.begin(ShapeRenderer.ShapeType.Filled);
+            SandstormFx.draw(shapes, room().wind(), time);
+            shapes.end();
+        }
         batch.setProjectionMatrix(cam.combined);
+        batch.begin();
+        bossView.drawStorm(batch, time);
+        batch.end();
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.begin();
         heroView.drawGlow(batch, soft, hero, time);
@@ -535,9 +565,7 @@ public final class WorldScreen extends ScreenAdapter {
     }
 
     private void capture(String path) {
-        Pixmap pm = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
-        PixmapIO.writePNG(Gdx.files.local(path), pm, 6, true);
-        pm.dispose();
+        FrameCapture.save(path);
     }
 
     private void finish() {

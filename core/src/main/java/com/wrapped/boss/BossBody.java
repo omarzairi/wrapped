@@ -26,6 +26,11 @@ public final class BossBody {
         x = Math.max(minX + halfWidth, Math.min(maxX - halfWidth, x + dx));
     }
 
+    /** A point of the floor he fights on, kept a margin inside the walls he is held between. */
+    public float inside(float px, float margin) {
+        return Math.max(minX + margin, Math.min(maxX - margin, px));
+    }
+
     public void face(float targetX) {
         if (targetX != x) facing = targetX > x ? 1 : -1;
     }

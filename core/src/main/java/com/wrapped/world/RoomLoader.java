@@ -60,9 +60,13 @@ public final class RoomLoader {
             return new CheckpointDef(v.getString("id"), at[0], at[1]);
         });
         for (CheckpointDef c : checkpoints) entries.put(c.entry(), new EntryDef(c.x(), c.y(), 0));
+        List<WindDef> wind = list(root, "wind", v -> {
+            float[] z = v.get("zone").asFloatArray();
+            return new WindDef(z[0], z[1], z[2], z[3], v.getFloat("push"));
+        });
         return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
                 Collections.unmodifiableMap(entries), spawns, props, breakables, pickups, ambush(root.get("ambush")),
-                shrine(root.get("shrine")), boss(root.get("boss")), checkpoints, root.getString("name", null));
+                shrine(root.get("shrine")), boss(root.get("boss")), checkpoints, root.getString("name", null), wind);
     }
 
     private static BossDef boss(JsonValue b) {
@@ -103,7 +107,9 @@ public final class RoomLoader {
     public static RegionDef parseRegion(String json) {
         JsonValue root = new JsonReader().parse(json);
         String[] start = root.get("start").asStringArray();
-        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()));
+        float[] ambient = root.has("ambient") ? root.get("ambient").asFloatArray() : RegionDef.TOMB_DARK.clone();
+        float[] glow = root.has("glow") ? root.get("glow").asFloatArray() : RegionDef.NILE_TEAL.clone();
+        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()), ambient, glow);
     }
 
     private static <T> List<T> list(JsonValue root, String name, Function<JsonValue, T> read) {

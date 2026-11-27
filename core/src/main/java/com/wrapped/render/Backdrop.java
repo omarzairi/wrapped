@@ -11,8 +11,12 @@ import com.wrapped.gate.ArenaTheme;
 import com.wrapped.world.Arena;
 import com.wrapped.world.Platform;
 
-/** The tomb room: a parallax painted wall, a stone floor, ledges, pillars and braziers, plus their lights. */
+/**
+ * A gate's room: a parallax painted wall drawn as tall as the view and as wide as its own proportions, a stone
+ * floor, ledges, pillars and braziers, plus their lights (the tomb painting's own torches only on the tomb wall).
+ */
 public final class Backdrop {
+    private static final String TOMB = "arena/test_tomb.png";
     private static final float PARALLAX = 0.55f, BOTTOM = 40, SRC_W = 735, SRC_H = 464;
     private static final float SCALE = GameConfig.VIRTUAL_HEIGHT / SRC_H;
     private static final float[][] WALL_LIGHTS = {{42, 245, 300}, {150, 280, 300}, {560, 318, 300}, {697, 325, 300}};
@@ -38,8 +42,13 @@ public final class Backdrop {
         return (cameraX - GameConfig.VIRTUAL_WIDTH / 2) * (1 - PARALLAX) - 40;
     }
 
+    /** How wide a wall painting of that size is drawn: as tall as the view, keeping its own shape. */
+    static float paintedWidth(int textureWidth, int textureHeight) {
+        return textureWidth * GameConfig.VIRTUAL_HEIGHT / textureHeight;
+    }
+
     public void draw(SpriteBatch batch, float cameraX) {
-        float left = wallLeft(cameraX), w = SRC_W * SCALE, h = SRC_H * SCALE;
+        float left = wallLeft(cameraX), w = paintedWidth(wall.getWidth(), wall.getHeight()), h = GameConfig.VIRTUAL_HEIGHT;
         batch.setColor(0.9f * theme.tintR(), 0.88f * theme.tintG(), 0.92f * theme.tintB(), 1);
         batch.draw(wall, left, BOTTOM, w, h);
         batch.draw(wall, left + w, BOTTOM, w, h, 0, 0, wall.getWidth(), wall.getHeight(), true, false);
@@ -47,13 +56,15 @@ public final class Backdrop {
     }
 
     public void addLights(LightField lights, float cameraX, float time, float floorY) {
-        float left = wallLeft(cameraX), w = SRC_W * SCALE;
-        for (int k = 0; k < WALL_LIGHTS.length; k++) {
-            float[] t = WALL_LIGHTS[k];
-            float i = 0.58f + 0.1f * Noise.wave(time * 8 + k * 3.1f);
-            addMirrored(lights, left, w, t, i);
+        if (TOMB.equals(theme.backdrop())) {
+            float left = wallLeft(cameraX), w = SRC_W * SCALE;
+            for (int k = 0; k < WALL_LIGHTS.length; k++) {
+                float[] t = WALL_LIGHTS[k];
+                float i = 0.58f + 0.1f * Noise.wave(time * 8 + k * 3.1f);
+                addMirrored(lights, left, w, t, i);
+            }
+            addMirrored(lights, left, w, DOORWAY, 0.38f);
         }
-        addMirrored(lights, left, w, DOORWAY, 0.38f);
         for (int k = 0; k < BRAZIERS.length; k++) {
             lights.add(BRAZIERS[k], floorY + 110, 560 * (1 + 0.05f * Noise.wave(time * 11 + k)),
                     1f, 0.62f, 0.3f, 0.95f + 0.12f * Noise.wave(time * 13 + k * 2));

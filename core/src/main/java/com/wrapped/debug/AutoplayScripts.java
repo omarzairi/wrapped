@@ -42,6 +42,10 @@ public final class AutoplayScripts {
         if ("w1".equals(name)) return w1();
         if ("sanctum".equals(name)) return sanctum();
         if ("throne".equals(name)) return throne();
+        if ("sands".equals(name)) return sands();
+        if ("desert".equals(name)) return desert();
+        if ("storm".equals(name)) return storm();
+        if ("dunes".equals(name)) return dunes();
         throw new IllegalArgumentException("unknown autoplay script '" + name + "'");
     }
 
@@ -127,6 +131,52 @@ public final class AutoplayScripts {
                 .afterFirst(BossPhaseChanged.class, e -> "ENRAGED".equals(e.phase()), 0.8f, "enraged")
                 .afterFirst(RelicGained.class, e -> true, 0.6f, "relic");
         return new AutoplayScript("m2", "sobek", null, List.of(), shots, 90f, true, true, false);
+    }
+
+
+    /** W4 showcase: the autopilot fights Seth's gate, its jackal-beasts and sand wraiths and then Seth himself. */
+    public static AutoplayScript sands() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(WaveStarted.class, e -> e.index() == 2, 1.2f, "wraiths")
+                .afterFirst(WaveStarted.class, e -> e.index() == 2, 2.1f, "sand-orb")
+                .afterFirst(WaveStarted.class, e -> e.index() == 2, 3.4f, "phased");
+        return new AutoplayScript("sands", "seth", null, List.of(), shots, 24f, true, true, false);
+    }
+
+    /** A photo of every room of Seth's red desert, whole and unlit, for checking layouts. */
+    public static AutoplayScript desert() {
+        return new AutoplayScript("desert", null, "seth/dune_gate", List.of(), new ScreenshotPlan(), 60f, false, true, true);
+    }
+
+    /** W4 showcase: the autopilot fights Seth in the eye of the storm, through both phases, until he falls. */
+    public static AutoplayScript storm() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(BossAppeared.class, e -> true, 1.0f, "seth-appears")
+                .afterFirst(BossAttackStarted.class, e -> "lightning_columns".equals(e.attack()), 0.6f, "sigils")
+                .afterFirst(BossAttackStarted.class, e -> "lightning_columns".equals(e.attack()), 0.98f, "lightning")
+                .afterFirst(BossAttackStarted.class, e -> "scepter_sweep".equals(e.attack()), 0.5f, "sceptre-raised")
+                .afterFirst(BossAttackStarted.class, e -> "scepter_sweep".equals(e.attack()), 0.7f, "sweep")
+                .afterFirst(BossPhaseChanged.class, e -> "CHAOS".equals(e.phase()), 0.5f, "chaos")
+                .afterFirst(BossAttackStarted.class, e -> "sand_tornado".equals(e.attack()), 1.6f, "tornado")
+                .afterFirst(BossAttackStarted.class, e -> "chaos_clones".equals(e.attack()), 0.6f, "shades-gather")
+                .afterFirst(BossAttackStarted.class, e -> "chaos_clones".equals(e.attack()), 1.2f, "shades-rush")
+                .afterFirst(BossDefeated.class, e -> true, 0.8f, "seth-falls")
+                .afterFirst(RelicGained.class, e -> true, 0.6f, "feather");
+        return new AutoplayScript("storm", null, "seth/seths_storm", List.of(), shots, 120f, true, true, false);
+    }
+
+    /** W4 walk: the prince runs east from the dune gate past the jackals and into the sandstorm, which pushes him back. */
+    public static AutoplayScript dunes() {
+        List<ScriptStep> steps = List.of(
+                new ScriptStep(0.5f, 24f, RIGHT),
+                tap(2.0f, JUMP), tap(4.0f, JUMP), tap(6.0f, JUMP), tap(12.0f, DASH), tap(14.0f, DASH), tap(16.0f, DASH));
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .atTime(1.2f, "dune-gate")
+                .atTime(3.4f, "jackals")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("seth/sandstorm_path"), 1.5f, "sandstorm")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("seth/sandstorm_path"), 3.5f, "headwind")
+                .afterFirst(RoomEntered.class, e -> e.room().equals("seth/sandstorm_path"), 6.0f, "wraith");
+        return new AutoplayScript("dunes", null, "seth/dune_gate", steps, shots, 22f, false, true, false);
     }
 
     /** A photo of every room of the Sobek region, whole and unlit, for checking layouts. */

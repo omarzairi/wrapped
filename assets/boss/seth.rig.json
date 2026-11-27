@@ -1,0 +1,37 @@
+{
+  "imageScale": 0.33,
+  "origin": [500, 1000],
+  "bones": [
+    {"name": "root", "pivot": [500, 1000]},
+    {"name": "hips", "parent": "root", "pivot": [500, 600]},
+    {"name": "legBack", "parent": "hips", "pivot": [485, 600]},
+    {"name": "legFront", "parent": "hips", "pivot": [520, 606]},
+    {"name": "skirt", "parent": "hips", "pivot": [500, 575]},
+    {"name": "torso", "parent": "hips", "pivot": [500, 575]},
+    {"name": "cape", "parent": "torso", "pivot": [545, 360]},
+    {"name": "head", "parent": "torso", "pivot": [510, 330]},
+    {"name": "armBack", "parent": "torso", "pivot": [410, 400]},
+    {"name": "forearmBack", "parent": "armBack", "pivot": [338, 596]},
+    {"name": "armFront", "parent": "torso", "pivot": [550, 400]},
+    {"name": "forearmFront", "parent": "armFront", "pivot": [597, 591]},
+    {"name": "scepter", "parent": "forearmFront", "pivot": [762, 564]}
+  ],
+  "pieces": [
+    {"name": "cape", "bone": "cape", "image": "boss/seth/cape.png", "rect": [165, 300, 422, 392], "z": 0},
+    {"name": "arm_back", "bone": "armBack", "image": "boss/seth/arm_back.png", "rect": [291, 366, 177, 255], "z": 1},
+    {"name": "forearm_hand", "bone": "forearmBack", "image": "boss/seth/forearm_hand.png", "rect": [319, 472, 219, 153], "z": 2},
+    {"name": "leg_back", "bone": "legBack", "image": "boss/seth/leg_back.png", "rect": [391, 581, 185, 424], "z": 3},
+    {"name": "leg_front", "bone": "legFront", "image": "boss/seth/leg_front.png", "rect": [401, 581, 169, 425], "z": 4},
+    {"name": "skirt", "bone": "skirt", "image": "boss/seth/skirt.png", "rect": [380, 551, 214, 297], "z": 5},
+    {"name": "torso", "bone": "torso", "image": "boss/seth/torso.png", "rect": [360, 310, 247, 344], "z": 6},
+    {"name": "head", "bone": "head", "image": "boss/seth/head.png", "rect": [366, 80, 283, 297], "z": 8},
+    {"name": "arm_front", "bone": "armFront", "image": "boss/seth/arm_front.png", "rect": [469, 366, 164, 247], "z": 9},
+    {"name": "scepter", "bone": "scepter", "image": "boss/seth/scepter.png", "rect": [674, 275, 202, 627], "z": 10},
+    {"name": "forearm_fist", "bone": "forearmFront", "image": "boss/seth/forearm_fist.png", "rect": [578, 523, 218, 110], "z": 11}
+  ],
+  "anchors": [
+    {"name": "eye", "bone": "head", "at": [578, 267]},
+    {"name": "scepterHead", "bone": "scepter", "at": [768, 343]},
+    {"name": "palm", "bone": "forearmBack", "at": [484, 532]}
+  ]
+}

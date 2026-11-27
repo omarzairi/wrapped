@@ -23,6 +23,11 @@ class HeroStatsTest {
             }
 
             @Override
+            public float dashCooldown() {
+                return HeroTuning.DASH_COOLDOWN;
+            }
+
+            @Override
             public float blockChance() {
                 return blockChance;
             }

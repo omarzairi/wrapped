@@ -36,4 +36,9 @@ public interface HeroState {
     default boolean ignoresBodyContact() {
         return false;
     }
+
+    /** True when a sandstorm's push does not move the hero in this state. */
+    default boolean ignoresWind() {
+        return false;
+    }
 }

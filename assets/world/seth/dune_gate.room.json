@@ -1,0 +1,12 @@
+{ "id": "seth/dune_gate", "name": "THE DUNE GATE", "size": [2560, 720],
+  "solids": [[0, 0, 2560, 40], [0, 680, 2560, 40], [0, 300, 40, 420], [2520, 300, 40, 420]],
+  "platforms": [[700, 960, 220], [1500, 1760, 240]],
+  "breakables": [{"id": "tomb_wall", "rect": [0, 40, 60, 260], "hp": 3}],
+  "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "seth/collapsed_tomb", "entry": "east"},
+            {"id": "east", "zone": [2516, 40, 144, 260], "to": "seth/sandstorm_path", "entry": "west"}],
+  "entries": {"start": {"at": [300, 40]}, "from_tomb": {"at": [180, 40]}, "east": {"at": [2430, 40]}},
+  "spawns": [{"type": "jackal", "at": [1450, 40]}, {"type": "jackal", "at": [2150, 40]}],
+  "checkpoints": [{"id": "gate_mid", "at": [1150, 40]}],
+  "props": [{"art": "statue_seth", "at": [430, 40]}, {"art": "dune", "at": [620, 40]}, {"art": "torch_stand", "at": [1030, 40]},
+            {"art": "cactus", "at": [1320, 40]}, {"art": "obelisk_broken", "at": [1900, 40]}, {"art": "bones", "at": [2080, 40]},
+            {"art": "torch_stand", "at": [2240, 40]}, {"art": "banner", "at": [2380, 40]}] }

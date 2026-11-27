@@ -3,6 +3,8 @@ package com.wrapped.render;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
+import com.wrapped.hero.stats.FeatherOfChaos;
 import com.wrapped.hero.stats.ScaleOfSobek;
 
 /** The relic art catalogue, keyed by relic id: a texture to wrap onto the puppet and a matching HUD icon. */
@@ -17,9 +19,15 @@ public final class RelicArt {
         return ScaleOfSobek.ID.equals(relicId) ? scaleOfSobek() : null;
     }
 
+    /** True when the relic has a HUD icon. */
+    public static boolean hasIcon(String relicId) {
+        return ScaleOfSobek.ID.equals(relicId) || FeatherOfChaos.ID.equals(relicId);
+    }
+
     /** Draws the HUD icon for a relic id centred on (x, y); unknown ids draw nothing. Filled ShapeRenderer. */
     public static void drawIcon(ShapeRenderer s, String relicId, float x, float y, float size) {
         if (ScaleOfSobek.ID.equals(relicId)) drawScaleIcon(s, x, y, size);
+        else if (FeatherOfChaos.ID.equals(relicId)) drawFeatherIcon(s, x, y, size);
     }
 
     /** A gold-rimmed teal crocodile scale. */
@@ -50,6 +58,27 @@ public final class RelicArt {
         int cx = SIZE / 2, cy = 24;
         p.fillCircle(cx, cy, radius);
         p.fillTriangle(cx - radius, cy + 2, cx + radius, cy + 2, cx, tipY);
+    }
+
+    /** Seth's crimson feather, gold-edged, slanting up to the right along a pale quill whose bare stem shows below, with two notches torn in its vane. */
+    private static void drawFeatherIcon(ShapeRenderer s, float x, float y, float size) {
+        float ax = x - size * 0.28f, ay = y - size * 0.46f, bx = x + size * 0.24f, by = y + size * 0.46f;
+        for (int pass = 0; pass < 2; pass++) {
+            float rim = pass == 0 ? 2.5f : 0;
+            if (pass == 0) s.setColor(0.95f, 0.72f, 0.28f, 1);
+            else s.setColor(0.62f, 0.1f, 0.08f, 1);
+            for (int i = 2; i <= 10; i++) {
+                float t = i / 11f;
+                s.circle(ax + (bx - ax) * t, ay + (by - ay) * t, size * 0.17f * MathUtils.sin(t * MathUtils.PI) + rim);
+            }
+        }
+        s.setColor(0.25f, 0.03f, 0.03f, 1);
+        for (float t : new float[]{0.42f, 0.66f}) {
+            float cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t;
+            s.rectLine(cx, cy, cx + size * 0.16f, cy - size * 0.05f, 1.4f);
+        }
+        s.setColor(0.98f, 0.85f, 0.5f, 1);
+        s.rectLine(ax - (bx - ax) * 0.2f, ay - (by - ay) * 0.2f, bx, by, 1.6f);
     }
 
     private static void drawScaleIcon(ShapeRenderer s, float x, float y, float size) {

@@ -14,6 +14,7 @@ import com.wrapped.hero.Hero;
 import com.wrapped.hero.stats.AnkhShard;
 import com.wrapped.hero.stats.BaseHeroStats;
 import com.wrapped.hero.stats.HeroStats;
+import com.wrapped.hero.stats.Relics;
 import com.wrapped.hero.stats.RelicDecorator;
 import com.wrapped.record.RestPoint;
 import com.wrapped.record.RunMemento;
@@ -89,16 +90,14 @@ public final class World {
     }
 
     /**
-     * Resumes a saved run: the record is restored from the snapshot, the prince gets back his shards and this
-     * region's relic (rebuilt from base stats, so nothing doubles), and he wakes at his last shrine.
+     * Resumes a saved run: the record is restored from the snapshot, the prince gets back his shards and the
+     * relics from every region (rebuilt from base stats, so nothing doubles), and he wakes at his last shrine.
      */
     public void resume(RunMemento memento) {
         ThothRecord record = ThothRecord.getInstance();
         record.restore(memento);
         HeroStats stats = new BaseHeroStats();
-        if (factory.relicId() != null && record.relics().contains(factory.relicId())) {
-            stats = RelicDecorator.wrapOnce(stats, factory.relic(), factory.relicId());
-        }
+        for (String relic : record.relics()) stats = Relics.wrap(stats, relic);
         for (String shard : record.shards()) stats = RelicDecorator.wrapOnce(stats, s -> new AnkhShard(s, shard), shard);
         hero.setStats(stats);
         hero.refresh();
@@ -120,11 +119,13 @@ public final class World {
     }
 
     public void update(float realDt) {
+        hero.setWind(0);
         if (transition.active()) {
             if (transition.update(realDt)) swap();
             return;
         }
         if (hero.isDead()) return;
+        hero.setWind(windAt(hero.body()));
         stage.collectPickups(hero);
         touchCheckpoints();
         ExitDef exit = stage.exitFor(hero.body());
@@ -132,6 +133,13 @@ public final class World {
             pendingExit = exit;
             transition.start();
         }
+    }
+
+    /** The push of every sandstorm zone the prince's middle is in, or 0 in still air. */
+    private float windAt(Body body) {
+        float push = 0, middle = body.y + body.height / 2;
+        for (WindDef w : stage.def().wind()) if (w.contains(body.x, middle)) push += w.push();
+        return push;
     }
 
     /**

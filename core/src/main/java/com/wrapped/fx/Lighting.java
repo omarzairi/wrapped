@@ -15,7 +15,7 @@ import com.badlogic.gdx.utils.Disposable;
  * the buffer is multiplied over the finished scene. The caller re-applies its viewport after {@link #render}.
  */
 public final class Lighting implements Disposable {
-    private static final float AMBIENT_R = 0.12f, AMBIENT_G = 0.10f, AMBIENT_B = 0.16f;
+    private float ambientR = 0.12f, ambientG = 0.10f, ambientB = 0.16f;
 
     private final FrameBuffer buffer;
     private final float width, height;
@@ -39,13 +39,20 @@ public final class Lighting implements Disposable {
         flash = Math.max(0, flash - 6 * dt);
     }
 
+    /** The light every place has before any lamp, as red, green and blue. */
+    public void setAmbient(float[] rgb) {
+        ambientR = rgb[0];
+        ambientG = rgb[1];
+        ambientB = rgb[2];
+    }
+
     public void contribute(LightField lights) {
         if (flash > 0) lights.add(flashX, flashY, 420, 1f, 0.88f, 0.6f, flash);
     }
 
     public void render(OrthographicCamera cam, LightField lights, Texture soft, SpriteBatch batch) {
         buffer.begin();
-        Gdx.gl.glClearColor(AMBIENT_R, AMBIENT_G, AMBIENT_B, 1);
+        Gdx.gl.glClearColor(ambientR, ambientG, ambientB, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         batch.setProjectionMatrix(cam.combined);
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);

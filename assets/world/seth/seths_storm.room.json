@@ -1,0 +1,9 @@
+{ "id": "seth/seths_storm", "name": "THE EYE OF THE STORM", "size": [2400, 720], "backdrop": "world/seth/bg_storm_hall.png",
+  "solids": [[0, 0, 2400, 110], [0, 700, 2400, 20], [0, 370, 80, 330], [2320, 110, 80, 590]],
+  "platforms": [[650, 900, 300], [1500, 1750, 300]],
+  "exits": [{"id": "west", "zone": [-100, 110, 184, 260], "to": "seth/mirage_hall", "entry": "east"}],
+  "entries": {"west": {"at": [300, 110]}},
+  "boss": {"type": "seth", "at": [1700, 110], "doors": [[150, 110, 40, 590]]},
+  "props": [{"art": "torch_stand", "at": [420, 110]}, {"art": "obelisk_broken", "at": [560, 110]}, {"art": "dune", "at": [980, 110]},
+            {"art": "statue_seth", "at": [1200, 110]}, {"art": "pillar", "at": [1960, 110]}, {"art": "torch_stand", "at": [2080, 110]},
+            {"art": "bones", "at": [2200, 110]}] }

@@ -6,8 +6,6 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -24,6 +22,7 @@ import com.wrapped.boss.Boss;
 import com.wrapped.boss.Stance;
 import com.wrapped.combat.CombatResolver;
 import com.wrapped.debug.AutoplayScript;
+import com.wrapped.debug.FrameCapture;
 import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.AutoplayStats;
 import com.wrapped.debug.Autopilot;
@@ -432,9 +431,7 @@ public final class ArenaScreen extends ScreenAdapter {
 
     private void runAutoplayChecks() {
         for (String label : script.shots().due(prevScriptTime, scriptTime)) {
-            Pixmap pm = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
-            PixmapIO.writePNG(Gdx.files.local("../shots/" + script.name() + "/" + label + ".png"), pm, 6, true);
-            pm.dispose();
+            FrameCapture.save("../shots/" + script.name() + "/" + label + ".png");
         }
         boolean done = scriptTime >= script.endTime() || (clearedAt >= 0 && scriptTime >= clearedAt + CLEARED_LINGER);
         if (!finished && done) {
