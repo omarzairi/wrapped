@@ -163,9 +163,9 @@ public final class WorldScreen extends ScreenAdapter {
         hero.setRandom(new RandomXS128(77));
         world = new World(catalog, factory, hero, bus, new RandomXS128(1234));
         String art = "world/" + catalog.region().id() + "/";
-        Texture stone = texture(art + "stone_wall.png");
+        Texture stone = regionTexture("stone_wall.png");
         if (stone != null) stone.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
-        terrain = new TerrainRenderer(stone, texture(art + "ledge.png"));
+        terrain = new TerrainRenderer(stone, regionTexture("ledge.png"));
         Texture regionBackdrop = texture(art + "bg_flooded_hall.png");
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
         hud = new Hud(type, null);
