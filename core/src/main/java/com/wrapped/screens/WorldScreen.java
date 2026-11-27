@@ -62,6 +62,7 @@ import com.wrapped.ui.Menu;
 import com.wrapped.WrappedGame;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
+import com.wrapped.render.SandstormFx;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.boss.Boss;
@@ -404,6 +405,7 @@ public final class WorldScreen extends ScreenAdapter {
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (WaterDef w : def.water()) WaterStrip.drawSegment(shapes, w.x(), w.surfaceY(), w.width(), time);
+        SandstormFx.draw(shapes, def.wind(), time);
         if (!waterFx.ready()) drawThrown(h -> WaterStrip.drawBolt(shapes, h));
         shapes.end();
         if (!waterFx.ready()) return;
