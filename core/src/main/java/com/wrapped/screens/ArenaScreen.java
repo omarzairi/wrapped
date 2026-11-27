@@ -66,6 +66,7 @@ import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
+import com.wrapped.WrappedGame;
 import com.wrapped.render.Typography;
 import com.wrapped.render.Typography.Glyph;
 import com.wrapped.render.WaterFx;
@@ -88,6 +89,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final Typography type = new Typography();
     private final EventBus bus = new EventBus();
     private final ArenaFactory factory;
+    private final WrappedGame game;
     private final ArenaTheme theme;
     private final Arena arena;
     private final Hero hero;
@@ -124,6 +126,12 @@ public final class ArenaScreen extends ScreenAdapter {
     private boolean finished;
 
     public ArenaScreen(ArenaFactory factory, String autoplayScriptOrNull) {
+        this(null, factory, autoplayScriptOrNull);
+    }
+
+    /** game, when given, lets ESC leave the arena for the title screen. */
+    public ArenaScreen(WrappedGame game, ArenaFactory factory, String autoplayScriptOrNull) {
+        this.game = game;
         this.factory = factory;
         theme = factory.theme();
         arena = factory.createArena();
@@ -179,6 +187,10 @@ public final class ArenaScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        if (game != null && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            game.showTitle();
+            return;
+        }
         float realDt = script != null ? 1 / 60f : Math.min(delta, GameConfig.MAX_FRAME_DT);
         time += realDt;
         float dt = slowMotion.filter(realDt, hitStop.filter(realDt));

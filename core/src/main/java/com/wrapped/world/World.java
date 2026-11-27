@@ -57,6 +57,11 @@ public final class World {
         this.saver = saver;
     }
 
+    /** Saves the run as it stands (leaving for the title screen). */
+    public void saveNow() {
+        saveRun();
+    }
+
     private void saveRun() {
         saver.accept(ThothRecord.getInstance().save());
     }

@@ -57,6 +57,8 @@ import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
 import com.wrapped.render.Typography;
+import com.wrapped.ui.Menu;
+import com.wrapped.WrappedGame;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SpellRenderer;
@@ -100,6 +102,10 @@ public final class WorldScreen extends ScreenAdapter {
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final Typography type = new Typography();
+    private final WrappedGame game;
+    private final Menu pauseMenu = new Menu(List.of(new Menu.Item("resume", "RESUME", true, null),
+            new Menu.Item("title", "RETURN TO TITLE", true, null)));
+    private boolean paused;
     private final EventBus bus = new EventBus();
     private final RoomCatalog catalog;
     private final Hero hero;
@@ -136,8 +142,9 @@ public final class WorldScreen extends ScreenAdapter {
     private boolean finished;
 
     /** resume is a saved run to continue, or null to start fresh at (room, entry). */
-    public WorldScreen(RoomCatalog catalog, ArenaFactory factory, String room, String entry, RunMemento resume,
+    public WorldScreen(WrappedGame game, RoomCatalog catalog, ArenaFactory factory, String room, String entry, RunMemento resume,
                        String autoplayScriptOrNull) {
+        this.game = game;
         this.catalog = catalog;
         hero = new Hero(bus, Arena.room(VW, VH, List.of(), List.of()), 0);
         hero.setRandom(new RandomXS128(77));
@@ -218,6 +225,56 @@ public final class WorldScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        if (script == null && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) paused = !paused;
+        if (!paused) simulate(delta);
+        boolean overview = script != null && script.overview();
+        lighting.render(cam, lights, soft, batch);
+        viewport.apply();
+        drawScene();
+        if (!overview) {
+            lighting.apply(batch, screenProj);
+            drawAkhDim();
+            drawGlow();
+            drawOverlay();
+            drawFade();
+        }
+        if (paused) drawPause();
+        if (script != null) runAutoplayChecks(overview);
+    }
+
+    /**
+     * The pause menu over the frozen room: RESUME, or RETURN TO TITLE (the run is saved first, so nothing the
+     * prince earned is lost).
+     */
+    private void drawPause() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.UP) || Gdx.input.isKeyJustPressed(Input.Keys.W)) pauseMenu.move(-1);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN) || Gdx.input.isKeyJustPressed(Input.Keys.S)) pauseMenu.move(1);
+        boolean press = Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.J);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        shapes.setProjectionMatrix(screenProj);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.01f, 0.01f, 0.02f, 0.72f);
+        shapes.rect(0, 0, VW, VH);
+        shapes.end();
+        batch.setProjectionMatrix(screenProj);
+        batch.begin();
+        type.framed(batch, type.banner, "PAUSED", Typography.Glyph.ANKH, VW / 2, VH * 0.66f, 0.98f, 0.82f, 0.45f, 1);
+        for (int i = 0; i < pauseMenu.items().size(); i++) {
+            boolean on = i == pauseMenu.selected();
+            type.centered(batch, type.heading, pauseMenu.items().get(i).label(), VW / 2, VH * 0.48f - i * 56,
+                    on ? 0.98f : 0.75f, on ? 0.84f : 0.7f, on ? 0.5f : 0.62f, 1);
+        }
+        batch.end();
+        if (!press) return;
+        String chosen = pauseMenu.press();
+        if ("resume".equals(chosen)) paused = false;
+        else if ("title".equals(chosen)) {
+            world.saveNow();
+            game.showTitle();
+        }
+    }
+
+    private void simulate(float delta) {
         float realDt = script != null ? 1 / 60f : Math.min(delta, GameConfig.MAX_FRAME_DT);
         time += realDt;
         world.update(realDt);
@@ -244,19 +301,6 @@ public final class WorldScreen extends ScreenAdapter {
         heroView.pose(hero, dt);
         updateEffects(dt, realDt);
         buildLights();
-
-        boolean overview = script != null && script.overview();
-        lighting.render(cam, lights, soft, batch);
-        viewport.apply();
-        drawScene();
-        if (!overview) {
-            lighting.apply(batch, screenProj);
-            drawAkhDim();
-            drawGlow();
-            drawOverlay();
-            drawFade();
-        }
-        if (script != null) runAutoplayChecks(overview);
     }
 
     private void readInput(float realDt) {
