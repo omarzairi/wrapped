@@ -62,7 +62,7 @@ public final class RoomLoader {
         for (CheckpointDef c : checkpoints) entries.put(c.entry(), new EntryDef(c.x(), c.y(), 0));
         return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
                 Collections.unmodifiableMap(entries), spawns, props, breakables, pickups, ambush(root.get("ambush")),
-                shrine(root.get("shrine")), boss(root.get("boss")), checkpoints);
+                shrine(root.get("shrine")), boss(root.get("boss")), checkpoints, root.getString("name", null));
     }
 
     private static BossDef boss(JsonValue b) {

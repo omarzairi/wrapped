@@ -1,4 +1,4 @@
-{ "id": "sobek/sobeks_throne", "size": [2400, 720], "backdrop": "arena/test_tomb.png",
+{ "id": "sobek/sobeks_throne", "name": "THE FLOODED THRONE", "size": [2400, 720], "backdrop": "arena/test_tomb.png",
   "solids": [[0, 0, 2400, 110], [0, 700, 2400, 20], [0, 370, 80, 330], [2320, 110, 80, 590]],
   "platforms": [[650, 900, 300], [1500, 1750, 300]],
   "water": [[80, 134, 2240]],

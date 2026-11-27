@@ -1,4 +1,4 @@
-{ "id": "sobek/priests_sanctum", "size": [2560, 720],
+{ "id": "sobek/priests_sanctum", "name": "THE PRIEST'S SANCTUM", "size": [2560, 720],
   "solids": [[0, 0, 2560, 40], [0, 680, 2560, 40], [0, 300, 40, 420], [2520, 300, 40, 420]],
   "platforms": [[640, 940, 230], [1620, 1920, 230]],
   "water": [[40, 58, 2480]],

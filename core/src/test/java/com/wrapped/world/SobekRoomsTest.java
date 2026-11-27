@@ -54,6 +54,16 @@ class SobekRoomsTest {
     }
 
     @Test
+    void everySobekRoomHasAName() {
+        for (String id : catalog.region().rooms()) {
+            String name = catalog.room(id).name();
+            assertNotNull(name, id + " has no area name");
+            assertEquals(name.toUpperCase(java.util.Locale.ROOT), name, "area names are carved in capitals: " + name);
+        }
+        assertEquals("THE FLOODED GALLERY", catalog.room("sobek/flooded_gallery").name());
+    }
+
+    @Test
     void theHallLeadsThroughTheSanctumToTheThrone() {
         assertEquals("sobek/priests_sanctum", exitTo("sobek/hall_of_offerings", "east"));
         assertEquals("sobek/sobeks_throne", exitTo("sobek/priests_sanctum", "east"));

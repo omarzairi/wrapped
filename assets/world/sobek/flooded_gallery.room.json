@@ -1,4 +1,4 @@
-{ "id": "sobek/flooded_gallery", "size": [3840, 720],
+{ "id": "sobek/flooded_gallery", "name": "THE FLOODED GALLERY", "size": [3840, 720],
   "solids": [
     [0, 0, 3480, 60], [3720, 0, 120, 60], [0, 680, 3840, 40], [0, 300, 40, 420], [3800, 60, 40, 660]
   ],

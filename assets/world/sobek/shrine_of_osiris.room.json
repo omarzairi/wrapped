@@ -1,4 +1,4 @@
-{ "id": "sobek/shrine_of_osiris", "size": [1280, 720],
+{ "id": "sobek/shrine_of_osiris", "name": "THE SHRINE OF OSIRIS", "size": [1280, 720],
   "solids": [[0, 0, 1280, 40], [0, 680, 1280, 40], [0, 300, 40, 420], [1240, 300, 40, 420]],
   "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "sobek/well_shaft", "entry": "from_shrine"},
             {"id": "east", "zone": [1236, 40, 144, 260], "to": "sobek/hall_of_offerings", "entry": "west"}],

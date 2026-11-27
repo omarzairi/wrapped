@@ -1,4 +1,4 @@
-{ "id": "sobek/hall_of_offerings", "size": [2560, 720],
+{ "id": "sobek/hall_of_offerings", "name": "THE HALL OF OFFERINGS", "size": [2560, 720],
   "solids": [[0, 0, 2560, 40], [0, 680, 2560, 40], [0, 300, 40, 420], [2520, 300, 40, 420]],
   "platforms": [[800, 1100, 220], [1460, 1760, 220]],
   "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "sobek/shrine_of_osiris", "entry": "east"},
