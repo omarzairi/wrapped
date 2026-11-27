@@ -26,7 +26,7 @@ import com.wrapped.render.Typography.Glyph;
 public final class Hud {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT;
     private static final float BAR_W = 640, BAR_H = 14, BAR_Y = 46;
-    private static final float WAVE_TIME = 1.5f, TITLE_TIME = 2f, RELIC_TIME = 3.2f;
+    private static final float WAVE_TIME = 1.5f, TITLE_TIME = 2f, RELIC_TIME = 3.2f, AREA_TIME = 3.4f;
     private static final float NAME_GAP = 34, NAME_Y = BAR_Y + BAR_H + 36;
     private static final float SUN_Y = VH - 48, SUN_RADIUS = 22;
 
@@ -35,7 +35,8 @@ public final class Hud {
     private String epithet;
     private final float[] widths = new float[2];
     private String waveText = "", titleName = "", relicText = "", bannerTitle = "";
-    private float waveTimer, titleTimer, relicTimer, chipHp = -1, time, lastDt;
+    private float waveTimer, titleTimer, relicTimer, areaTimer, chipHp = -1, time, lastDt;
+    private String areaName = "";
 
     /** epithet is the boss's title from the gate's theme ("THE DROWNED JAW"), or null; a boss's own title wins. */
     public Hud(Typography type, String epithet) {
@@ -64,6 +65,12 @@ public final class Hud {
         });
     }
 
+    /** Carves the name of the area the prince just entered across the top of the screen, for a few seconds. */
+    public void areaCard(String name) {
+        areaName = name;
+        areaTimer = AREA_TIME;
+    }
+
     /** A short centred banner (title over a line of text), as for a relic, a rest or a shard. */
     private void banner(String title, String text) {
         bannerTitle = title;
@@ -77,6 +84,7 @@ public final class Hud {
         waveTimer = Math.max(0, waveTimer - realDt);
         titleTimer = Math.max(0, titleTimer - realDt);
         relicTimer = Math.max(0, relicTimer - realDt);
+        areaTimer = Math.max(0, areaTimer - realDt);
     }
 
     /** Both renderers must already use a screen-space projection. */
@@ -120,6 +128,11 @@ public final class Hud {
             type.framed(batch, type.banner, waveText, Glyph.SCARAB, VW / 2, VH * 0.74f, 0.97f, 0.8f, 0.45f, fade(waveTimer, WAVE_TIME));
         }
         if (titleTimer > 0) drawTitleCard(batch, fade(titleTimer, TITLE_TIME));
+        if (areaTimer > 0 && titleTimer <= 0) {
+            float a = fade(areaTimer, AREA_TIME) * 0.95f, w = type.width(type.banner, areaName) + 160;
+            type.framed(batch, type.banner, areaName, Glyph.SCARAB, VW / 2, VH - 118, 0.96f, 0.82f, 0.5f, a);
+            type.rule(batch, (VW - w) / 2, VH - 178, w, 1.5f, 0.85f, 0.66f, 0.3f, 0.7f * a);
+        }
         if (relicTimer > 0) {
             float a = fade(relicTimer, RELIC_TIME), y = VH * 0.34f;
             type.framed(batch, type.banner, bannerTitle, Glyph.ANKH, VW / 2, y, 0.98f, 0.8f, 0.42f, a);

@@ -108,6 +108,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final Menu pauseMenu = new Menu(List.of(new Menu.Item("resume", "RESUME", true, null),
             new Menu.Item("title", "RETURN TO TITLE", true, null)));
     private boolean paused;
+    private String namedRoom;
     private final EventBus bus = new EventBus();
     private final RoomCatalog catalog;
     private final Hero hero;
@@ -223,6 +224,8 @@ public final class WorldScreen extends ScreenAdapter {
         particles.clear();
         particles.seedMotes((int) (def.width() * def.height() / 30000), 0, def.width(), 0, def.height());
         heroView.resetTrails();
+        if (def.name() != null && !def.id().equals(namedRoom)) hud.areaCard(def.name());
+        namedRoom = def.id();
     }
 
     @Override
