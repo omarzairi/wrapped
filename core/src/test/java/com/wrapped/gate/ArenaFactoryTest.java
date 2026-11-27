@@ -9,6 +9,7 @@ import com.wrapped.enemy.ReedLurker;
 import com.wrapped.enemy.Scarab;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.BaseHeroStats;
+import com.wrapped.hero.stats.FeatherOfChaos;
 import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.world.Arena;
 import org.junit.jupiter.api.Test;
@@ -118,5 +119,21 @@ class ArenaFactoryTest {
         assertEquals(2, count(waves.get(0), DummyEnemy.class));
         assertEquals(false, factory.theme().water());
         assertNull(factory.theme().bossRig(), "no boss, so no boss puppet to load");
+    }
+
+    @Test
+    void sethFactoryMakesItsFamily() {
+        ArenaFactory factory = new SethArenaFactory();
+        assertEquals("SETH", factory.gateName());
+        assertEquals("seth", factory.bossType());
+        assertEquals(FeatherOfChaos.ID, factory.relicId());
+        assertTrue(factory.relic().apply(new BaseHeroStats()).hasRelic(FeatherOfChaos.ID));
+        assertEquals(false, factory.theme().water(), "a desert has no black water");
+        assertEquals("LORD OF THE RED STORM", factory.theme().bossEpithet());
+        assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve(factory.theme().backdrop())), factory.theme().backdrop());
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> factory.createMinion("scarab", factory.createArena(), 0, 0, rng));
+        assertTrue(e.getMessage().contains("SETH") && e.getMessage().contains("scarab"), "Sobek's minions never come out of Seth's family: " + e.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> factory.createRoomBoss("sobek", new EventBus(), rng, factory.createArena(), 900, 110));
     }
 }
