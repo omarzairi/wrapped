@@ -7,6 +7,7 @@ import com.wrapped.debug.AutoplayScript;
 import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.CaptureScreen;
 import com.wrapped.debug.PuppetPreviewScreen;
+import com.wrapped.gate.AnubisArenaFactory;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SethArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
@@ -127,7 +128,8 @@ public class WrappedGame extends Game {
             case "training" -> new TrainingArenaFactory();
             case "sobek" -> new SobekArenaFactory();
             case "seth" -> new SethArenaFactory();
-            default -> throw new IllegalArgumentException("unknown gate '" + gate + "' (try training, sobek or seth)");
+            case "anubis" -> new AnubisArenaFactory();
+            default -> throw new IllegalArgumentException("unknown gate '" + gate + "' (try training, sobek, seth or anubis)");
         };
     }
 
