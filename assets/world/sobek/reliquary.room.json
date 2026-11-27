@@ -4,4 +4,5 @@
   "exits": [{"id": "east", "zone": [1236, 40, 144, 260], "to": "sobek/well_shaft", "entry": "from_reliquary"}],
   "entries": {"east": {"at": [1100, 40]}},
   "pickups": [{"id": "sobek_shard", "type": "ankh_shard", "at": [640, 200]}],
-  "props": [{"art": "brazier", "at": [300, 40]}, {"art": "brazier", "at": [980, 40]}] }
+  "props": [{"art": "chest", "at": [250, 40]}, {"art": "gold", "at": [345, 40]}, {"art": "jar", "at": [1000, 40]}, {"art": "vase", "at": [1120, 40]},
+            {"art": "brazier", "at": [300, 40]}, {"art": "brazier", "at": [980, 40]}] }

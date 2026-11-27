@@ -8,5 +8,6 @@
   "exits": [{"id": "east", "zone": [2516, 40, 144, 260], "to": "sobek/flooded_gallery", "entry": "west"}],
   "entries": {"start": {"at": [200, 1080]}, "east": {"at": [2400, 40]}},
   "spawns": [{"type": "scarab", "at": [1100, 1050]}, {"type": "scarab", "at": [1750, 800]}],
-  "props": [{"art": "torch", "at": [320, 1250]}, {"art": "torch", "at": [1140, 950]}, {"art": "torch", "at": [1860, 650]},
+  "props": [{"art": "column", "at": [300, 1080]}, {"art": "vase", "at": [780, 920]}, {"art": "jar", "at": [1140, 760]}, {"art": "statue_priest", "at": [1500, 600]}, {"art": "ruin_pillar", "at": [1860, 440]}, {"art": "gold", "at": [2400, 40]},
+            {"art": "torch", "at": [320, 1250]}, {"art": "torch", "at": [1140, 950]}, {"art": "torch", "at": [1860, 650]},
             {"art": "torch", "at": [2400, 420]}] }
