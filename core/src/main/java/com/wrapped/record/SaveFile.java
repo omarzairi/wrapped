@@ -30,6 +30,15 @@ public final class SaveFile {
     }
 
     /** The saved snapshot, or empty when there is none or it cannot be read: a broken save starts a fresh run. */
+    /** Forgets the saved journey; true when there was one to delete. A file that cannot be deleted reports false. */
+    public boolean delete() {
+        try {
+            return Files.deleteIfExists(file);
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     public Optional<RunMemento> read() {
         if (!Files.isRegularFile(file)) return Optional.empty();
         try {

@@ -1,4 +1,4 @@
-{ "id": "sobek/well_shaft", "size": [1280, 2160],
+{ "id": "sobek/well_shaft", "name": "THE WELL OF GOLDEN LIGHT", "size": [1280, 2160],
   "solids": [
     [0, 0, 1280, 40], [0, 0, 40, 1125], [0, 1400, 40, 760], [1240, 300, 40, 1860], [0, 2120, 540, 40], [740, 2120, 540, 40]
   ],
@@ -13,5 +13,7 @@
             {"id": "east", "zone": [1236, 40, 144, 260], "to": "sobek/shrine_of_osiris", "entry": "west"}],
   "entries": {"top": {"at": [640, 1980]}, "from_reliquary": {"at": [180, 1125]}, "from_shrine": {"at": [1100, 40]}},
   "spawns": [{"type": "scarab", "at": [300, 1500]}, {"type": "scarab", "at": [1000, 1000]}, {"type": "scarab", "at": [600, 500]}],
-  "props": [{"art": "torch", "at": [100, 1650]}, {"art": "torch", "at": [1180, 1150]}, {"art": "torch", "at": [100, 650]}] }
+  "checkpoints": [{"id": "shaft_floor", "at": [400, 40]}],
+  "props": [{"art": "reeds", "at": [200, 40]}, {"art": "brazier_blue", "at": [640, 40]}, {"art": "jar", "at": [1000, 40]},
+            {"art": "torch", "at": [100, 1650]}, {"art": "torch", "at": [1180, 1150]}, {"art": "torch", "at": [100, 650]}] }
 

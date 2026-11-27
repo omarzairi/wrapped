@@ -112,6 +112,10 @@ public final class Events {
         }
     }
 
+    /** The prince touched a checkpoint obelisk: death now brings him back here. */
+    public record CheckpointReached(String room, String id) implements GameEvent {
+    }
+
     /** A room's boss has fallen for good: its doors are open and it will not come back this run. */
     public record BossRoomCleared(String room) implements GameEvent {
     }

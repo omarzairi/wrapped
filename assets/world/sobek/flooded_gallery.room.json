@@ -1,4 +1,4 @@
-{ "id": "sobek/flooded_gallery", "size": [3840, 720],
+{ "id": "sobek/flooded_gallery", "name": "THE FLOODED GALLERY", "size": [3840, 720],
   "solids": [
     [0, 0, 3480, 60], [3720, 0, 120, 60], [0, 680, 3840, 40], [0, 300, 40, 420], [3800, 60, 40, 660]
   ],
@@ -12,5 +12,7 @@
   "spawns": [{"type": "hatchling", "at": [1200, 60]}, {"type": "hatchling", "at": [2900, 60]},
              {"type": "scarab", "at": [1600, 420]}, {"type": "scarab", "at": [2500, 450]},
              {"type": "lurker", "at": [2050, 78]}],
-  "props": [{"art": "brazier", "at": [500, 60]}, {"art": "brazier", "at": [3200, 60]},
+  "checkpoints": [{"id": "gallery_mid", "at": [1900, 60]}],
+  "props": [{"art": "reeds", "at": [300, 60]}, {"art": "column", "at": [620, 60]}, {"art": "lilies", "at": [900, 66]}, {"art": "statue_priest", "at": [1640, 60]}, {"art": "lilies", "at": [2300, 66]}, {"art": "reeds", "at": [2820, 60]}, {"art": "column", "at": [3020, 60]},
+            {"art": "brazier", "at": [500, 60]}, {"art": "brazier", "at": [3200, 60]},
             {"art": "torch", "at": [1300, 450]}, {"art": "torch", "at": [2200, 450]}] }

@@ -1,7 +1,8 @@
-{ "id": "sobek/shrine_of_osiris", "size": [1280, 720],
+{ "id": "sobek/shrine_of_osiris", "name": "THE SHRINE OF OSIRIS", "size": [1280, 720],
   "solids": [[0, 0, 1280, 40], [0, 680, 1280, 40], [0, 300, 40, 420], [1240, 300, 40, 420]],
   "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "sobek/well_shaft", "entry": "from_shrine"},
             {"id": "east", "zone": [1236, 40, 144, 260], "to": "sobek/hall_of_offerings", "entry": "west"}],
   "entries": {"west": {"at": [130, 40]}, "east": {"at": [1150, 40]}, "shrine": {"at": [760, 40]}},
   "shrine": {"at": [640, 40], "entry": "shrine"},
-  "props": [{"art": "torch", "at": [380, 360]}, {"art": "torch", "at": [900, 360]}] }
+  "props": [{"art": "palm", "at": [250, 40]}, {"art": "vase", "at": [460, 40]}, {"art": "jar", "at": [840, 40]}, {"art": "lantern", "at": [1010, 520]},
+            {"art": "torch", "at": [380, 360]}, {"art": "torch", "at": [900, 360]}] }

@@ -1,4 +1,4 @@
-{ "id": "sobek/tomb_stair", "size": [2560, 1440],
+{ "id": "sobek/tomb_stair", "name": "THE SUNKEN STAIR", "size": [2560, 1440],
   "solids": [
     [0, 0, 2560, 40], [0, 1400, 2560, 40], [0, 0, 40, 1440], [2520, 300, 40, 1140],
     [40, 40, 560, 1040], [600, 40, 360, 880], [960, 40, 360, 720],
@@ -8,5 +8,7 @@
   "exits": [{"id": "east", "zone": [2516, 40, 144, 260], "to": "sobek/flooded_gallery", "entry": "west"}],
   "entries": {"start": {"at": [200, 1080]}, "east": {"at": [2400, 40]}},
   "spawns": [{"type": "scarab", "at": [1100, 1050]}, {"type": "scarab", "at": [1750, 800]}],
-  "props": [{"art": "torch", "at": [320, 1250]}, {"art": "torch", "at": [1140, 950]}, {"art": "torch", "at": [1860, 650]},
+  "checkpoints": [{"id": "stair_mid", "at": [1500, 600]}],
+  "props": [{"art": "column", "at": [300, 1080]}, {"art": "vase", "at": [780, 920]}, {"art": "jar", "at": [1140, 760]}, {"art": "statue_priest", "at": [1500, 600]}, {"art": "ruin_pillar", "at": [1860, 440]}, {"art": "gold", "at": [2400, 40]},
+            {"art": "torch", "at": [320, 1250]}, {"art": "torch", "at": [1140, 950]}, {"art": "torch", "at": [1860, 650]},
             {"art": "torch", "at": [2400, 420]}] }

@@ -83,6 +83,11 @@ public final class ThothRecord {
     }
 
     /** Memento originator: packs the run into a snapshot nobody else can change. */
+    /** Starts a journey from nothing: no relics, shards, beaten rooms, deaths or rest point (the menus call this). */
+    public void beginNewJourney() {
+        restore(RunMemento.fromJson("{}"));
+    }
+
     public RunMemento save() {
         return new RunMemento(List.copyOf(relics), List.copyOf(shards), List.copyOf(done), deaths, playTimeSeconds, restPoint);
     }

@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.math.Vector2;
@@ -57,6 +58,8 @@ import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
 import com.wrapped.render.Typography;
+import com.wrapped.ui.Menu;
+import com.wrapped.WrappedGame;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SpellRenderer;
@@ -68,6 +71,7 @@ import com.wrapped.render.WaterFx;
 import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Ambush;
 import com.wrapped.world.BossFight;
+import com.wrapped.world.CheckpointDef;
 import com.wrapped.world.Arena;
 import com.wrapped.world.BreakableDef;
 import com.wrapped.world.BreakableWall;
@@ -92,7 +96,7 @@ public final class WorldScreen extends ScreenAdapter {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT, RESPAWN_DELAY = 1.2f;
     /** The save file, next to the game's assets. */
     public static final String SAVE_FILE = "wrapped-save.json";
-    private static final float SHRINE_HEIGHT = 230;
+    private static final float SHRINE_HEIGHT = 230, OBELISK_HEIGHT = 170;
 
     private final OrthographicCamera cam = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(VW, VH, cam);
@@ -100,6 +104,11 @@ public final class WorldScreen extends ScreenAdapter {
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final Typography type = new Typography();
+    private final WrappedGame game;
+    private final Menu pauseMenu = new Menu(List.of(new Menu.Item("resume", "RESUME", true, null),
+            new Menu.Item("title", "RETURN TO TITLE", true, null)));
+    private boolean paused;
+    private String namedRoom;
     private final EventBus bus = new EventBus();
     private final RoomCatalog catalog;
     private final Hero hero;
@@ -136,8 +145,9 @@ public final class WorldScreen extends ScreenAdapter {
     private boolean finished;
 
     /** resume is a saved run to continue, or null to start fresh at (room, entry). */
-    public WorldScreen(RoomCatalog catalog, ArenaFactory factory, String room, String entry, RunMemento resume,
+    public WorldScreen(WrappedGame game, RoomCatalog catalog, ArenaFactory factory, String room, String entry, RunMemento resume,
                        String autoplayScriptOrNull) {
+        this.game = game;
         this.catalog = catalog;
         hero = new Hero(bus, Arena.room(VW, VH, List.of(), List.of()), 0);
         hero.setRandom(new RandomXS128(77));
@@ -214,10 +224,62 @@ public final class WorldScreen extends ScreenAdapter {
         particles.clear();
         particles.seedMotes((int) (def.width() * def.height() / 30000), 0, def.width(), 0, def.height());
         heroView.resetTrails();
+        if (def.name() != null && !def.id().equals(namedRoom)) hud.areaCard(def.name());
+        namedRoom = def.id();
     }
 
     @Override
     public void render(float delta) {
+        if (script == null && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) paused = !paused;
+        if (!paused) simulate(delta);
+        boolean overview = script != null && script.overview();
+        lighting.render(cam, lights, soft, batch);
+        viewport.apply();
+        drawScene();
+        if (!overview) {
+            lighting.apply(batch, screenProj);
+            drawAkhDim();
+            drawGlow();
+            drawOverlay();
+            drawFade();
+        }
+        if (paused) drawPause();
+        if (script != null) runAutoplayChecks(overview);
+    }
+
+    /**
+     * The pause menu over the frozen room: RESUME, or RETURN TO TITLE (the run is saved first, so nothing the
+     * prince earned is lost).
+     */
+    private void drawPause() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.UP) || Gdx.input.isKeyJustPressed(Input.Keys.W)) pauseMenu.move(-1);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN) || Gdx.input.isKeyJustPressed(Input.Keys.S)) pauseMenu.move(1);
+        boolean press = Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.J);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        shapes.setProjectionMatrix(screenProj);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.01f, 0.01f, 0.02f, 0.72f);
+        shapes.rect(0, 0, VW, VH);
+        shapes.end();
+        batch.setProjectionMatrix(screenProj);
+        batch.begin();
+        type.framed(batch, type.banner, "PAUSED", Typography.Glyph.ANKH, VW / 2, VH * 0.66f, 0.98f, 0.82f, 0.45f, 1);
+        for (int i = 0; i < pauseMenu.items().size(); i++) {
+            boolean on = i == pauseMenu.selected();
+            type.centered(batch, type.heading, pauseMenu.items().get(i).label(), VW / 2, VH * 0.48f - i * 56,
+                    on ? 0.98f : 0.75f, on ? 0.84f : 0.7f, on ? 0.5f : 0.62f, 1);
+        }
+        batch.end();
+        if (!press) return;
+        String chosen = pauseMenu.press();
+        if ("resume".equals(chosen)) paused = false;
+        else if ("title".equals(chosen)) {
+            world.saveNow();
+            game.showTitle();
+        }
+    }
+
+    private void simulate(float delta) {
         float realDt = script != null ? 1 / 60f : Math.min(delta, GameConfig.MAX_FRAME_DT);
         time += realDt;
         world.update(realDt);
@@ -244,19 +306,6 @@ public final class WorldScreen extends ScreenAdapter {
         heroView.pose(hero, dt);
         updateEffects(dt, realDt);
         buildLights();
-
-        boolean overview = script != null && script.overview();
-        lighting.render(cam, lights, soft, batch);
-        viewport.apply();
-        drawScene();
-        if (!overview) {
-            lighting.apply(batch, screenProj);
-            drawAkhDim();
-            drawGlow();
-            drawOverlay();
-            drawFade();
-        }
-        if (script != null) runAutoplayChecks(overview);
     }
 
     private void readInput(float realDt) {
@@ -278,7 +327,7 @@ public final class WorldScreen extends ScreenAdapter {
         fireAccumulator += dt * 60;
         while (fireAccumulator >= 1) {
             fireAccumulator--;
-            for (PropDef p : room().props()) particles.fire(p.x(), PropRenderer.fireY(p));
+            for (PropDef p : room().props()) if (PropRenderer.burns(p)) particles.fire(p.x(), PropRenderer.fireY(p));
         }
         particles.update(dt, hero.arena().groundBelow(hero.body().x, hero.body().y + 1));
         arcs.update(dt);
@@ -306,8 +355,12 @@ public final class WorldScreen extends ScreenAdapter {
             if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, 0.4f, 1f, 0.92f, 0.7f));
         }
         bossView.addLights(lights);
+        for (CheckpointDef c : room().checkpoints()) {
+            boolean lit = ThothRecord.getInstance().isDone(room().id() + "#" + c.entry());
+            lights.add(c.x(), c.y() + 120, lit ? 260 : 120, 0.4f, 1f, 0.92f, lit ? 0.9f : 0.25f);
+        }
         List<PropDef> props = room().props();
-        for (int i = 0; i < props.size(); i++) PropRenderer.addLight(lights, props.get(i), time, i);
+        for (int i = 0; i < props.size(); i++) if (PropRenderer.burns(props.get(i))) PropRenderer.addLight(lights, props.get(i), time, i);
         lighting.contribute(lights);
     }
 
@@ -374,6 +427,7 @@ public final class WorldScreen extends ScreenAdapter {
     private void drawFixtures(RoomDef def) {
         String art = "world/" + catalog.region().id() + "/";
         Texture shrine = texture(art + "shrine.png"), wall = texture(art + "cracked_wall.png"), door = texture(art + "door.png");
+        for (PropDef p : def.props()) PropRenderer.drawDecor(batch, this::texture, art + "props/", p);
         if (shrine != null && def.shrine() != null) {
             float h = SHRINE_HEIGHT, w = h * shrine.getWidth() / shrine.getHeight();
             batch.draw(shrine, def.shrine().x() - w / 2, def.shrine().y(), w, h);
@@ -390,6 +444,15 @@ public final class WorldScreen extends ScreenAdapter {
         if (door != null && ambush != null && ambush.fighting()) {
             for (Solid d : ambush.def().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());
         }
+        Texture obelisk = texture(art + "props/obelisk.png");
+        for (CheckpointDef c : def.checkpoints()) {
+            if (obelisk == null) break;
+            boolean lit = ThothRecord.getInstance().isDone(def.id() + "#" + c.entry());
+            float h = OBELISK_HEIGHT, w = h * obelisk.getWidth() / obelisk.getHeight(), glow = lit ? 0.85f + 0.15f * MathUtils.sin(time * 2.5f) : 0.45f;
+            batch.setColor(lit ? glow : 0.5f, lit ? 1f : 0.5f, lit ? 0.95f : 0.55f, 1);
+            batch.draw(obelisk, c.x() - w / 2, c.y(), w, h);
+        }
+        batch.setColor(Color.WHITE);
         BossFight fight = world.stage().bossFight();
         if (door != null && fight != null && !fight.over()) {
             for (Solid d : def.boss().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());
@@ -495,6 +558,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.dispose();
         shapes.dispose();
         type.dispose();
+        hud.dispose();
         rigAssets.dispose();
         lighting.dispose();
         soft.dispose();

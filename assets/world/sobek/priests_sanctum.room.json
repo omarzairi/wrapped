@@ -1,4 +1,4 @@
-{ "id": "sobek/priests_sanctum", "size": [2560, 720],
+{ "id": "sobek/priests_sanctum", "name": "THE PRIEST'S SANCTUM", "size": [2560, 720],
   "solids": [[0, 0, 2560, 40], [0, 680, 2560, 40], [0, 300, 40, 420], [2520, 300, 40, 420]],
   "platforms": [[640, 940, 230], [1620, 1920, 230]],
   "water": [[40, 58, 2480]],
@@ -6,5 +6,6 @@
             {"id": "east", "zone": [2516, 40, 144, 260], "to": "sobek/sobeks_throne", "entry": "west"}],
   "entries": {"west": {"at": [130, 40]}, "east": {"at": [2430, 40]}},
   "boss": {"type": "priest", "at": [1700, 40], "doors": [[60, 40, 40, 640], [2460, 40, 40, 640]]},
-  "props": [{"art": "brazier", "at": [420, 40]}, {"art": "brazier", "at": [2140, 40]},
+  "props": [{"art": "reeds", "at": [250, 40]}, {"art": "lilies", "at": [520, 44]}, {"art": "brazier_blue", "at": [900, 40]}, {"art": "statue_priest", "at": [1180, 40]}, {"art": "lilies", "at": [1480, 44]}, {"art": "arch", "at": [1700, 40]}, {"art": "lilies", "at": [2120, 44]}, {"art": "reeds", "at": [2300, 40]},
+            {"art": "brazier", "at": [420, 40]}, {"art": "brazier", "at": [2140, 40]},
             {"art": "torch", "at": [1280, 470]}, {"art": "torch", "at": [780, 470]}, {"art": "torch", "at": [1770, 470]}] }

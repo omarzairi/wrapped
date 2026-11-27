@@ -1,4 +1,4 @@
-{ "id": "sobek/hall_of_offerings", "size": [2560, 720],
+{ "id": "sobek/hall_of_offerings", "name": "THE HALL OF OFFERINGS", "size": [2560, 720],
   "solids": [[0, 0, 2560, 40], [0, 680, 2560, 40], [0, 300, 40, 420], [2520, 300, 40, 420]],
   "platforms": [[800, 1100, 220], [1460, 1760, 220]],
   "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "sobek/shrine_of_osiris", "entry": "east"},
@@ -8,4 +8,6 @@
              "waves": [[{"type": "scarab", "at": [1600, 400]}, {"type": "scarab", "at": [1800, 450]}],
                        [{"type": "hatchling", "at": [2200, 40]}, {"type": "hatchling", "at": [500, 40]}, {"type": "scarab", "at": [1200, 420]}],
                        [{"type": "hatchling", "at": [2300, 40]}, {"type": "hatchling", "at": [2100, 40]}, {"type": "hatchling", "at": [400, 40]}]]},
-  "props": [{"art": "brazier", "at": [600, 40]}, {"art": "brazier", "at": [1960, 40]}, {"art": "torch", "at": [1280, 420]}] }
+  "checkpoints": [{"id": "hall_east", "at": [2250, 40]}],
+  "props": [{"art": "statue_priest", "at": [320, 40]}, {"art": "vase", "at": [720, 40]}, {"art": "column", "at": [1000, 40]}, {"art": "jar", "at": [1120, 40]}, {"art": "banner", "at": [1280, 300]}, {"art": "chest", "at": [1640, 40]}, {"art": "gold", "at": [1730, 40]}, {"art": "column", "at": [1900, 40]}, {"art": "brazier_blue", "at": [2120, 40]},
+            {"art": "brazier", "at": [600, 40]}, {"art": "brazier", "at": [1960, 40]}, {"art": "torch", "at": [1280, 420]}] }

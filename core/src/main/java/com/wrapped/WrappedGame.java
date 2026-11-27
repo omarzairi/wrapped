@@ -2,27 +2,39 @@ package com.wrapped;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
 import com.wrapped.debug.AutoplayScript;
 import com.wrapped.debug.AutoplayScripts;
+import com.wrapped.debug.CaptureScreen;
 import com.wrapped.debug.PuppetPreviewScreen;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.gate.TrainingArenaFactory;
 import com.wrapped.record.RunMemento;
 import com.wrapped.record.SaveFile;
+import com.wrapped.record.ThothRecord;
 import com.wrapped.screens.ArenaScreen;
+import com.wrapped.screens.LevelsScreen;
+import com.wrapped.screens.TitleScreen;
 import com.wrapped.screens.WorldScreen;
 import com.wrapped.world.RoomCatalog;
 
+import java.util.Optional;
+
 /**
- * Starts in the Sobek region's world. {@code -Pgate=training|sobek} opens a single-room arena instead, and
- * {@code -Proom=sobek/well_shaft} jumps straight into a room (demo mode), and {@code -Ppreview=minions} saves
- * close-ups of the minion puppets.
+ * Opens on the title screen and switches between it, the levels screen, the world and the arenas. Debug flags skip
+ * the menus: {@code -Pautoplay=...}, {@code -Pgate=training|sobek} (a single arena), {@code -Proom=sobek/well_shaft}
+ * (straight into a room) and {@code -Ppreview=minions} (puppet close-ups).
  */
 public class WrappedGame extends Game {
     @Override
     public void create() {
-        if (System.getProperty("wrapped.preview") != null) {
+        String preview = System.getProperty("wrapped.preview");
+        if ("title".equals(preview) || "levels".equals(preview)) {
+            setScreen(new CaptureScreen("title".equals(preview) ? new TitleScreen(this) : new LevelsScreen(this), preview));
+            return;
+        }
+        if (preview != null) {
             setScreen(new PuppetPreviewScreen());
             return;
         }
@@ -33,13 +45,61 @@ public class WrappedGame extends Game {
             setScreen(new ArenaScreen(factoryFor(gate), autoplay));
             return;
         }
-        RoomCatalog catalog = regionCatalog("sobek").requireValid(factoryFor("sobek"));
-        String start = catalog.region().startRoom();
-        String room = System.getProperty("wrapped.room", script != null && script.room() != null ? script.room() : start);
-        String entry = room.equals(start) ? catalog.region().startEntry() : catalog.room(room).firstEntry();
-        boolean fresh = autoplay != null || System.getProperty("wrapped.room") != null;
-        RunMemento resume = fresh ? null : new SaveFile(Gdx.files.local(WorldScreen.SAVE_FILE).file().toPath()).read().orElse(null);
-        setScreen(new WorldScreen(catalog, factoryFor("sobek"), room, entry, resume, autoplay));
+        String room = System.getProperty("wrapped.room", script != null ? script.room() : null);
+        if (room != null) {
+            RoomCatalog catalog = sobekRegion();
+            String entry = room.equals(catalog.region().startRoom()) ? catalog.region().startEntry() : catalog.room(room).firstEntry();
+            setScreen(new WorldScreen(this, catalog, factoryFor("sobek"), room, entry, null, autoplay));
+            return;
+        }
+        showTitle();
+    }
+
+    /** The home screen. */
+    public void showTitle() {
+        switchTo(new TitleScreen(this));
+    }
+
+    public void showLevels() {
+        savedRun().ifPresentOrElse(ThothRecord.getInstance()::restore, ThothRecord.getInstance()::beginNewJourney);
+        switchTo(new LevelsScreen(this));
+    }
+
+    /** The saved journey, if there is one that can be read. */
+    public Optional<RunMemento> savedRun() {
+        return saveFile().read();
+    }
+
+    /** Into the Sobek region: continuing the saved journey, or from its first room when resume is null. */
+    public void startWorld(RunMemento resume) {
+        if (resume == null) ThothRecord.getInstance().beginNewJourney();
+        RoomCatalog catalog = sobekRegion();
+        switchTo(new WorldScreen(this, catalog, factoryFor("sobek"), catalog.region().startRoom(), catalog.region().startEntry(), resume, null));
+    }
+
+    /** Starts over: the old save is deleted first, so a new journey never inherits the old one's record. */
+    public void startNewJourney() {
+        saveFile().delete();
+        startWorld(null);
+    }
+
+    /** One of the single-room arenas (the Gate of Sobek, the Training Hall). */
+    public void startGate(String gate) {
+        switchTo(new ArenaScreen(this, factoryFor(gate), null));
+    }
+
+    private void switchTo(Screen next) {
+        Screen previous = getScreen();
+        setScreen(next);
+        if (previous != null) previous.dispose();
+    }
+
+    private static SaveFile saveFile() {
+        return new SaveFile(Gdx.files.local(WorldScreen.SAVE_FILE).file().toPath());
+    }
+
+    private static RoomCatalog sobekRegion() {
+        return regionCatalog("sobek").requireValid(factoryFor("sobek"));
     }
 
     /** Picks the region family by name: the only place that knows the concrete factories. */
