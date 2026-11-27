@@ -14,7 +14,7 @@ public final class JackalBeast implements Enemy {
     private enum Mode { RUN, CROUCH, LEAP, REST }
 
     private static final int MAX_HP = 3;
-    private static final float WIDTH = 96, HEIGHT = 60, SPEED = 260, EDGE_PROBE = WIDTH / 2 + 4, ARRIVE_RADIUS = 10;
+    private static final float WIDTH = 120, HEIGHT = 95, SPEED = 260, EDGE_PROBE = WIDTH / 2 + 4, ARRIVE_RADIUS = 10;
     private static final float POUNCE_REACH_X = 380, POUNCE_REACH_Y = 200, CROUCH_TIME = 0.4f, REST_TIME = 0.45f, POUNCE_COOLDOWN = 1.6f;
     private static final float LEAP_VX = 640, LEAP_VY = 620, GRAVITY = 2000;
     private static final float FLASH_TIME = 0.1f, KNOCK_SPEED = 300, KNOCK_DECAY = 8;

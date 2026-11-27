@@ -13,7 +13,7 @@ import com.wrapped.world.Arena;
  */
 public final class SandWraith implements Enemy {
     private static final int MAX_HP = 2, ORB_DAMAGE = 1;
-    private static final float WIDTH = 70, HEIGHT = 110, HOVER_GAP = 260, HOVER_HEIGHT = 50, MARGIN = 60;
+    private static final float WIDTH = 80, HEIGHT = 130, HOVER_GAP = 260, HOVER_HEIGHT = 50, MARGIN = 60;
     private static final float DRIFT_SPEED = 170, SLIP_SPEED = 700, BOB = 10, BOB_HZ = 2.4f, MAX_START_DELAY = 0.4f;
     private static final float WIND_UP_AT = 0.8f, THROW_AT = 1.3f, VISIBLE = 2.4f, FADE = 0.35f, HIDDEN = 0.9f;
     private static final float CYCLE = VISIBLE + FADE + HIDDEN + FADE;
