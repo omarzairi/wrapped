@@ -62,6 +62,7 @@ import com.wrapped.WrappedGame;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SandstormFx;
+import com.wrapped.render.ScalesRenderer;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.boss.Boss;
@@ -404,6 +405,7 @@ public final class WorldScreen extends ScreenAdapter {
         shapes.setProjectionMatrix(cam.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         terrain.drawShapes(shapes, arena, left, bottom, viewW, viewH);
+        ScalesRenderer.draw(shapes, world.stage().scales());
         for (PropDef p : def.props()) PropRenderer.draw(shapes, p);
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
