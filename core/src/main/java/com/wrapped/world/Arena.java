@@ -13,6 +13,7 @@ import java.util.List;
 public final class Arena {
     private final float width, height, floorY, minX, maxX, ceilingY;
     private final List<Platform> platforms;
+    private List<Platform> allPlatforms;
     private final List<Solid> solids;
 
     /** An arena open above (no ceiling). */
@@ -34,6 +35,7 @@ public final class Arena {
         this.maxX = maxX;
         this.ceilingY = ceilingY;
         this.platforms = List.copyOf(platforms);
+        this.allPlatforms = this.platforms;
         this.solids = new ArrayList<>(solids);
     }
 
@@ -68,8 +70,16 @@ public final class Arena {
         return ceilingY;
     }
 
+    /** The fixed platforms and, after them, any moving ones (scale pans) as they stand this frame. */
     public List<Platform> platforms() {
-        return platforms;
+        return allPlatforms;
+    }
+
+    /** Replaces the moving platforms (the pans of a room's scales) with where they stand now. */
+    public void setMovingPlatforms(List<Platform> moving) {
+        List<Platform> all = new ArrayList<>(platforms);
+        all.addAll(moving);
+        allPlatforms = List.copyOf(all);
     }
 
     public List<Solid> solids() {

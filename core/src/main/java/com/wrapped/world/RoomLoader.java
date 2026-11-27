@@ -66,7 +66,14 @@ public final class RoomLoader {
         });
         return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
                 Collections.unmodifiableMap(entries), spawns, props, breakables, pickups, ambush(root.get("ambush")),
-                shrine(root.get("shrine")), boss(root.get("boss")), checkpoints, root.getString("name", null), wind);
+                shrine(root.get("shrine")), boss(root.get("boss")), checkpoints, root.getString("name", null), wind, scales(root));
+    }
+
+    private static List<ScalesDef> scales(JsonValue root) {
+        return list(root, "scales", v -> {
+            float[] l = v.get("left").asFloatArray(), r = v.get("right").asFloatArray();
+            return new ScalesDef(l[0], l[1], l[2], r[0], r[1], r[2], v.getFloat("travel"));
+        });
     }
 
     private static BossDef boss(JsonValue b) {

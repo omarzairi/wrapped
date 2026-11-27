@@ -22,6 +22,7 @@ public final class RoomStage {
     private static final float PICKUP_RADIUS = 60, HERO_CENTRE = 75;
 
     private final RoomDef def;
+    private final List<Scales> scales = new ArrayList<>();
     private final Arena arena;
     private final EventBus events;
     private final List<Enemy> enemies = new ArrayList<>();
@@ -33,6 +34,8 @@ public final class RoomStage {
         this.def = def;
         this.events = events;
         this.arena = Arena.room(def.width(), def.height(), def.solids(), def.platforms());
+        for (ScalesDef s : def.scales()) scales.add(new Scales(s));
+        placePans();
         ThothRecord record = ThothRecord.getInstance();
         for (SpawnDef spawn : def.spawns()) enemies.add(factory.createMinion(spawn.type(), arena, spawn.x(), spawn.y(), rng));
         for (BreakableDef wall : def.breakables()) {
@@ -63,6 +66,20 @@ public final class RoomStage {
         return def;
     }
 
+    /** The room's balances of two pans, in file order. */
+    public List<Scales> scales() {
+        return scales;
+    }
+
+    private void placePans() {
+        List<Platform> pans = new ArrayList<>();
+        for (Scales s : scales) {
+            pans.add(s.left());
+            pans.add(s.right());
+        }
+        arena.setMovingPlatforms(pans);
+    }
+
     public Arena arena() {
         return arena;
     }
@@ -79,6 +96,8 @@ public final class RoomStage {
 
     /** Runs the ambush and the boss fight, if any, and drops enemies that died for good. */
     public void update(float dt, Hero hero) {
+        for (Scales s : scales) s.update(dt, hero.body(), !hero.isDead());
+        if (!scales.isEmpty()) placePans();
         if (ambush != null) ambush.update(dt, hero, enemies);
         if (bossFight != null) bossFight.update(hero, enemies);
         enemies.removeIf(e -> !e.isAlive() && !e.respawns());
