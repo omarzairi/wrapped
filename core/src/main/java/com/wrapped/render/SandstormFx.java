@@ -9,7 +9,8 @@ import java.util.List;
 /**
  * Sandstorm zones made visible: a faint dust haze and streaks of sand racing the way the wind blows, faster than the
  * push itself, fading in and out at the zone's edges. Stateless (every streak is a function of time), so it costs
- * nothing to keep. Call inside a filled ShapeRenderer batch with alpha blending.
+ * nothing to keep. Drawn over the light map (the storm is lit by its own red sky), inside a filled ShapeRenderer batch
+ * with alpha blending.
  */
 public final class SandstormFx {
     private static final float STREAKS_PER_AREA = 1 / 5200f, SPEED_FACTOR = 2.4f, EDGE = 80;
@@ -22,7 +23,7 @@ public final class SandstormFx {
     }
 
     private static void drawZone(ShapeRenderer s, WindDef zone, float time) {
-        s.setColor(0.78f, 0.45f, 0.28f, 0.07f);
+        s.setColor(0.62f, 0.32f, 0.2f, 0.06f);
         s.rect(zone.x(), zone.y(), zone.width(), zone.height());
         int count = Math.max(6, (int) (zone.width() * zone.height() * STREAKS_PER_AREA));
         float dir = Math.signum(zone.push()), speed = Math.abs(zone.push()) * SPEED_FACTOR;
@@ -34,7 +35,7 @@ public final class SandstormFx {
             float y = zone.y() + seedY * zone.height() + 6 * MathUtils.sin(time * 3 + i);
             float edge = Math.min(1, Math.min(x - zone.x(), zone.x() + zone.width() - x) / EDGE);
             float length = 26 + 40 * seedV;
-            s.setColor(0.93f, 0.74f, 0.5f, 0.32f * edge * (0.5f + 0.5f * seedV));
+            s.setColor(0.86f, 0.62f, 0.42f, 0.26f * edge * (0.5f + 0.5f * seedV));
             s.rectLine(x, y, x - dir * length, y - 2, 1.4f + 1.2f * seedV);
         }
     }

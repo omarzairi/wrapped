@@ -121,7 +121,7 @@ public final class BossView implements Disposable {
         bursts.forEach(b -> fx.drawBurst(batch, b));
     }
 
-    /** What his storm throws (sigils, lightning, tornados), and the shades of himself he splits into. */
+    /** What his storm throws (sigils, lightning, tornados) and the shades of himself he splits into: storm-light, drawn over the light map. */
     public void drawStorm(SpriteBatch batch, float time) {
         if (fight == null) return;
         Boss boss = fight.boss();

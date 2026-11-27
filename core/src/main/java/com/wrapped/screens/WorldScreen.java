@@ -410,14 +410,12 @@ public final class WorldScreen extends ScreenAdapter {
         particles.drawNormal(batch, soft);
         for (Enemy e : world.stage().enemies()) minionSprites.draw(batch, e);
         bossView.draw(batch, viewport);
-        bossView.drawStorm(batch, time);
         batch.setColor(Color.WHITE);
         heroView.drawPuppet(batch);
         batch.end();
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (WaterDef w : def.water()) WaterStrip.drawSegment(shapes, w.x(), w.surfaceY(), w.width(), time);
-        SandstormFx.draw(shapes, def.wind(), time);
         if (!waterFx.ready()) drawThrown(h -> WaterStrip.drawBolt(shapes, h));
         shapes.end();
         if (!waterFx.ready()) return;
@@ -494,7 +492,18 @@ public final class WorldScreen extends ScreenAdapter {
     }
 
     private void drawGlow() {
+        if (!room().wind().isEmpty()) {
+            Gdx.gl.glEnable(GL20.GL_BLEND);
+            Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            shapes.setProjectionMatrix(cam.combined);
+            shapes.begin(ShapeRenderer.ShapeType.Filled);
+            SandstormFx.draw(shapes, room().wind(), time);
+            shapes.end();
+        }
         batch.setProjectionMatrix(cam.combined);
+        batch.begin();
+        bossView.drawStorm(batch, time);
+        batch.end();
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.begin();
         heroView.drawGlow(batch, soft, hero, time);
