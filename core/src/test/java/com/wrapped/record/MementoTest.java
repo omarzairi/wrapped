@@ -92,6 +92,15 @@ class MementoTest {
     }
 
     @Test
+    void deletingTheSaveStartsTheNextJourneyFresh() {
+        SaveFile file = new SaveFile(dir.resolve("wrapped-save.json"));
+        file.write(playedRun().save());
+        assertTrue(file.delete());
+        assertTrue(file.read().isEmpty());
+        assertFalse(file.delete(), "nothing left to delete");
+    }
+
+    @Test
     void missingSaveIsEmpty() {
         assertTrue(new SaveFile(dir.resolve("none.json")).read().isEmpty());
     }
