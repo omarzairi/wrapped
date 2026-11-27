@@ -80,4 +80,14 @@ class RelicDecoratorTest {
         assertTrue(stats.description().contains("Feather of Chaos"));
         assertTrue(stats.hasRelic("feather_of_chaos") && stats.hasRelic("scale_of_sobek"));
     }
+
+    @Test
+    void featherOfMaatCarriesTheHealingRhythm() {
+        assertEquals(0, new BaseHeroStats().healEveryHits(), "the unwrapped prince never heals by striking");
+        HeroStats stats = new FeatherOfMaat(new ScaleOfSobek(new BaseHeroStats()));
+        assertEquals(12, stats.healEveryHits());
+        assertEquals(0, new ScaleOfSobek(new BaseHeroStats()).healEveryHits());
+        assertTrue(stats.description().contains("Feather of Ma'at"));
+        assertTrue(stats.hasRelic("feather_of_maat") && stats.hasRelic("scale_of_sobek"));
+    }
 }

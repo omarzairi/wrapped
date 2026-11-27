@@ -4,6 +4,9 @@ package com.wrapped.hero.stats;
 public interface HeroStats {
     int maxHealth();
 
+    /** How many landed hits give back one ankh; 0 when hits never heal. */
+    int healEveryHits();
+
     /** Seconds after a dash before the next one. */
     float dashCooldown();
 

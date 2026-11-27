@@ -53,7 +53,7 @@ public final class Hero {
     private RandomXS128 random = new RandomXS128();
     private int facing = 1;
     private int health = stats.maxHealth();
-    private int kaCharges = MAX_KA, kaHits;
+    private int kaCharges = MAX_KA, kaHits, hitsTowardHeal;
     private float time, timeSinceGrounded, stepDistance, accelY;
     private boolean jumpConsumed, jumpCutArmed, airDashUsed;
     private float dashCooldown, invulnerableTimer, jumpBuffer, wind;
@@ -232,6 +232,19 @@ public final class Hero {
         kaHits = 0;
     }
 
+    /**
+     * Any blow of his that lands (a slash, a pogo, a bolt, a ray of the Akh): with a relic that heals on hits, every
+     * so many of them give back an ankh.
+     */
+    public void onHitLanded() {
+        int every = stats.healEveryHits();
+        if (every <= 0) return;
+        if (++hitsTowardHeal >= every) {
+            hitsTowardHeal = 0;
+            heal(1);
+        }
+    }
+
     /** Restores health, never past the maximum. */
     public void heal(int amount) {
         health = Math.min(stats.maxHealth(), health + amount);
@@ -377,6 +390,7 @@ public final class Hero {
      * Every few melee hits refill a Ka charge; hits made while full are not banked.
      */
     public void onSlashLanded(SlashKind kind) {
+        onHitLanded();
         if (kaCharges < MAX_KA && ++kaHits >= KA_HITS_PER_CHARGE) {
             kaHits = 0;
             kaCharges++;

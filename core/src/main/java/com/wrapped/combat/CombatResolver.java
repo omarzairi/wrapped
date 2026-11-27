@@ -57,6 +57,7 @@ public final class CombatResolver {
         for (Enemy enemy : enemies) {
             if (!enemy.isTangible() || !p.canHit(enemy) || !p.hitbox(hitbox) || !hitbox.overlaps(enemy.hurtbox(hurtbox))) continue;
             boolean killed = enemy.takeHit(p.damage(), p.facing());
+            hero.onHitLanded();
             p.onHit(enemy);
             hero.projectiles().publishBurst(p);
             bus.publish(new EnemyHit(enemy.x(), enemy.y() + HIT_HEIGHT, p.facing(), killed, p.hitKind()));

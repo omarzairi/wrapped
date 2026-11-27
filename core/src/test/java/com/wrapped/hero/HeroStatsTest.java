@@ -23,6 +23,11 @@ class HeroStatsTest {
             }
 
             @Override
+            public int healEveryHits() {
+                return 0;
+            }
+
+            @Override
             public float dashCooldown() {
                 return HeroTuning.DASH_COOLDOWN;
             }
