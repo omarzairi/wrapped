@@ -1,5 +1,6 @@
 package com.wrapped.boss;
 
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.wrapped.world.Arena;
 
@@ -8,22 +9,36 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-/** Moving damage zones a boss leaves behind (water waves). Positions are center-x, bottom-y. */
+/**
+ * Damage zones a boss or minion leaves behind: water waves and bolts, lightning, tornados. Positions are center-x,
+ * bottom-y. A hazard can be timed (it ends after its life), homing (it drifts toward a target at its homing speed)
+ * and harmless (damage 0: a telegraph mark that only shows where a strike will land). Its kind names its look.
+ */
 public final class Hazards {
+    /** How quickly a homing hazard turns toward its target, in px/s per second. */
+    private static final float HOMING_TURN = 220;
+
     /** One hazard; read-only outside this class. */
     public static final class Hazard {
-        private float x;
-        private final float y, vx, width, height;
+        private float x, vx, age;
+        private final float y, width, height, life, homing;
         private final int damage;
-        private float age;
+        private final String kind;
 
-        private Hazard(float x, float y, float vx, float width, float height, int damage) {
+        private Hazard(String kind, float x, float y, float vx, float width, float height, int damage, float life, float homing) {
+            this.kind = kind;
             this.x = x;
             this.y = y;
             this.vx = vx;
             this.width = width;
             this.height = height;
             this.damage = damage;
+            this.life = life;
+            this.homing = homing;
+        }
+
+        public String kind() {
+            return kind;
         }
 
         public float x() {
@@ -50,44 +65,75 @@ public final class Hazards {
             return age;
         }
 
+        /** Seconds it lasts, or 0 for one that lasts until it leaves the room or hits a wall. */
+        public float life() {
+            return life;
+        }
+
         public int damage() {
             return damage;
+        }
+
+        /** True for a telegraph mark: drawn, never hurts. */
+        public boolean harmless() {
+            return damage <= 0;
         }
     }
 
     private final List<Hazard> hazards = new ArrayList<>();
     private final Rectangle scratch = new Rectangle();
 
+    /** An untimed water wave or bolt flying at vx. */
     public void spawn(float x, float y, float vx, float width, float height, int damage) {
-        hazards.add(new Hazard(x, y, vx, width, height, damage));
+        spawn("wave", x, y, vx, width, height, damage, 0, 0);
     }
 
-    /** Moves every hazard and drops those whose center left the arena or ran into a wall. */
+    /** A hazard of the given kind; life 0 lasts until it leaves the room, homing 0 flies straight. */
+    public Hazard spawn(String kind, float x, float y, float vx, float width, float height, int damage, float life, float homing) {
+        Hazard h = new Hazard(kind, x, y, vx, width, height, damage, life, homing);
+        hazards.add(h);
+        return h;
+    }
+
+    /** Moves every hazard and drops those whose time is up, whose center left the arena or that ran into a wall. */
     public void update(float dt, Arena arena) {
+        update(dt, arena, Float.NaN);
+    }
+
+    /** As {@link #update(float, Arena)}, with homing hazards turning toward targetX (NaN: no target). */
+    public void update(float dt, Arena arena, float targetX) {
         for (int i = hazards.size() - 1; i >= 0; i--) {
             Hazard h = hazards.get(i);
+            if (h.homing > 0 && !Float.isNaN(targetX)) {
+                float want = Math.signum(targetX - h.x) * h.homing;
+                h.vx += MathUtils.clamp(want - h.vx, -HOMING_TURN * dt, HOMING_TURN * dt);
+            }
             h.x += h.vx * dt;
             h.age += dt;
-            boolean gone = h.x < arena.minX() || h.x > arena.maxX() || arena.solidAt(h.x, h.y + h.height / 2);
-            if (gone) hazards.remove(i);
+            boolean expired = h.life > 0 && h.age >= h.life;
+            boolean outside = h.x < arena.minX() || h.x > arena.maxX();
+            boolean walled = h.vx != 0 && arena.solidAt(h.x, h.y + h.height / 2);
+            if (expired || outside || walled) hazards.remove(i);
         }
     }
 
-    /** Calls onHit with the damage of each hazard overlapping the area. */
+    /** Calls onHit with the damage of each harmful hazard overlapping the area. */
     public void forEachOverlap(Rectangle area, IntConsumer onHit) {
         for (Hazard h : hazards) {
-            scratch.set(h.x - h.width / 2, h.y, h.width, h.height);
-            if (scratch.overlaps(area)) onHit.accept(h.damage);
+            if (!h.harmless() && box(h).overlaps(area)) onHit.accept(h.damage);
         }
     }
 
-    /** The first hazard overlapping the area, or null. */
+    /** The first harmful hazard overlapping the area, or null. */
     public Hazard firstOverlap(Rectangle area) {
         for (Hazard h : hazards) {
-            scratch.set(h.x - h.width / 2, h.y, h.width, h.height);
-            if (scratch.overlaps(area)) return h;
+            if (!h.harmless() && box(h).overlaps(area)) return h;
         }
         return null;
+    }
+
+    private Rectangle box(Hazard h) {
+        return scratch.set(h.x - h.width / 2, h.y, h.width, h.height);
     }
 
     public void forEach(Consumer<Hazard> action) {

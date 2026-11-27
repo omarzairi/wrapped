@@ -73,7 +73,7 @@ public final class Boss implements Enemy {
     public void update(float dt) {
         flash = Math.max(0, flash - dt);
         time += dt;
-        hazards.update(dt, arena);
+        hazards.update(dt, arena, heroX);
         if (!isAlive()) return;
         if (entranceTimer > 0) {
             entranceTimer -= dt;
