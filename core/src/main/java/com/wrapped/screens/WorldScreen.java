@@ -7,8 +7,6 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -22,6 +20,7 @@ import com.wrapped.GameConfig;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.combat.CombatResolver;
 import com.wrapped.debug.AutoplayScript;
+import com.wrapped.debug.FrameCapture;
 import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.AutoplayStats;
 import com.wrapped.debug.Autopilot;
@@ -548,9 +547,7 @@ public final class WorldScreen extends ScreenAdapter {
     }
 
     private void capture(String path) {
-        Pixmap pm = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
-        PixmapIO.writePNG(Gdx.files.local(path), pm, 6, true);
-        pm.dispose();
+        FrameCapture.save(path);
     }
 
     private void finish() {

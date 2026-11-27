@@ -3,8 +3,6 @@ package com.wrapped.debug;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -212,9 +210,7 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
     }
 
     private static void capture(String path) {
-        Pixmap pm = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
-        PixmapIO.writePNG(Gdx.files.local(path), pm, 6, true);
-        pm.dispose();
+        FrameCapture.save(path);
     }
 
     @Override
