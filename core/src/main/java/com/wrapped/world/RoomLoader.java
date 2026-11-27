@@ -107,7 +107,8 @@ public final class RoomLoader {
     public static RegionDef parseRegion(String json) {
         JsonValue root = new JsonReader().parse(json);
         String[] start = root.get("start").asStringArray();
-        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()));
+        float[] ambient = root.has("ambient") ? root.get("ambient").asFloatArray() : RegionDef.TOMB_DARK.clone();
+        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()), ambient);
     }
 
     private static <T> List<T> list(JsonValue root, String name, Function<JsonValue, T> read) {

@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -127,5 +128,10 @@ class RoomCatalogTest {
         String odd = ROOM_A.replace("\"art\": \"torch\"", "\"art\": \"tourch\"");
         List<String> problems = catalog(odd, ROOM_B).validate();
         assertTrue(problems.stream().anyMatch(p -> p.contains("tourch")), problems.toString());
+    }
+
+    @Test
+    void aRegionWithoutItsOwnAmbientKeepsTheTombDark() {
+        assertArrayEquals(new float[]{0.12f, 0.10f, 0.16f}, catalog(ROOM_A, ROOM_B).region().ambient());
     }
 }

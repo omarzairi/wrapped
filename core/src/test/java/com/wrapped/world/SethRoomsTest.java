@@ -134,4 +134,10 @@ class SethRoomsTest {
         assertTrue(events.all().stream().anyMatch(e -> e instanceof RoomEntered r && r.room().equals("seth/sandstorm_path")),
                 "reached the sandstorm path; last room " + events.last(RoomEntered.class));
     }
+
+    @Test
+    void theDesertIsLitByItsStormSky() {
+        float[] ambient = catalog.region().ambient();
+        assertTrue(ambient[0] > 0.25f && ambient[0] > ambient[2], "a warm red dusk, brighter than the tomb's dark: " + java.util.Arrays.toString(ambient));
+    }
 }

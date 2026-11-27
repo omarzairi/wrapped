@@ -162,6 +162,7 @@ public final class WorldScreen extends ScreenAdapter {
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
         hud = new Hud(type, null);
         minionSprites.clipTo(viewport);
+        lighting.setAmbient(catalog.region().ambient());
 
         ThothRecord.getInstance().listenTo(bus);
         hitStop.listenTo(bus);
