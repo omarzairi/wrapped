@@ -54,6 +54,13 @@ class SobekRoomsTest {
     }
 
     @Test
+    void theLongRoomsHaveCheckpoints() {
+        for (String id : List.of("sobek/tomb_stair", "sobek/flooded_gallery", "sobek/well_shaft", "sobek/hall_of_offerings")) {
+            assertTrue(!catalog.room(id).checkpoints().isEmpty(), id + " needs a checkpoint so a death there does not send him far back");
+        }
+    }
+
+    @Test
     void everySobekRoomHasAName() {
         for (String id : catalog.region().rooms()) {
             String name = catalog.room(id).name();
