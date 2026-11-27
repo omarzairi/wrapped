@@ -1,0 +1,3 @@
+{ "id": "seth",
+  "start": ["seth/dune_gate", "start"],
+  "rooms": ["seth/dune_gate", "seth/sandstorm_path", "seth/collapsed_tomb", "seth/oasis_shrine", "seth/mirage_hall", "seth/seths_storm"] }

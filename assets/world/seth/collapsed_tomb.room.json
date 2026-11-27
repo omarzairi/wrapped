@@ -1,0 +1,10 @@
+{ "id": "seth/collapsed_tomb", "name": "THE COLLAPSED TOMB", "size": [1280, 720],
+  "solids": [[0, 0, 1280, 40], [0, 680, 1280, 40], [0, 0, 40, 720], [1240, 300, 40, 420]],
+  "platforms": [[460, 820, 240]],
+  "exits": [{"id": "east", "zone": [1236, 40, 144, 260], "to": "seth/dune_gate", "entry": "from_tomb"}],
+  "entries": {"east": {"at": [1100, 40]}},
+  "pickups": [{"id": "seth_shard", "type": "ankh_shard", "at": [640, 300]}],
+  "spawns": [{"type": "wraith", "at": [420, 330]}],
+  "props": [{"art": "statue_seth", "at": [190, 40]}, {"art": "pots", "at": [370, 40]}, {"art": "rubble", "at": [560, 40]},
+            {"art": "bones", "at": [760, 40]}, {"art": "chest", "at": [950, 40]}, {"art": "gold", "at": [1045, 40]},
+            {"art": "torch_stand", "at": [300, 40]}, {"art": "torch_stand", "at": [880, 40]}] }

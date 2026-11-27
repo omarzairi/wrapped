@@ -1,0 +1,13 @@
+{ "id": "seth/sandstorm_path", "name": "THE SANDSTORM PATH", "size": [3200, 720],
+  "solids": [[0, 0, 3200, 40], [0, 680, 3200, 40], [0, 300, 40, 420], [3160, 300, 40, 420]],
+  "platforms": [[900, 1150, 230], [2200, 2450, 230]],
+  "wind": [{"zone": [500, 40, 900, 640], "push": -220}, {"zone": [1900, 40, 1000, 640], "push": -220}],
+  "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "seth/dune_gate", "entry": "east"},
+            {"id": "east", "zone": [3156, 40, 144, 260], "to": "seth/oasis_shrine", "entry": "west"}],
+  "entries": {"west": {"at": [130, 40]}, "east": {"at": [3070, 40]}},
+  "spawns": [{"type": "wraith", "at": [1100, 330]}, {"type": "jackal", "at": [1720, 40]}, {"type": "wraith", "at": [2400, 330]}],
+  "checkpoints": [{"id": "path_calm", "at": [1600, 40]}],
+  "props": [{"art": "pillar", "at": [300, 40]}, {"art": "dune", "at": [720, 40]}, {"art": "wheel", "at": [1010, 40]},
+            {"art": "bones", "at": [1260, 40]}, {"art": "torch_stand", "at": [1480, 40]}, {"art": "torch_stand", "at": [1820, 40]},
+            {"art": "cactus", "at": [2080, 40]}, {"art": "pots", "at": [2620, 40]}, {"art": "obelisk_broken", "at": [2860, 40]},
+            {"art": "dune", "at": [3010, 40]}] }
