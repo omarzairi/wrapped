@@ -24,6 +24,11 @@ public abstract class RelicDecorator implements HeroStats {
     }
 
     @Override
+    public float dashCooldown() {
+        return inner.dashCooldown();
+    }
+
+    @Override
     public float blockChance() {
         return inner.blockChance();
     }

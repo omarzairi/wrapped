@@ -69,4 +69,15 @@ class RelicDecoratorTest {
             assertTrue(stats.hasRelic("scale_of_sobek"));
         }
     }
+
+    @Test
+    void featherOfChaosShortensTheDashCooldown() {
+        HeroStats base = new BaseHeroStats();
+        assertEquals(0.42f, base.dashCooldown(), 1e-6);
+        HeroStats stats = new FeatherOfChaos(new ScaleOfSobek(base));
+        assertEquals(0.42f * 0.6f, stats.dashCooldown(), 1e-6);
+        assertEquals(0.25f, stats.blockChance(), 1e-6, "the scale under it still works");
+        assertTrue(stats.description().contains("Feather of Chaos"));
+        assertTrue(stats.hasRelic("feather_of_chaos") && stats.hasRelic("scale_of_sobek"));
+    }
 }

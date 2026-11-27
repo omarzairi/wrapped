@@ -22,7 +22,6 @@ import com.wrapped.world.Body;
 import com.wrapped.world.Physics;
 
 import static com.wrapped.hero.HeroTuning.AIR_ACCEL;
-import static com.wrapped.hero.HeroTuning.DASH_COOLDOWN;
 import static com.wrapped.hero.HeroTuning.HURT_KNOCKBACK_X;
 import static com.wrapped.hero.HeroTuning.HURT_KNOCKBACK_Y;
 import static com.wrapped.hero.HeroTuning.INVULNERABLE_AFTER_HURT;
@@ -176,7 +175,7 @@ public final class Hero {
     }
 
     public void startDashCooldown() {
-        dashCooldown = DASH_COOLDOWN;
+        dashCooldown = stats.dashCooldown();
         if (!body.grounded) airDashUsed = true;
     }
 

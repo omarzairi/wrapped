@@ -1,6 +1,7 @@
 package com.wrapped.hero;
 
 import com.wrapped.events.Events.HeroDashed;
+import com.wrapped.hero.stats.FeatherOfChaos;
 import com.wrapped.testutil.HeroHarness;
 import org.junit.jupiter.api.Test;
 
@@ -63,5 +64,12 @@ class SheutStateTest {
         h.hold(dash(), HeroHarness.DT);
         assertFalse(h.hero.hurt(1, h.hero.body().x + 10));
         assertEquals(5, h.hero.health());
+    }
+
+    @Test
+    void featherOfChaosLetsHimDashAgainSooner() {
+        h.hero.setStats(new FeatherOfChaos(h.hero.stats()));
+        h.hold(dash(), HeroHarness.DT).idle(0.28f).hold(dash(), HeroHarness.DT);
+        assertEquals(2, h.events.count(HeroDashed.class), "0.28 s is past the feather's cooldown but short of the base 0.42 s");
     }
 }
