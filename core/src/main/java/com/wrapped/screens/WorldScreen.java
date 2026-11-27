@@ -327,7 +327,7 @@ public final class WorldScreen extends ScreenAdapter {
         fireAccumulator += dt * 60;
         while (fireAccumulator >= 1) {
             fireAccumulator--;
-            for (PropDef p : room().props()) particles.fire(p.x(), PropRenderer.fireY(p));
+            for (PropDef p : room().props()) if (PropRenderer.burns(p)) particles.fire(p.x(), PropRenderer.fireY(p));
         }
         particles.update(dt, hero.arena().groundBelow(hero.body().x, hero.body().y + 1));
         arcs.update(dt);
@@ -360,7 +360,7 @@ public final class WorldScreen extends ScreenAdapter {
             lights.add(c.x(), c.y() + 120, lit ? 260 : 120, 0.4f, 1f, 0.92f, lit ? 0.9f : 0.25f);
         }
         List<PropDef> props = room().props();
-        for (int i = 0; i < props.size(); i++) PropRenderer.addLight(lights, props.get(i), time, i);
+        for (int i = 0; i < props.size(); i++) if (PropRenderer.burns(props.get(i))) PropRenderer.addLight(lights, props.get(i), time, i);
         lighting.contribute(lights);
     }
 
@@ -427,6 +427,7 @@ public final class WorldScreen extends ScreenAdapter {
     private void drawFixtures(RoomDef def) {
         String art = "world/" + catalog.region().id() + "/";
         Texture shrine = texture(art + "shrine.png"), wall = texture(art + "cracked_wall.png"), door = texture(art + "door.png");
+        for (PropDef p : def.props()) PropRenderer.drawDecor(batch, this::texture, art + "props/", p);
         if (shrine != null && def.shrine() != null) {
             float h = SHRINE_HEIGHT, w = h * shrine.getWidth() / shrine.getHeight();
             batch.draw(shrine, def.shrine().x() - w / 2, def.shrine().y(), w, h);
