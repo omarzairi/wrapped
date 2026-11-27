@@ -12,6 +12,7 @@ import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.gate.TrainingArenaFactory;
 import com.wrapped.record.RunMemento;
 import com.wrapped.record.SaveFile;
+import com.wrapped.record.ThothRecord;
 import com.wrapped.screens.ArenaScreen;
 import com.wrapped.screens.LevelsScreen;
 import com.wrapped.screens.TitleScreen;
@@ -60,6 +61,7 @@ public class WrappedGame extends Game {
     }
 
     public void showLevels() {
+        savedRun().ifPresentOrElse(ThothRecord.getInstance()::restore, ThothRecord.getInstance()::beginNewJourney);
         switchTo(new LevelsScreen(this));
     }
 
@@ -70,6 +72,7 @@ public class WrappedGame extends Game {
 
     /** Into the Sobek region: continuing the saved journey, or from its first room when resume is null. */
     public void startWorld(RunMemento resume) {
+        if (resume == null) ThothRecord.getInstance().beginNewJourney();
         RoomCatalog catalog = sobekRegion();
         switchTo(new WorldScreen(this, catalog, factoryFor("sobek"), catalog.region().startRoom(), catalog.region().startEntry(), resume, null));
     }

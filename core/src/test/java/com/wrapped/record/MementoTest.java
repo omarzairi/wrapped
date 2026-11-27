@@ -92,6 +92,17 @@ class MementoTest {
     }
 
     @Test
+    void aNewJourneyForgetsTheRunHeldInMemory() {
+        ThothRecord r = playedRun();
+        r.beginNewJourney();
+        assertTrue(r.relics().isEmpty());
+        assertTrue(r.shards().isEmpty());
+        assertFalse(r.isDone("sobek/hall_of_offerings#ambush"), "beaten rooms are back");
+        assertNull(r.restPoint(), "no old checkpoint to wake at");
+        assertEquals(0, r.deaths());
+    }
+
+    @Test
     void deletingTheSaveStartsTheNextJourneyFresh() {
         SaveFile file = new SaveFile(dir.resolve("wrapped-save.json"));
         file.write(playedRun().save());
