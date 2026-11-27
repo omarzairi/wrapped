@@ -140,4 +140,10 @@ class SethRoomsTest {
         float[] ambient = catalog.region().ambient();
         assertTrue(ambient[0] > 0.25f && ambient[0] > ambient[2], "a warm red dusk, brighter than the tomb's dark: " + java.util.Arrays.toString(ambient));
     }
+
+    @Test
+    void desertCreaturesGlowWithTheStormNotTheNile() {
+        float[] glow = catalog.region().glow();
+        assertTrue(glow[0] > glow[1] && glow[0] > glow[2], "a crimson glow under jackals, wraiths and orbs, not Sobek's teal: " + java.util.Arrays.toString(glow));
+    }
 }

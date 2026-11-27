@@ -134,4 +134,9 @@ class RoomCatalogTest {
     void aRegionWithoutItsOwnAmbientKeepsTheTombDark() {
         assertArrayEquals(new float[]{0.12f, 0.10f, 0.16f}, catalog(ROOM_A, ROOM_B).region().ambient());
     }
+
+    @Test
+    void aRegionWithoutItsOwnGlowKeepsTheNilesTeal() {
+        assertArrayEquals(new float[]{0.4f, 1f, 0.92f}, catalog(ROOM_A, ROOM_B).region().glow());
+    }
 }

@@ -1,4 +1,5 @@
 { "id": "seth",
   "start": ["seth/dune_gate", "start"],
   "ambient": [0.34, 0.2, 0.17],
+  "glow": [1.0, 0.45, 0.25],
   "rooms": ["seth/dune_gate", "seth/sandstorm_path", "seth/collapsed_tomb", "seth/oasis_shrine", "seth/mirage_hall", "seth/seths_storm"] }

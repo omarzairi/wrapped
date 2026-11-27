@@ -76,12 +76,14 @@ import com.wrapped.world.Arena;
 import com.wrapped.world.BreakableDef;
 import com.wrapped.world.BreakableWall;
 import com.wrapped.world.PropDef;
+import com.wrapped.world.RegionDef;
 import com.wrapped.world.RoomCatalog;
 import com.wrapped.world.RoomDef;
 import com.wrapped.world.Solid;
 import com.wrapped.world.WaterDef;
 import com.wrapped.world.World;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -97,6 +99,8 @@ public final class WorldScreen extends ScreenAdapter {
     /** The save file, next to the game's assets. */
     public static final String SAVE_FILE = "wrapped-save.json";
     private static final float SHRINE_HEIGHT = 230, OBELISK_HEIGHT = 170;
+    /** The paler teal Sobek's creatures have always glowed with, beside the region's teal for what they throw. */
+    private static final float[] NILE_CREATURE_GLOW = {0.55f, 0.95f, 0.85f};
     /** Where a region without its own temple fixtures borrows them from. */
     private static final String SHARED_ART = "world/sobek/";
 
@@ -132,6 +136,8 @@ public final class WorldScreen extends ScreenAdapter {
     private final Map<String, Texture> textures = new HashMap<>();
     private final TerrainRenderer terrain;
     private final Texture defaultBackdrop;
+    /** The light the region's creatures, and what they throw, give off. */
+    private final float[] creatureGlow, thrownGlow;
     private final Hud hud;
     private final KeyboardInput keyboard = new KeyboardInput();
     private final HeroInput input = new HeroInput();
@@ -163,6 +169,8 @@ public final class WorldScreen extends ScreenAdapter {
         hud = new Hud(type, null);
         minionSprites.clipTo(viewport);
         lighting.setAmbient(catalog.region().ambient());
+        thrownGlow = catalog.region().glow();
+        creatureGlow = Arrays.equals(thrownGlow, RegionDef.NILE_TEAL) ? NILE_CREATURE_GLOW : thrownGlow;
 
         ThothRecord.getInstance().listenTo(bus);
         hitStop.listenTo(bus);
@@ -363,8 +371,8 @@ public final class WorldScreen extends ScreenAdapter {
         SpellRenderer.addLights(lights, hero.projectiles());
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof Boss) continue;
-            if (e.isTangible() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, 0.55f, 0.95f, 0.85f, 0.6f);
-            if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, 0.4f, 1f, 0.92f, 0.7f));
+            if (e.isTangible() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, creatureGlow[0], creatureGlow[1], creatureGlow[2], 0.6f);
+            if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, thrownGlow[0], thrownGlow[1], thrownGlow[2], 0.7f));
         }
         bossView.addLights(lights);
         for (CheckpointDef c : room().checkpoints()) {
