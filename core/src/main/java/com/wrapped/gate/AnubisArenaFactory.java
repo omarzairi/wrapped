@@ -1,6 +1,8 @@
 package com.wrapped.gate;
 
 import com.badlogic.gdx.math.RandomXS128;
+import com.wrapped.boss.AmmitPhaseOne;
+import com.wrapped.boss.AnubisPhaseOne;
 import com.wrapped.boss.Boss;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.enemy.GhostSoul;
@@ -22,6 +24,9 @@ public final class AnubisArenaFactory implements ArenaFactory {
             List.of(new Platform(620, 870, 300), new Platform(1530, 1780, 300)));
     private static final float LEFT_EDGE = 200, RIGHT_EDGE = 2200, SOUL_HEIGHT = 420;
     static final String ANUBIS_EPITHET = "WEIGHER OF HEARTS";
+    /** The third god outlasts the second; Ammit, his mini-boss, is a lesser beast. */
+    public static final int ANUBIS_HP = 80, AMMIT_HP = 30;
+    private static final float ANUBIS_HALF_WIDTH = 70, ANUBIS_HEIGHT = 280, AMMIT_HALF_WIDTH = 120, AMMIT_HEIGHT = 170;
 
     @Override
     public String gateName() {
@@ -72,7 +77,16 @@ public final class AnubisArenaFactory implements ArenaFactory {
 
     @Override
     public Boss createRoomBoss(String type, EventBus bus, RandomXS128 rng, Arena room, float x, float y) {
-        throw new IllegalArgumentException("gate " + gateName() + " has no boss '" + type + "'");
+        Boss boss = switch (type) {
+            case "anubis" -> new Boss("ANUBIS", ANUBIS_HP, x, y, room, new AnubisPhaseOne(), rng, bus).titled(ANUBIS_EPITHET);
+            case "ammit" -> new Boss("AMMIT", AMMIT_HP, x, y, room, new AmmitPhaseOne(), rng, bus).titled("DEVOURER OF THE DEAD");
+            default -> throw new IllegalArgumentException("gate " + gateName() + " has no boss '" + type + "'");
+        };
+        boolean ammit = "ammit".equals(type);
+        boss.body().halfWidth = ammit ? AMMIT_HALF_WIDTH : ANUBIS_HALF_WIDTH;
+        boss.body().height = ammit ? AMMIT_HEIGHT : ANUBIS_HEIGHT;
+        boss.body().moveBy(0);
+        return boss;
     }
 
     @Override
