@@ -133,7 +133,7 @@ public final class LevelsScreen extends ScreenAdapter {
 
     private void enter(Level level) {
         switch (level.id()) {
-            case "sobek", "seth" -> game.startRegion(level.id(), game.savedRun().orElse(null));
+            case "sobek", "seth", "anubis" -> game.startRegion(level.id(), game.savedRun().orElse(null));
             case "gate" -> game.startGate("sobek");
             case "training" -> game.startGate("training");
             default -> {

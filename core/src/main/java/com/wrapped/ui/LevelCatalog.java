@@ -24,8 +24,9 @@ public final class LevelCatalog {
                     "scale_of_sobek", null, null),
             new Region("seth", "SETH", "THE RED DESERT", List.of("seth/seths_storm#boss"),
                     "feather_of_chaos", "scale_of_sobek", "BEAT SOBEK FIRST"),
-            new Region("anubis", "ANUBIS", "THE HALL OF JUDGMENT", List.of(), null, "feather_of_chaos", "BEAT SETH FIRST"),
-            new Region("apep", "APEP", "THE ENDLESS COILS", List.of(), null, null, null));
+            new Region("anubis", "ANUBIS", "THE HALL OF JUDGMENT", List.of("anubis/devourers_den#boss", "anubis/anubis_judgment#boss"),
+                    "feather_of_maat", "feather_of_chaos", "BEAT SETH FIRST"),
+            new Region("apep", "APEP", "THE ENDLESS COILS", List.of(), null, "feather_of_maat", "BEAT ANUBIS FIRST"));
 
     private LevelCatalog() {
     }
