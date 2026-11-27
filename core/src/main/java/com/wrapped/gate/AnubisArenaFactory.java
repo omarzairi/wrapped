@@ -3,6 +3,8 @@ package com.wrapped.gate;
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.GhostSoul;
+import com.wrapped.enemy.Ushabti;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.FeatherOfMaat;
 import com.wrapped.hero.stats.HeroStats;
@@ -51,7 +53,11 @@ public final class AnubisArenaFactory implements ArenaFactory {
 
     @Override
     public Enemy createMinion(String type, Arena arena, float x, float y, RandomXS128 rng) {
-        throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
+        return switch (type) {
+            case "soul" -> new GhostSoul(arena, x, y, rng);
+            case "ushabti" -> new Ushabti(arena, x, y, -1);
+            default -> throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
+        };
     }
 
     @Override

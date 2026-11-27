@@ -40,6 +40,10 @@ public final class Events {
     public record HeroRespawned(float x, float y) implements GameEvent {
     }
 
+    /** A blow turned aside by a shield at (x, y); facing is the attacker's. */
+    public record EnemyBlocked(float x, float y, int facing) implements GameEvent {
+    }
+
     public record EnemyHit(float x, float y, int facing, boolean killed, HitKind kind) implements GameEvent {
         /** A melee hit, the common case. */
         public EnemyHit(float x, float y, int facing, boolean killed) {

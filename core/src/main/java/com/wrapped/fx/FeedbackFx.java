@@ -3,6 +3,7 @@ package com.wrapped.fx;
 import com.badlogic.gdx.math.Vector2;
 import com.wrapped.anim.Skeleton;
 import com.wrapped.events.EventBus;
+import com.wrapped.events.Events.EnemyBlocked;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.HeroDashed;
 import com.wrapped.events.Events.HeroJumped;
@@ -31,6 +32,10 @@ public final class FeedbackFx {
         bus.subscribe(HeroStepped.class, e -> particles.dust(e.x(), e.y(), 2, -e.facing(), 60));
         bus.subscribe(HeroDashed.class, e -> particles.dust(e.x(), e.y() + 10, 8, -e.facing(), 260));
         bus.subscribe(EnemyHit.class, this::onEnemyHit);
+        bus.subscribe(EnemyBlocked.class, e -> {
+            particles.sparks(e.x(), e.y(), 14, -e.facing());
+            particles.flash(e.x(), e.y(), 140);
+        });
         bus.subscribe(SlashStruck.class, this::onSlashStruck);
         bus.subscribe(SpellCast.class, e -> particles.flash(e.x() + 30 * e.facing(), e.y(), 90));
         bus.subscribe(SpellBurst.class, e -> {

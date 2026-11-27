@@ -4,9 +4,11 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.GhostSoul;
 import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.SandWraith;
 import com.wrapped.enemy.Scarab;
+import com.wrapped.enemy.Ushabti;
 
 /** Procedural art for the minions, standing in when their cut-out pieces are missing. Call inside a filled ShapeRenderer batch with alpha blending. */
 public final class MinionRenderer {
@@ -19,6 +21,47 @@ public final class MinionRenderer {
         else if (e instanceof CrocHatchling croc) drawHatchling(s, croc);
         else if (e instanceof JackalBeast jackal) drawJackal(s, jackal);
         else if (e instanceof SandWraith wraith) drawWraith(s, wraith);
+        else if (e instanceof GhostSoul soul) drawSoul(s, soul);
+        else if (e instanceof Ushabti ushabti) drawUshabti(s, ushabti);
+    }
+
+    /** A pale-blue wisp with a trailing tail, two dark eyes and a flickering glow. */
+    private static void drawSoul(ShapeRenderer s, GhostSoul e) {
+        float x = e.x(), y = e.y(), glow = e.flicker();
+        int f = e.facing();
+        s.setColor(0.45f, 0.75f, 1f, 0.25f * glow);
+        s.circle(x, y, 30);
+        s.setColor(0.7f, 0.9f, 1f, 0.8f * glow);
+        s.triangle(x - f * 10, y + 10, x - f * 10, y - 12, x - f * (44 + 6 * MathUtils.sin(e.time() * 6)), y - 4);
+        s.circle(x, y, 17);
+        s.setColor(0.05f, 0.1f, 0.2f, 0.9f);
+        s.circle(x + f * 5 - 5, y + 4, 2.6f);
+        s.circle(x + f * 5 + 5, y + 4, 2.6f);
+    }
+
+    /** A clay soldier: legs, a terracotta body, a blue-striped head, a shield on the side it faces and a spear that jabs. */
+    private static void drawUshabti(ShapeRenderer s, Ushabti e) {
+        float x = e.x(), y = e.y(), step = e.marching() ? 6 * MathUtils.sin(e.time() * 9) : 0;
+        int f = e.facing();
+        s.setColor(0.42f, 0.26f, 0.16f, 1);
+        s.rectLine(x - 12, y + 50, x - 12 + step, y, 9);
+        s.rectLine(x + 12, y + 50, x + 12 - step, y, 9);
+        s.setColor(0.72f, 0.42f, 0.24f, 1);
+        s.rect(x - 24, y + 44, 48, 56);
+        s.setColor(0.16f, 0.32f, 0.62f, 1);
+        s.circle(x, y + 114, 17);
+        s.setColor(0.85f, 0.65f, 0.25f, 1);
+        s.circle(x + f * 6, y + 112, 11);
+        s.setColor(0.6f, 0.5f, 0.3f, 1);
+        s.rectLine(x - f * 8, y + 80, x + f * (60 + 70 * e.jab()), y + 82, 4);
+        s.setColor(0.3f, 0.4f, 0.6f, 1);
+        s.rect(x + f * 26 - 9, y + 30, 18, 76);
+        s.setColor(0.85f, 0.65f, 0.25f, 1);
+        s.rect(x + f * 26 - 3, y + 34, 6, 68);
+        if (e.flash() > 0) {
+            s.setColor(1, 1, 1, Math.min(1, e.flash() / 0.1f) * 0.85f);
+            s.rect(x - 24, y + 44, 48, 56);
+        }
     }
 
     /** A crimson hound: four leg strokes, a long body, a pointed head and ears; it sinks when it crouches. */

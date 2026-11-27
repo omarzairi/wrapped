@@ -24,6 +24,14 @@ public interface Enemy {
 
     int contactDamage();
 
+    /**
+     * True when a blow from an attacker facing fromFacing (from above for a pogo) is turned aside by a shield and
+     * does no harm. Enemies without a shield keep the default.
+     */
+    default boolean blocks(int fromFacing, boolean fromAbove) {
+        return false;
+    }
+
     /** Applies a hit coming from the given facing direction; returns true if it killed the enemy. */
     boolean takeHit(int damage, int fromFacing);
 

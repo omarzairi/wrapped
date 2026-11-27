@@ -405,6 +405,12 @@ public final class Hero {
         }
     }
 
+    /** Called when a slash rings off a shield: he is pushed back as from any hit, but it earns no Ka and no healing. */
+    public void onSlashBlocked() {
+        body.vx = -facing * (body.grounded ? RECOIL_GROUND : RECOIL_AIR);
+        if (!body.grounded) body.vy = Math.max(body.vy, 140);
+    }
+
     boolean jumpCutArmed() {
         return jumpCutArmed;
     }
