@@ -85,4 +85,12 @@ class JackalBeastTest {
         assertEquals(300, jackal.y(), 1e-3, "still up on the ledge");
         assertTrue(jackal.x() <= 700, "stopped at the edge: " + jackal.x());
     }
+
+    @Test
+    void aPounceNeverCarriesItOutOfTheRoom() {
+        jackal = new JackalBeast(room, 3500, FLOOR);
+        run(3780, 2, () -> false);
+        assertTrue(jackal.x() <= room.width() - 60, "it lands inside the room, not out through the exit gap: " + jackal.x());
+        assertEquals(FLOOR, jackal.y(), 1e-3, "and on the floor, not falling");
+    }
 }

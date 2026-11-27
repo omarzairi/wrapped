@@ -1,5 +1,6 @@
 package com.wrapped.enemy;
 
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.wrapped.world.Arena;
 import com.wrapped.world.Body;
@@ -8,7 +9,7 @@ import com.wrapped.world.Physics;
 /**
  * Seth's desert hound. It runs at the prince along its ledge; once he is within a pounce it crouches still (the
  * tell), then leaps at him in an arc and lands past where he stood, and needs a breather before it can pounce
- * again. Three hits kill it.
+ * again. It never leaves the room, however hard it leaps or is knocked back. Three hits kill it.
  */
 public final class JackalBeast implements Enemy {
     private enum Mode { RUN, CROUCH, LEAP, REST }
@@ -75,6 +76,7 @@ public final class JackalBeast implements Enemy {
         body.vy -= GRAVITY * dt;
         body.vx = run + knockVx;
         Physics.move(body, arena, dt);
+        body.x = MathUtils.clamp(body.x, WIDTH / 2, arena.width() - WIDTH / 2);
         if (body.grounded) groundY = body.y;
         if (mode == Mode.LEAP && body.grounded && modeTime > dt) {
             enter(Mode.REST);
