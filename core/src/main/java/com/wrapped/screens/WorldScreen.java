@@ -399,6 +399,7 @@ public final class WorldScreen extends ScreenAdapter {
         particles.drawNormal(batch, soft);
         for (Enemy e : world.stage().enemies()) minionSprites.draw(batch, e);
         bossView.draw(batch, viewport);
+        bossView.drawStorm(batch, time);
         batch.setColor(Color.WHITE);
         heroView.drawPuppet(batch);
         batch.end();
