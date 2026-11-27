@@ -98,6 +98,8 @@ public final class WorldScreen extends ScreenAdapter {
     /** The save file, next to the game's assets. */
     public static final String SAVE_FILE = "wrapped-save.json";
     private static final float SHRINE_HEIGHT = 230, OBELISK_HEIGHT = 170;
+    /** Where a region without its own temple fixtures borrows them from. */
+    private static final String SHARED_ART = "world/sobek/";
 
     private final OrthographicCamera cam = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(VW, VH, cam);
@@ -201,6 +203,15 @@ public final class WorldScreen extends ScreenAdapter {
     }
 
     /** Loads (once) an optional texture; null when the file does not exist, so missing art falls back to stand-ins. */
+    /**
+     * A piece of this region's art (a path under its folder), or the same piece of the Sobek temple's when the region
+     * has none of its own: shrines, doors, cracked walls, checkpoint obelisks and common props are shared temple work.
+     */
+    private Texture regionTexture(String name) {
+        Texture own = texture("world/" + catalog.region().id() + "/" + name);
+        return own != null ? own : texture(SHARED_ART + name);
+    }
+
     private Texture texture(String path) {
         if (path == null) return null;
         if (!textures.containsKey(path)) {
@@ -428,9 +439,8 @@ public final class WorldScreen extends ScreenAdapter {
      * solids already get from the terrain pass (so a region without this art still shows them as stone).
      */
     private void drawFixtures(RoomDef def) {
-        String art = "world/" + catalog.region().id() + "/";
-        Texture shrine = texture(art + "shrine.png"), wall = texture(art + "cracked_wall.png"), door = texture(art + "door.png");
-        for (PropDef p : def.props()) PropRenderer.drawDecor(batch, this::texture, art + "props/", p);
+        Texture shrine = regionTexture("shrine.png"), wall = regionTexture("cracked_wall.png"), door = regionTexture("door.png");
+        for (PropDef p : def.props()) PropRenderer.drawDecor(batch, this::regionTexture, "props/", p);
         if (shrine != null && def.shrine() != null) {
             float h = SHRINE_HEIGHT, w = h * shrine.getWidth() / shrine.getHeight();
             batch.draw(shrine, def.shrine().x() - w / 2, def.shrine().y(), w, h);
@@ -447,7 +457,7 @@ public final class WorldScreen extends ScreenAdapter {
         if (door != null && ambush != null && ambush.fighting()) {
             for (Solid d : ambush.def().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());
         }
-        Texture obelisk = texture(art + "props/obelisk.png");
+        Texture obelisk = regionTexture("props/obelisk.png");
         for (CheckpointDef c : def.checkpoints()) {
             if (obelisk == null) break;
             boolean lit = ThothRecord.getInstance().isDone(def.id() + "#" + c.entry());

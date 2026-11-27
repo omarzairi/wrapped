@@ -40,7 +40,10 @@ public final class PropRenderer {
             Map.entry("vase", 90f), Map.entry("reeds", 110f), Map.entry("lilies", 34f), Map.entry("statue_priest", 240f),
             Map.entry("banner", 200f), Map.entry("chest", 74f), Map.entry("arch", 300f), Map.entry("gate", 250f),
             Map.entry("column", 280f), Map.entry("torch_wall", 110f), Map.entry("brazier_blue", 130f), Map.entry("jar", 86f),
-            Map.entry("gold", 56f), Map.entry("rubble", 84f), Map.entry("ruin_pillar", 104f), Map.entry("palm", 110f));
+            Map.entry("gold", 56f), Map.entry("rubble", 84f), Map.entry("ruin_pillar", 104f), Map.entry("palm", 110f),
+            Map.entry("bones", 46f), Map.entry("cactus", 120f), Map.entry("dune", 54f), Map.entry("obelisk_broken", 230f),
+            Map.entry("pillar", 300f), Map.entry("pots", 96f), Map.entry("statue_seth", 250f), Map.entry("torch_stand", 170f),
+            Map.entry("wheel", 92f));
 
     /** Draws a decor prop from its art, if it is one and the art exists (batch pass). */
     public static void drawDecor(SpriteBatch batch, Function<String, Texture> art, String folder, PropDef prop) {
@@ -54,7 +57,7 @@ public final class PropRenderer {
     /** True for props with a real flame: they get fire particles and cast light. */
     public static boolean burns(PropDef prop) {
         return switch (prop.art()) {
-            case "torch", "brazier", "brazier_blue", "torch_wall" -> true;
+            case "torch", "brazier", "brazier_blue", "torch_wall", "torch_stand" -> true;
             default -> false;
         };
     }
@@ -65,6 +68,7 @@ public final class PropRenderer {
             case "brazier" -> prop.y() + 92;
             case "brazier_blue" -> prop.y() + 112;
             case "torch_wall" -> prop.y() + 96;
+            case "torch_stand" -> prop.y() + 140;
             default -> prop.y() + 18;
         };
     }
