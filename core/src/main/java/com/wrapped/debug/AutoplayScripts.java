@@ -42,6 +42,7 @@ public final class AutoplayScripts {
         if ("w1".equals(name)) return w1();
         if ("sanctum".equals(name)) return sanctum();
         if ("throne".equals(name)) return throne();
+        if ("sands".equals(name)) return sands();
         throw new IllegalArgumentException("unknown autoplay script '" + name + "'");
     }
 
@@ -127,6 +128,16 @@ public final class AutoplayScripts {
                 .afterFirst(BossPhaseChanged.class, e -> "ENRAGED".equals(e.phase()), 0.8f, "enraged")
                 .afterFirst(RelicGained.class, e -> true, 0.6f, "relic");
         return new AutoplayScript("m2", "sobek", null, List.of(), shots, 90f, true, true, false);
+    }
+
+
+    /** W4 showcase: the autopilot fights Seth's gate, its jackal-beasts and sand wraiths and then Seth himself. */
+    public static AutoplayScript sands() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(WaveStarted.class, e -> e.index() == 2, 1.2f, "wraiths")
+                .afterFirst(WaveStarted.class, e -> e.index() == 2, 2.1f, "sand-orb")
+                .afterFirst(WaveStarted.class, e -> e.index() == 2, 3.4f, "phased");
+        return new AutoplayScript("sands", "seth", null, List.of(), shots, 24f, true, true, false);
     }
 
     /** A photo of every room of the Sobek region, whole and unlit, for checking layouts. */
