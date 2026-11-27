@@ -2,6 +2,7 @@ package com.wrapped.gate;
 
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
+import com.wrapped.boss.SethPhaseOne;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.SandWraith;
@@ -22,6 +23,9 @@ public final class SethArenaFactory implements ArenaFactory {
             List.of(new Platform(600, 850, 290), new Platform(1550, 1800, 290)));
     private static final float LEFT_EDGE = 200, RIGHT_EDGE = 2200, WRAITH_HEIGHT = 380;
     static final String SETH_EPITHET = "LORD OF THE RED STORM";
+    /** Sized for the prince with his full kit: tougher than Sobek, the second god. */
+    public static final int BOSS_HP = 70;
+    private static final float HALF_WIDTH = 75, HEIGHT = 270;
 
     @Override
     public String gateName() {
@@ -72,7 +76,12 @@ public final class SethArenaFactory implements ArenaFactory {
 
     @Override
     public Boss createRoomBoss(String type, EventBus bus, RandomXS128 rng, Arena room, float x, float y) {
-        throw new IllegalArgumentException("gate " + gateName() + " has no boss '" + type + "'");
+        if (!"seth".equals(type)) throw new IllegalArgumentException("gate " + gateName() + " has no boss '" + type + "'");
+        Boss seth = new Boss("SETH", BOSS_HP, x, y, room, new SethPhaseOne(), rng, bus).titled(SETH_EPITHET);
+        seth.body().halfWidth = HALF_WIDTH;
+        seth.body().height = HEIGHT;
+        seth.body().moveBy(0);
+        return seth;
     }
 
     @Override
