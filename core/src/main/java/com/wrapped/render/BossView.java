@@ -16,6 +16,7 @@ import com.wrapped.anim.BossPoser;
 import com.wrapped.anim.PriestPoser;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.anim.SethPoser;
+import com.wrapped.anim.StandInPoser;
 import com.wrapped.anim.Skeleton;
 import com.wrapped.boss.AttackPattern;
 import com.wrapped.boss.Boss;
@@ -36,9 +37,12 @@ import java.util.function.Function;
  */
 public final class BossView implements Disposable {
     private static final Map<String, Function<Skeleton, BossAnimator>> ANIMATORS =
-            Map.of("sobek", BossPoser::new, "priest", PriestPoser::new, "seth", SethPoser::new);
+            Map.of("sobek", BossPoser::new, "priest", PriestPoser::new, "seth", SethPoser::new,
+                    "anubis", StandInPoser::new, "ammit", BossPoser::new);
     /** The shades of Seth: his own puppet in crimson, see-through while they gather. */
     private static final float SHADE_GATHERING = 0.55f, SHADE_RUSHING = 0.75f;
+    /** Ammit wears Sobek's crocodile pieces until her own sheet arrives, dyed the ochre of a lion's hide. */
+    private static final Color AMMIT_HIDE = new Color(1f, 0.78f, 0.5f, 1f);
     private static final float FEET_MARGIN = 30, FALLEN = 0.55f;
     private final Color color = new Color();
 
@@ -87,7 +91,9 @@ public final class BossView implements Disposable {
         area.set(boss.x() - 1200, boss.y() - FEET_MARGIN, 2400, 2400);
         viewport.calculateScissors(batch.getTransformMatrix(), area, scissor);
         if (!ScissorStack.pushScissors(scissor)) return;
-        batch.setColor(tint(boss, color));
+        tint(boss, color);
+        if ("ammit".equals(fight.type())) color.mul(AMMIT_HIDE);
+        batch.setColor(color);
         skeleton.draw(batch);
         batch.setColor(1, 1, 1, 1);
         batch.flush();

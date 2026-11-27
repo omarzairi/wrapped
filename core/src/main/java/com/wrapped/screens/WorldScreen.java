@@ -54,6 +54,7 @@ import com.wrapped.render.AkhAura;
 import com.wrapped.render.DummyRenderer;
 import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
+import com.wrapped.render.JudgmentFx;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
 import com.wrapped.render.Typography;
@@ -502,12 +503,14 @@ public final class WorldScreen extends ScreenAdapter {
     }
 
     private void drawGlow() {
-        if (!room().wind().isEmpty()) {
+        BossFight fight = world.stage().bossFight();
+        if (!room().wind().isEmpty() || fight != null) {
             Gdx.gl.glEnable(GL20.GL_BLEND);
             Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
             shapes.setProjectionMatrix(cam.combined);
             shapes.begin(ShapeRenderer.ShapeType.Filled);
             SandstormFx.draw(shapes, room().wind(), time);
+            if (fight != null) JudgmentFx.draw(shapes, fight.boss().hazards(), time);
             shapes.end();
         }
         batch.setProjectionMatrix(cam.combined);

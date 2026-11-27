@@ -91,4 +91,16 @@ class AssetIntegrityTest {
             }
         }
     }
+
+    @Test
+    void anubisAndAmmitStandInRigsParseAndImagesExist() throws IOException {
+        for (String path : new String[]{"boss/anubis.rig.json", "boss/ammit.rig.json"}) {
+            RigDefinition rig = RigLoader.parse(read(path));
+            for (PieceDef piece : rig.pieces()) {
+                assertTrue(Files.isRegularFile(ASSETS.resolve(piece.image())), path + " is missing image " + piece.image());
+            }
+            Skeleton skeleton = Skeleton.build(rig, image -> null);
+            assertDoesNotThrow(() -> skeleton.anchor("eye", new Vector2()), path + " needs an eye for its glow");
+        }
+    }
 }

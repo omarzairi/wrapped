@@ -1,0 +1,15 @@
+{
+  "imageScale": 0.6,
+  "origin": [150, 515],
+  "bones": [
+    {"name": "root", "pivot": [150, 515]},
+    {"name": "body", "parent": "root", "pivot": [150, 515]}
+  ],
+  "pieces": [
+    {"name": "anubis", "bone": "body", "image": "ui/card_anubis.png", "rect": [0, 0, 306, 524], "z": 0}
+  ],
+  "anchors": [
+    {"name": "eye", "bone": "body", "at": [115, 88]},
+    {"name": "palm", "bone": "body", "at": [240, 290]}
+  ]
+}
