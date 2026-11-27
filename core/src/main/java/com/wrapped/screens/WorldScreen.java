@@ -10,7 +10,6 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
@@ -57,12 +56,18 @@ import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
+import com.wrapped.render.Typography;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
+import com.wrapped.boss.Boss;
+import com.wrapped.boss.Hazards.Hazard;
+import com.wrapped.render.BossView;
+import com.wrapped.render.WaterFx;
 import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Ambush;
+import com.wrapped.world.BossFight;
 import com.wrapped.world.Arena;
 import com.wrapped.world.BreakableDef;
 import com.wrapped.world.BreakableWall;
@@ -76,6 +81,7 @@ import com.wrapped.world.World;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Plays a region room by room: the {@link World} decides where the prince is, this screen simulates the room,
@@ -93,7 +99,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final Matrix4 screenProj = new Matrix4().setToOrtho2D(0, 0, VW, VH);
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
-    private final BitmapFont font = new BitmapFont();
+    private final Typography type = new Typography();
     private final EventBus bus = new EventBus();
     private final RoomCatalog catalog;
     private final Hero hero;
@@ -104,6 +110,8 @@ public final class WorldScreen extends ScreenAdapter {
     private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
     private final SlashArcs arcs = new SlashArcs();
     private final MinionSprites minionSprites = new MinionSprites();
+    private final WaterFx waterFx = new WaterFx();
+    private final BossView bossView = new BossView();
     private final HitStop hitStop = new HitStop();
     private final SlowMotion slowMotion = new SlowMotion();
     private final CameraRig camera = new CameraRig(VW, VH, VW);
@@ -140,8 +148,8 @@ public final class WorldScreen extends ScreenAdapter {
         terrain = new TerrainRenderer(stone, texture(art + "ledge.png"));
         Texture regionBackdrop = texture(art + "bg_flooded_hall.png");
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
-        hud = new Hud(font, null);
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        hud = new Hud(type, null);
+        minionSprites.clipTo(viewport);
 
         ThothRecord.getInstance().listenTo(bus);
         hitStop.listenTo(bus);
@@ -224,6 +232,7 @@ public final class WorldScreen extends ScreenAdapter {
         for (Enemy e : enemies) e.update(dt);
         hero.projectiles().update(dt, enemies);
         combat.resolve(hero, enemies);
+        bossView.update(world.stage().bossFight(), dt);
         if (hero.isDead()) {
             respawnTimer += realDt;
             if (respawnTimer >= RESPAWN_DELAY) {
@@ -291,6 +300,12 @@ public final class WorldScreen extends ScreenAdapter {
         lights.clear();
         heroView.addLights(lights, hero);
         SpellRenderer.addLights(lights, hero.projectiles());
+        for (Enemy e : world.stage().enemies()) {
+            if (e instanceof Boss) continue;
+            if (e.isTangible() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, 0.55f, 0.95f, 0.85f, 0.6f);
+            if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, 0.4f, 1f, 0.92f, 0.7f));
+        }
+        bossView.addLights(lights);
         List<PropDef> props = room().props();
         for (int i = 0; i < props.size(); i++) PropRenderer.addLight(lights, props.get(i), time, i);
         lighting.contribute(lights);
@@ -329,13 +344,27 @@ public final class WorldScreen extends ScreenAdapter {
         batch.begin();
         particles.drawNormal(batch, soft);
         for (Enemy e : world.stage().enemies()) minionSprites.draw(batch, e);
+        bossView.draw(batch, viewport);
         batch.setColor(Color.WHITE);
         heroView.drawPuppet(batch);
         batch.end();
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (WaterDef w : def.water()) WaterStrip.drawSegment(shapes, w.x(), w.surfaceY(), w.width(), time);
+        if (!waterFx.ready()) drawThrown(h -> WaterStrip.drawBolt(shapes, h));
         shapes.end();
+        if (!waterFx.ready()) return;
+        batch.begin();
+        drawThrown(h -> waterFx.drawBolt(batch, h));
+        bossView.drawWater(batch, waterFx, time);
+        batch.end();
+    }
+
+    /** What the room's minions have thrown, drawn over the water (the boss's own is drawn by the boss view). */
+    private void drawThrown(Consumer<Hazard> draw) {
+        for (Enemy e : world.stage().enemies()) {
+            if (!(e instanceof Boss) && e.hazards() != null) e.hazards().forEach(draw);
+        }
     }
 
     /**
@@ -360,6 +389,10 @@ public final class WorldScreen extends ScreenAdapter {
         Ambush ambush = world.stage().ambush();
         if (door != null && ambush != null && ambush.fighting()) {
             for (Solid d : ambush.def().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());
+        }
+        BossFight fight = world.stage().bossFight();
+        if (door != null && fight != null && !fight.over()) {
+            for (Solid d : def.boss().doors()) batch.draw(door, d.x() - 12, d.y(), d.width() + 24, d.height());
         }
     }
 
@@ -389,6 +422,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.begin();
         heroView.drawGlow(batch, soft, hero, time);
+        bossView.drawGlow(batch, soft, time);
         particles.drawAdditive(batch, soft, lights);
         SpellRenderer.drawGlow(batch, soft, hero.projectiles(), time);
         batch.end();
@@ -412,12 +446,12 @@ public final class WorldScreen extends ScreenAdapter {
         batch.begin();
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
-        font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   E rest   F11 fullscreen    "
+        type.small.setColor(0.8f, 0.75f, 0.65f, 0.7f);
+        type.small.draw(batch,"A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   E rest   F11 fullscreen    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
         shapes.setProjectionMatrix(screenProj);
-        hud.draw(batch, shapes, hero, null, ThothRecord.getInstance());
+        hud.draw(batch, shapes, hero, bossView.liveBoss(), ThothRecord.getInstance());
     }
 
     private void runAutoplayChecks(boolean overview) {
@@ -460,13 +494,15 @@ public final class WorldScreen extends ScreenAdapter {
         ThothRecord.getInstance().setDemoInvincible(false);
         batch.dispose();
         shapes.dispose();
-        font.dispose();
+        type.dispose();
         rigAssets.dispose();
         lighting.dispose();
         soft.dispose();
         vignette.dispose();
         heroView.dispose();
         minionSprites.dispose();
+        bossView.dispose();
+        waterFx.dispose();
         for (Texture t : textures.values()) if (t != null) t.dispose();
     }
 }

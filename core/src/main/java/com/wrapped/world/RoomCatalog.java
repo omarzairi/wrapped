@@ -2,6 +2,7 @@ package com.wrapped.world;
 
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.GameConfig;
+import com.wrapped.events.EventBus;
 import com.wrapped.gate.ArenaFactory;
 
 import java.util.ArrayList;
@@ -55,7 +56,7 @@ public final class RoomCatalog {
         return fail(validate());
     }
 
-    /** Also checks that every enemy a room or ambush names is one the region's factory can make. */
+    /** Also checks that every enemy and boss a room or ambush names is one the region's factory can make. */
     public RoomCatalog requireValid(ArenaFactory factory) {
         List<String> problems = new ArrayList<>(validate());
         for (RoomDef room : rooms.values()) {
@@ -68,6 +69,13 @@ public final class RoomCatalog {
                 } catch (IllegalArgumentException e) {
                     problems.add(room.id() + ": " + e.getMessage());
                 }
+            }
+            BossDef boss = room.boss();
+            if (boss == null) continue;
+            try {
+                factory.createRoomBoss(boss.type(), new EventBus(), new RandomXS128(1), arena, boss.x(), boss.y());
+            } catch (IllegalArgumentException e) {
+                problems.add(room.id() + ": " + e.getMessage());
             }
         }
         return fail(problems);
@@ -159,6 +167,15 @@ public final class RoomCatalog {
             for (Solid s : room.solids()) {
                 if (s.contains(x, feet) || s.contains(x, centre)) {
                     problems.add(room.id() + ": entry '" + name + "' is inside a solid");
+                }
+            }
+            if (room.boss() == null) return;
+            float bossX = room.boss().x();
+            for (Solid door : room.boss().doors()) {
+                if (door.contains(x, feet) || door.contains(x, centre)) {
+                    problems.add(room.id() + ": entry '" + name + "' is inside a boss door");
+                } else if (door.x() > Math.min(x, bossX) && door.right() < Math.max(x, bossX) && door.contains(door.x() + 1, centre)) {
+                    problems.add(room.id() + ": entry '" + name + "' is shut out of the boss fight");
                 }
             }
         });

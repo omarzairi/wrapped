@@ -10,7 +10,7 @@ import com.wrapped.boss.Stance;
  * Procedural animation for Sobek. The art faces left, so "forward" (toward the hero) is a negative
  * (counter-clockwise) rotation and raising the jaws is positive; rig space is y-down, so sinking is +offsetY.
  */
-public final class BossPoser {
+public final class BossPoser implements BossAnimator {
     private static final float SINK_DEPTH = 540, BREATH_HZ = 1.8f;
 
     private final Skeleton skeleton;
@@ -24,6 +24,7 @@ public final class BossPoser {
     }
 
     /** Forgets the previous boss: springs at rest and the sink matching the new boss, so a fresh boss never pops in. */
+    @Override
     public void reset(Boss boss) {
         resetSprings();
         sink = boss.body().submerged ? SINK_DEPTH : 0;
@@ -43,14 +44,22 @@ public final class BossPoser {
         return -body.facing;
     }
 
+    @Override
+    public int facing(BossBody body) {
+        return artFacing(body);
+    }
+
+    @Override
     public float squashX() {
         return squashX.value();
     }
 
+    @Override
     public float squashY() {
         return squashY.value();
     }
 
+    @Override
     public void pose(Boss boss, float dt) {
         float t = boss.time();
         AttackPattern attack = boss.currentAttack();

@@ -9,8 +9,6 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
@@ -52,6 +50,7 @@ import com.wrapped.fx.ParticleSystem;
 import com.wrapped.fx.SlashArcs;
 import com.wrapped.fx.SlowMotion;
 import com.wrapped.fx.SoftTextures;
+import com.wrapped.fx.SurfaceBursts;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.ArenaTheme;
 import com.wrapped.gate.Gate;
@@ -67,6 +66,9 @@ import com.wrapped.render.HeroView;
 import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
+import com.wrapped.render.Typography;
+import com.wrapped.render.Typography.Glyph;
+import com.wrapped.render.WaterFx;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.WaterStrip;
 import com.wrapped.world.Arena;
@@ -83,8 +85,7 @@ public final class ArenaScreen extends ScreenAdapter {
     private final Matrix4 screenProj = new Matrix4().setToOrtho2D(0, 0, VW, VH);
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
-    private final BitmapFont font = new BitmapFont();
-    private final GlyphLayout layout = new GlyphLayout();
+    private final Typography type = new Typography();
     private final EventBus bus = new EventBus();
     private final ArenaFactory factory;
     private final ArenaTheme theme;
@@ -99,6 +100,8 @@ public final class ArenaScreen extends ScreenAdapter {
     private final ParticleSystem particles = new ParticleSystem(new RandomXS128(42));
     private final SlashArcs arcs = new SlashArcs();
     private final MinionSprites minionSprites = new MinionSprites();
+    private final WaterFx waterFx = new WaterFx();
+    private final SurfaceBursts surfaceBursts = new SurfaceBursts(0.7f);
     private final HitStop hitStop = new HitStop();
     private final SlowMotion slowMotion = new SlowMotion();
     private final CameraRig camera;
@@ -133,8 +136,7 @@ public final class ArenaScreen extends ScreenAdapter {
         backdrop = new Backdrop(wall, theme);
         bossSkeleton = theme.bossRig() == null ? null : rigAssets.loadSkeleton(Gdx.files.internal(theme.bossRig()));
         bossPoser = bossSkeleton == null ? null : new BossPoser(bossSkeleton);
-        hud = new Hud(font, theme.bossEpithet());
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        hud = new Hud(type, theme.bossEpithet());
         particles.seedMotes(70, 0, arena.width(), arena.floorY(), VH);
 
         ThothRecord.getInstance().listenTo(bus);
@@ -253,6 +255,9 @@ public final class ArenaScreen extends ScreenAdapter {
             for (float x : backdrop.brazierXs()) particles.fire(x, arena.floorY() + 92);
         }
         particles.update(dt, arena.floorY());
+        Boss boss = gate.boss();
+        if (boss != null) surfaceBursts.track(boss.isAlive() && boss.body().submerged, boss.x(), arena.floorY());
+        surfaceBursts.update(dt);
         arcs.update(dt);
         heroView.update(dt);
         lighting.update(dt);
@@ -267,12 +272,16 @@ public final class ArenaScreen extends ScreenAdapter {
         backdrop.addLights(lights, camera.x(), time, arena.floorY());
         heroView.addLights(lights, hero);
         SpellRenderer.addLights(lights, hero.projectiles());
+        for (Enemy e : gate.enemies()) if (e.isAlive() && e.contactDamage() > 0) lights.add(e.x(), e.y() + 30, 190, 0.55f, 0.95f, 0.85f, 0.6f);
         Boss boss = gate.boss();
         if (bossVisible(boss)) {
             float tele = boss.currentAttack() == null ? 0 : boss.currentAttack().telegraph();
             bossSkeleton.anchor("eye", v);
             lights.add(v.x, v.y, 260, 0.4f, 1f, 0.9f, 0.8f + 0.5f * tele);
         }
+        if (boss != null) boss.hazards().forEach(h -> lights.add(h.x(), h.y() + 40, 220, 0.4f, 1f, 0.92f, 0.75f));
+        if (boss != null && boss.isAlive() && boss.body().submerged) lights.add(boss.x(), arena.floorY() + 20, 260, 0.4f, 1f, 0.92f, 0.6f);
+        surfaceBursts.forEach(b -> lights.add(b.x(), b.y() + 80, 340, 0.4f, 1f, 0.92f, 1.2f * (1 - b.progress())));
         lighting.contribute(lights);
     }
 
@@ -317,16 +326,21 @@ public final class ArenaScreen extends ScreenAdapter {
         Boss boss = gate.boss();
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        boolean under = boss != null && boss.isAlive() && boss.body().submerged;
+        float pull = under && boss.currentAttack() != null && boss.currentAttack().stance() == Stance.LURK ? 1 : 0.35f;
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         if (theme.water()) WaterStrip.draw(shapes, arena, time);
-        if (boss != null) {
-            if (boss.isAlive() && boss.body().submerged) {
-                boolean lurking = boss.currentAttack() != null && boss.currentAttack().stance() == Stance.LURK;
-                WaterStrip.drawRipples(shapes, boss.x(), arena.floorY(), time, lurking ? 1 : 0.35f);
-            }
+        if (boss != null && !waterFx.ready()) {
+            if (under) WaterStrip.drawRipples(shapes, boss.x(), arena.floorY(), time, pull);
             boss.hazards().forEach(h -> WaterStrip.drawWave(shapes, h));
         }
         shapes.end();
+        if (boss == null || !waterFx.ready()) return;
+        batch.begin();
+        if (under) waterFx.drawWhirl(batch, boss.x(), arena.floorY() + 20, time, pull);
+        boss.hazards().forEach(h -> waterFx.drawWave(batch, h));
+        surfaceBursts.forEach(b -> waterFx.drawBurst(batch, b));
+        batch.end();
     }
 
     /** The ultimate's cinematic: the lit scene darkens under the glow pass, so only the prince's light cuts through. */
@@ -394,11 +408,9 @@ public final class ArenaScreen extends ScreenAdapter {
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
         String title = "WRAPPED  ·  GATE OF " + factory.gateName();
-        font.setColor(0.95f, 0.82f, 0.55f, 0.85f);
-        layout.setText(font, title);
-        font.draw(batch, title, (VW - layout.width) / 2, VH - 18);
-        font.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        font.draw(batch, "A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
+        type.framed(batch, type.small, title, Glyph.SUN, VW / 2, VH - 16, 0.95f, 0.82f, 0.55f, 0.85f);
+        type.small.setColor(0.8f, 0.75f, 0.65f, 0.7f);
+        type.small.draw(batch,"A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
 
@@ -429,7 +441,7 @@ public final class ArenaScreen extends ScreenAdapter {
     public void dispose() {
         batch.dispose();
         shapes.dispose();
-        font.dispose();
+        type.dispose();
         rigAssets.dispose();
         lighting.dispose();
         soft.dispose();
@@ -437,5 +449,6 @@ public final class ArenaScreen extends ScreenAdapter {
         wall.dispose();
         heroView.dispose();
         minionSprites.dispose();
+        waterFx.dispose();
     }
 }

@@ -5,5 +5,11 @@ package com.wrapped.boss;
  * effects read this instead of asking for concrete attack classes, so new attacks plug in without touching them.
  */
 public enum Stance {
-    WIND_UP, LUNGE, SWEEP, DIVE, LURK, ERUPT, RECOVER
+    WIND_UP, LUNGE, SWEEP, DIVE, LURK, ERUPT, RECOVER,
+    /** Drawing water up before a spell. */
+    CHANNEL,
+    /** Releasing a spell at the hero. */
+    CAST,
+    /** Calling minions out of the water. */
+    SUMMON
 }

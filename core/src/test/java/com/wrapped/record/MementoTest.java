@@ -85,6 +85,13 @@ class MementoTest {
     }
 
     @Test
+    void futureSaveVersionStartsFresh() throws IOException {
+        Path path = dir.resolve("wrapped-save.json");
+        Files.writeString(path, "{ \"version\": 2, \"relics\": [], \"shards\": [] }");
+        assertTrue(new SaveFile(path).read().isEmpty(), "a save from a newer game is not misread as ours");
+    }
+
+    @Test
     void missingSaveIsEmpty() {
         assertTrue(new SaveFile(dir.resolve("none.json")).read().isEmpty());
     }

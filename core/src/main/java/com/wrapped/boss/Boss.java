@@ -10,6 +10,8 @@ import com.wrapped.events.Events.BossHit;
 import com.wrapped.events.Events.BossPhaseChanged;
 import com.wrapped.world.Arena;
 
+import java.util.List;
+
 /** State pattern context for a boss fight: the current {@link BossPhase} picks the {@link AttackPattern}s it runs. */
 public final class Boss implements Enemy {
     private static final float WALK_SPEED = 120, KEEP_DISTANCE = 380, FLASH_TIME = 0.1f, ENTRANCE_TIME = 1.0f;
@@ -21,12 +23,19 @@ public final class Boss implements Enemy {
     private final EventBus events;
     private final BossBody body = new BossBody();
     private final Hazards hazards = new Hazards();
+    private String epithet = "";
     private BossPhase phase;
     private AttackPattern currentAttack;
     private int hp, nextAttack;
     private float heroX, idleTimer, flash, time, entranceTimer;
 
+    /** A boss standing on the arena's floor. */
     public Boss(String name, int maxHp, float x, Arena arena, BossPhase first, RandomXS128 random, EventBus events) {
+        this(name, maxHp, x, arena.floorY(), arena, first, random, events);
+    }
+
+    /** A boss standing at (x, y): rooms have no single floor, so the room says where his feet are. */
+    public Boss(String name, int maxHp, float x, float y, Arena arena, BossPhase first, RandomXS128 random, EventBus events) {
         this.name = name;
         this.maxHp = maxHp;
         this.hp = maxHp;
@@ -34,7 +43,7 @@ public final class Boss implements Enemy {
         this.random = random;
         this.events = events;
         body.x = x;
-        body.y = arena.floorY();
+        body.y = y;
         body.setBounds(arena.minX(), arena.maxX());
         heroX = x;
         enterPhase(first);
@@ -130,8 +139,14 @@ public final class Boss implements Enemy {
         return currentAttack == null ? 0 : currentAttack.damage();
     }
 
+    @Override
     public Hazards hazards() {
         return hazards;
+    }
+
+    /** Minions this boss has called since the last time; the room makes them. */
+    public List<Summon> takeSummons() {
+        return body.takeSummons();
     }
 
     public BossPhase phase() {
@@ -148,6 +163,17 @@ public final class Boss implements Enemy {
 
     public String name() {
         return name;
+    }
+
+    /** Gives the boss the title shown under his name ("THE DROWNED JAW"); returns him, for building. */
+    public Boss titled(String epithet) {
+        this.epithet = epithet == null ? "" : epithet;
+        return this;
+    }
+
+    /** His title, or empty for none. */
+    public String epithet() {
+        return epithet;
     }
 
     public int hp() {

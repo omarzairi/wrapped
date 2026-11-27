@@ -1,0 +1,36 @@
+{
+  "imageScale": 0.22,
+  "origin": [505, 1295],
+  "bones": [
+    {"name": "root", "pivot": [505, 1295]},
+    {"name": "hips", "parent": "root", "pivot": [505, 950]},
+    {"name": "legBack", "parent": "hips", "pivot": [470, 950]},
+    {"name": "legFront", "parent": "hips", "pivot": [540, 950]},
+    {"name": "robe", "parent": "hips", "pivot": [490, 850]},
+    {"name": "torso", "parent": "hips", "pivot": [505, 880]},
+    {"name": "head", "parent": "torso", "pivot": [526, 525]},
+    {"name": "armBack", "parent": "torso", "pivot": [382, 585]},
+    {"name": "forearmBack", "parent": "armBack", "pivot": [366, 795]},
+    {"name": "armFront", "parent": "torso", "pivot": [602, 565]},
+    {"name": "forearmFront", "parent": "armFront", "pivot": [625, 785]},
+    {"name": "staff", "parent": "forearmFront", "pivot": [675, 1025]}
+  ],
+  "pieces": [
+    {"name": "forearm_hand", "bone": "forearmBack", "image": "boss/priest/forearm_hand.png", "rect": [288, 761, 231, 317], "z": 0},
+    {"name": "arm_back", "bone": "armBack", "image": "boss/priest/arm_back.png", "rect": [269, 553, 162, 336], "z": 1},
+    {"name": "robe", "bone": "robe", "image": "boss/priest/robe.png", "rect": [270, 770, 404, 528], "z": 2},
+    {"name": "leg_back", "bone": "legBack", "image": "boss/priest/leg_back.png", "rect": [398, 925, 191, 370], "z": 3},
+    {"name": "leg_front", "bone": "legFront", "image": "boss/priest/leg_front.png", "rect": [438, 925, 181, 374], "z": 4},
+    {"name": "arm_front", "bone": "armFront", "image": "boss/priest/arm_front.png", "rect": [529, 541, 149, 272], "z": 4},
+    {"name": "torso", "bone": "torso", "image": "boss/priest/torso.png", "rect": [329, 487, 320, 610], "z": 5},
+    {"name": "head", "bone": "head", "image": "boss/priest/head.png", "rect": [321, 157, 499, 592], "z": 6},
+    {"name": "collar_front", "bone": "torso", "image": "boss/priest/collar_front.png", "rect": [449, 517, 152, 52], "z": 7},
+    {"name": "staff", "bone": "staff", "image": "boss/priest/staff.png", "rect": [591, 478, 186, 914], "z": 9},
+    {"name": "forearm_fist", "bone": "forearmFront", "image": "boss/priest/forearm_fist.png", "rect": [560, 750, 170, 322], "z": 10}
+  ],
+  "anchors": [
+    {"name": "eye", "bone": "head", "at": [625, 335]},
+    {"name": "staffHead", "bone": "staff", "at": [686, 552]},
+    {"name": "palm", "bone": "forearmBack", "at": [445, 1005]}
+  ]
+}

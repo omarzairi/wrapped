@@ -59,6 +59,15 @@ public final class WaterStrip {
         }
     }
 
+    /** A spat water bolt: a teal glob with a bright core, for when the bolt art is missing. */
+    public static void drawBolt(ShapeRenderer s, Hazard h) {
+        float cx = h.x(), cy = h.y() + h.height() / 2, r = h.height() / 2;
+        s.setColor(0.1f, 0.55f, 0.55f, 0.85f);
+        s.circle(cx, cy, r);
+        s.setColor(0.8f, 1f, 0.97f, 0.9f);
+        s.circle(cx + (h.vx() >= 0 ? 1 : -1) * r * 0.35f, cy + r * 0.2f, r * 0.4f);
+    }
+
     /** A wave hazard: a curling crest with foam, leaning the way it travels. */
     public static void drawWave(ShapeRenderer s, Hazard h) {
         float x = h.x(), y = h.y(), w = h.width(), ht = h.height();

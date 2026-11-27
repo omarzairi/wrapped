@@ -102,6 +102,7 @@ class ShrineTest {
     void milestonesSave() {
         bus.publish(new ShardGained("a_shard"));
         bus.publish(new AmbushCleared("a_room"));
-        assertEquals(2, saves.size());
+        bus.publish(new com.wrapped.events.Events.WallBroken("a_wall"));
+        assertEquals(3, saves.size(), "a broken secret wall is saved too");
     }
 }

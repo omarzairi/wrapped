@@ -4,7 +4,9 @@ import com.wrapped.combat.SlashKind;
 import com.wrapped.events.Events.AkhAwakened;
 import com.wrapped.events.Events.BossAppeared;
 import com.wrapped.events.Events.BossAttackStarted;
+import com.wrapped.events.Events.BossDefeated;
 import com.wrapped.events.Events.BossPhaseChanged;
+import com.wrapped.events.Events.BossRoomCleared;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.EyeOfRaUnleashed;
 import com.wrapped.events.Events.HeroDashed;
@@ -38,7 +40,37 @@ public final class AutoplayScripts {
         if ("m2".equals(name)) return m2();
         if ("rooms".equals(name)) return rooms();
         if ("w1".equals(name)) return w1();
+        if ("sanctum".equals(name)) return sanctum();
+        if ("throne".equals(name)) return throne();
         throw new IllegalArgumentException("unknown autoplay script '" + name + "'");
+    }
+
+    /** W2b showcase: the autopilot fights the Drowned Priest in his sanctum, through both rites, until he falls. */
+    public static AutoplayScript sanctum() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(BossAppeared.class, e -> true, 1.0f, "priest-appears")
+                .afterFirst(BossAttackStarted.class, e -> "staff_sweep".equals(e.attack()), 0.45f, "staff-raised")
+                .afterFirst(BossAttackStarted.class, e -> "staff_sweep".equals(e.attack()), 0.62f, "staff-chop")
+                .afterFirst(BossAttackStarted.class, e -> "water_volley".equals(e.attack()), 0.8f, "volley")
+                .afterFirst(BossPhaseChanged.class, e -> "FLOOD RITE".equals(e.phase()), 0.5f, "flood-rite")
+                .afterFirst(BossAttackStarted.class, e -> "summon_hatchlings".equals(e.attack()), 0.6f, "summon")
+                .afterFirst(BossAttackStarted.class, e -> "summon_hatchlings".equals(e.attack()), 1.4f, "summoned")
+                .afterFirst(BossDefeated.class, e -> true, 0.8f, "priest-falls")
+                .afterFirst(BossRoomCleared.class, e -> true, 2.0f, "doors-open");
+        return new AutoplayScript("sanctum", null, "sobek/priests_sanctum", List.of(), shots, 60f, true, true, false);
+    }
+
+    /** W2b showcase: Sobek rises in his flooded throne inside the world and the autopilot fights him for the relic. */
+    public static AutoplayScript throne() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(BossAppeared.class, e -> true, 0.4f, "throne-entered")
+                .afterFirst(BossAppeared.class, e -> true, 1.6f, "sobek-rises")
+                .afterFirst(BossAttackStarted.class, e -> "lunge_bite".equals(e.attack()), 0.7f, "lunge")
+                .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 0.95f, "lurking")
+                .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 1.25f, "water-serpent")
+                .afterFirst(RelicGained.class, e -> true, 0.6f, "relic")
+                .afterFirst(BossRoomCleared.class, e -> true, 2.5f, "sobek-sunk");
+        return new AutoplayScript("throne", null, "sobek/sobeks_throne", List.of(), shots, 100f, true, true, false);
     }
 
     /** Milestone 1 showcase: run, jump, a 3-hit combo kill, a dash, a pogo, a contact hit, and a window resize. */
@@ -89,7 +121,9 @@ public final class AutoplayScripts {
                 .afterFirst(BossPhaseChanged.class, e -> "DROWNING".equals(e.phase()), 0.8f, "phase-2")
                 .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 0.95f, "lurking")
                 .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 1.2f, "erupt")
+                .afterFirst(BossAttackStarted.class, e -> "submerge_erupt".equals(e.attack()), 1.5f, "erupt-burst")
                 .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 0.8f, "water-wave")
+                .afterFirst(BossAttackStarted.class, e -> "water_wave".equals(e.attack()), 1.25f, "water-serpent")
                 .afterFirst(BossPhaseChanged.class, e -> "ENRAGED".equals(e.phase()), 0.8f, "enraged")
                 .afterFirst(RelicGained.class, e -> true, 0.6f, "relic");
         return new AutoplayScript("m2", "sobek", null, List.of(), shots, 90f, true, true, false);

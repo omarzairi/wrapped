@@ -4,6 +4,7 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.wrapped.debug.AutoplayScript;
 import com.wrapped.debug.AutoplayScripts;
+import com.wrapped.debug.PuppetPreviewScreen;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.gate.TrainingArenaFactory;
@@ -15,11 +16,16 @@ import com.wrapped.world.RoomCatalog;
 
 /**
  * Starts in the Sobek region's world. {@code -Pgate=training|sobek} opens a single-room arena instead, and
- * {@code -Proom=sobek/well_shaft} jumps straight into a room (demo mode).
+ * {@code -Proom=sobek/well_shaft} jumps straight into a room (demo mode), and {@code -Ppreview=minions} saves
+ * close-ups of the minion puppets.
  */
 public class WrappedGame extends Game {
     @Override
     public void create() {
+        if (System.getProperty("wrapped.preview") != null) {
+            setScreen(new PuppetPreviewScreen());
+            return;
+        }
         String autoplay = System.getProperty("wrapped.autoplay");
         AutoplayScript script = autoplay == null ? null : AutoplayScripts.byName(autoplay);
         String gate = System.getProperty("wrapped.gate", script != null ? script.gate() : null);

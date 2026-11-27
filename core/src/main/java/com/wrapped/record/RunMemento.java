@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
  * inside; everyone else, the save file included, can only keep it, write it out and read it back.
  */
 public final class RunMemento {
+    private static final int VERSION = 1;
+
     final List<String> relics, shards, done;
     final int deaths;
     final float playTime;
@@ -37,6 +39,7 @@ public final class RunMemento {
         try {
             JsonValue root = new JsonReader().parse(json);
             if (root == null || !root.isObject()) throw new IllegalArgumentException("a save must be a JSON object");
+            if (root.getInt("version", 1) > VERSION) throw new IllegalArgumentException("save from a newer version");
             JsonValue rest = root.get("rest");
             RestPoint restPoint = rest == null || rest.isNull() ? null : new RestPoint(rest.getString(0), rest.getString(1));
             return new RunMemento(strings(root, "relics"), strings(root, "shards"), strings(root, "done"),

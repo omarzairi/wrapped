@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
@@ -12,6 +11,8 @@ import com.wrapped.GameConfig;
 import com.wrapped.boss.Boss;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.BossAppeared;
+import com.wrapped.events.Events.HeroRested;
+import com.wrapped.events.Events.ShardGained;
 import com.wrapped.events.Events.RelicGained;
 import com.wrapped.events.Events.WaveStarted;
 import com.wrapped.hero.AkhState;
@@ -19,42 +20,54 @@ import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroForm;
 import com.wrapped.hero.HeroTuning;
 import com.wrapped.record.ThothRecord;
+import com.wrapped.render.Typography.Glyph;
 
 /** Screen-space overlay: ankh health, Ka charges, the Sun meter, the boss bar, relic icons, and the banners. */
 public final class Hud {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT;
     private static final float BAR_W = 640, BAR_H = 14, BAR_Y = 46;
     private static final float WAVE_TIME = 1.5f, TITLE_TIME = 2f, RELIC_TIME = 3.2f;
-    private static final float NAME_SCALE = 1.25f, NAME_GAP = 34, NAME_Y = BAR_Y + BAR_H + 26;
+    private static final float NAME_GAP = 34, NAME_Y = BAR_Y + BAR_H + 36;
     private static final float SUN_Y = VH - 48, SUN_RADIUS = 22;
 
-    private final BitmapFont font;
-    private final String epithet;
-    private final GlyphLayout layout = new GlyphLayout();
+    private final Typography type;
+    private final String gateEpithet;
+    private String epithet;
     private final float[] widths = new float[2];
-    private String waveText = "", titleName = "", relicText = "";
+    private String waveText = "", titleName = "", relicText = "", bannerTitle = "";
     private float waveTimer, titleTimer, relicTimer, chipHp = -1, time, lastDt;
 
-    /** epithet is the boss's title from the gate's theme ("THE DROWNED JAW"), or null for none. */
-    public Hud(BitmapFont font, String epithet) {
-        this.font = font;
-        this.epithet = epithet == null ? "" : epithet;
+    /** epithet is the boss's title from the gate's theme ("THE DROWNED JAW"), or null; a boss's own title wins. */
+    public Hud(Typography type, String epithet) {
+        this.type = type;
+        this.gateEpithet = epithet == null ? "" : epithet;
+        this.epithet = gateEpithet;
     }
 
     public void listenTo(EventBus bus) {
         bus.subscribe(WaveStarted.class, e -> {
-            waveText = "WAVE " + e.index() + " / " + e.total();
+            waveText = "WAVE " + Roman.numeral(e.index()) + " OF " + Roman.numeral(e.total());
             waveTimer = WAVE_TIME;
         });
+        bus.subscribe(HeroRested.class, e -> banner("RESTED", "The Shrine of Osiris keeps your place"));
+        bus.subscribe(ShardGained.class, e -> banner("ANKH SHARD", "+1 ankh"));
         bus.subscribe(BossAppeared.class, e -> {
             titleName = e.name();
             titleTimer = TITLE_TIME;
             chipHp = e.maxHp();
         });
         bus.subscribe(RelicGained.class, e -> {
+            bannerTitle = "RELIC WRAPPED";
             relicText = e.description();
             relicTimer = RELIC_TIME;
         });
+    }
+
+    /** A short centred banner (title over a line of text), as for a relic, a rest or a shard. */
+    private void banner(String title, String text) {
+        bannerTitle = title;
+        relicText = text;
+        relicTimer = RELIC_TIME;
     }
 
     public void update(float realDt) {
@@ -67,6 +80,7 @@ public final class Hud {
 
     /** Both renderers must already use a screen-space projection. */
     public void draw(SpriteBatch batch, ShapeRenderer s, Hero hero, Boss boss, ThothRecord record) {
+        if (boss != null) epithet = boss.epithet().isEmpty() ? gateEpithet : boss.epithet();
         boolean bossBar = boss != null && boss.isAlive();
         if (bossBar) {
             float target = boss.hp();
@@ -85,46 +99,50 @@ public final class Hud {
             drawNameRule(s, boss);
         }
         if (titleTimer > 0) {
-            float a = fade(titleTimer, TITLE_TIME) * 0.55f;
-            s.setColor(0, 0, 0, a);
-            s.rect(0, VH * 0.56f, VW, 110);
+            float a = fade(titleTimer, TITLE_TIME), bottom = VH * 0.56f - 54, height = 172;
+            s.setColor(0, 0, 0, a * 0.6f);
+            s.rect(0, bottom, VW, height);
+            s.setColor(0.85f, 0.66f, 0.3f, a * 0.55f);
+            s.rect(0, bottom, VW, 1.5f);
+            s.rect(0, bottom + height - 1.5f, VW, 1.5f);
         }
         s.end();
 
         batch.begin();
         if (hero.sun().isFull() && hero.state().form() != HeroForm.AKH) {
-            font.getData().setScale(1.3f);
-            font.setColor(0.25f, 0.12f, 0.02f, 0.75f + 0.25f * MathUtils.sin(time * 6));
-            layout.setText(font, "I");
-            font.draw(batch, "I", sunX(hero) - layout.width / 2, SUN_Y + layout.height / 2);
+            BitmapFont key = type.heading;
+            float h = key.getCapHeight();
+            type.centered(batch, key, "I", sunX(hero), SUN_Y + h / 2, 0.25f, 0.12f, 0.02f, 0.75f + 0.25f * MathUtils.sin(time * 6));
         }
         if (bossBar) drawBossName(batch, boss);
-        if (waveTimer > 0) centered(batch, waveText, VH * 0.74f, 2.2f, 0.95f, 0.82f, 0.5f, fade(waveTimer, WAVE_TIME));
-        if (titleTimer > 0) {
-            float a = fade(titleTimer, TITLE_TIME);
-            centered(batch, titleName, VH * 0.56f + 78, 3.6f, 0.98f, 0.86f, 0.55f, a);
-            if (!epithet.isEmpty()) centered(batch, epithet, VH * 0.56f + 30, 1.5f, 0.62f, 0.9f, 0.88f, a);
+        if (waveTimer > 0) {
+            type.framed(batch, type.banner, waveText, Glyph.SCARAB, VW / 2, VH * 0.74f, 0.97f, 0.8f, 0.45f, fade(waveTimer, WAVE_TIME));
         }
+        if (titleTimer > 0) drawTitleCard(batch, fade(titleTimer, TITLE_TIME));
         if (relicTimer > 0) {
-            float a = fade(relicTimer, RELIC_TIME);
-            centered(batch, "RELIC WRAPPED", VH * 0.34f, 2.0f, 0.98f, 0.82f, 0.45f, a);
-            centered(batch, relicText, VH * 0.34f - 36, 1.2f, 0.7f, 0.95f, 0.9f, a);
+            float a = fade(relicTimer, RELIC_TIME), y = VH * 0.34f;
+            type.framed(batch, type.banner, bannerTitle, Glyph.ANKH, VW / 2, y, 0.98f, 0.8f, 0.42f, a);
+            float below = y - type.banner.getCapHeight() - 18, w = type.width(type.body, relicText) + 60;
+            type.rule(batch, (VW - w) / 2, below + 6, w, 1.5f, 0.85f, 0.66f, 0.3f, 0.7f * a);
+            type.centered(batch, type.body, relicText, VW / 2, below - 6, 0.66f, 0.94f, 0.9f, a);
         }
-        font.getData().setScale(1);
-        font.setColor(Color.WHITE);
+        batch.setColor(Color.WHITE);
         batch.end();
+    }
+
+    /** The boss's name in carved gold between two eyes of Horus, his epithet under a gold rule. */
+    private void drawTitleCard(SpriteBatch batch, float a) {
+        float nameTop = VH * 0.56f + 88;
+        type.framed(batch, type.display, titleName, Glyph.EYE_OF_HORUS, VW / 2, nameTop, 0.98f, 0.84f, 0.5f, a);
+        if (epithet.isEmpty()) return;
+        float ruleY = nameTop - type.display.getCapHeight() - 24, w = Math.max(type.width(type.display, titleName), type.width(type.body, epithet)) + 120;
+        type.rule(batch, (VW - w) / 2, ruleY, w, 2, 0.85f, 0.66f, 0.3f, 0.8f * a);
+        type.centered(batch, type.body, epithet, VW / 2, ruleY - 12, 0.62f, 0.92f, 0.88f, a);
     }
 
     private static float fade(float remaining, float total) {
         float elapsed = total - remaining;
         return MathUtils.clamp(Math.min(elapsed / 0.18f, remaining / 0.5f), 0, 1);
-    }
-
-    private void centered(SpriteBatch batch, String text, float y, float scale, float r, float g, float b, float a) {
-        font.getData().setScale(scale);
-        font.setColor(r, g, b, a);
-        layout.setText(font, text);
-        font.draw(batch, text, (VW - layout.width) / 2, y);
     }
 
     private void drawAnkhs(ShapeRenderer s, Hero hero) {
@@ -249,31 +267,29 @@ public final class Hud {
     }
 
     /**
-     * Lays out "NAME — EPITHET" centred above the bar and returns the x of the name; the default font has no
-     * em dash, so the dash is a rule drawn in the gap between the two parts.
+     * Lays out "NAME — EPITHET" centred above the bar and returns the x of the name; the dash is a small gold
+     * diamond on a rule, drawn in the gap between the two parts.
      */
     private float nameLayout(String name, float[] partWidths) {
-        font.getData().setScale(NAME_SCALE);
-        layout.setText(font, name);
-        partWidths[0] = layout.width;
-        layout.setText(font, epithet);
-        partWidths[1] = layout.width;
-        font.getData().setScale(1);
+        partWidths[0] = type.width(type.heading, name);
+        partWidths[1] = type.width(type.heading, epithet);
         return (VW - (partWidths[0] + nameGap() + partWidths[1])) / 2;
     }
 
     private void drawNameRule(ShapeRenderer s, Boss boss) {
         if (epithet.isEmpty()) return;
-        float x = nameLayout(boss.name(), widths) + widths[0];
+        float x = nameLayout(boss.name(), widths) + widths[0], mid = NAME_Y - type.heading.getCapHeight() / 2;
         s.setColor(0.95f, 0.84f, 0.6f, 1);
-        s.rect(x + 8, NAME_Y - 9, NAME_GAP - 16, 2);
+        s.rect(x + 7, mid - 1, NAME_GAP - 14, 2);
+        float cx = x + NAME_GAP / 2;
+        s.triangle(cx - 5, mid, cx, mid + 5, cx + 5, mid);
+        s.triangle(cx - 5, mid, cx, mid - 5, cx + 5, mid);
     }
 
     private void drawBossName(SpriteBatch batch, Boss boss) {
         float x = nameLayout(boss.name(), widths);
-        font.getData().setScale(NAME_SCALE);
-        font.setColor(0.95f, 0.84f, 0.6f, 1);
-        font.draw(batch, boss.name(), x, NAME_Y);
-        if (!epithet.isEmpty()) font.draw(batch, epithet, x + widths[0] + nameGap(), NAME_Y);
+        type.heading.setColor(0.97f, 0.85f, 0.58f, 1);
+        type.heading.draw(batch, boss.name(), x, NAME_Y);
+        if (!epithet.isEmpty()) type.heading.draw(batch, epithet, x + widths[0] + nameGap(), NAME_Y);
     }
 }

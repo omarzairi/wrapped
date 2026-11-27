@@ -1,7 +1,9 @@
 package com.wrapped.combat;
 
+import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.ReedLurker;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.hero.HeroInput;
@@ -83,6 +85,24 @@ class CombatResolverTest {
         resolver.resolve(h.hero, List.of(dummy));
         assertEquals(4, h.hero.health());
         assertEquals(1, h.events.count(HeroHurt.class));
+    }
+
+    @Test
+    void submergedLurkerDoesNotTouchTheHero() {
+        ReedLurker lurker = new ReedLurker(h.arena, 1000, 18, new RandomXS128(3));
+        resolver.resolve(h.hero, List.of(lurker));
+        assertEquals(5, h.hero.health(), "under the water it has no body to bump into");
+    }
+
+    @Test
+    void lurkerBoltHurtsTheHero() {
+        ReedLurker lurker = new ReedLurker(h.arena, 1300, 18, new RandomXS128(3));
+        for (int i = 0; i < 180 && h.hero.health() == 5; i++) {
+            h.hero.update(input(), HeroHarness.DT);
+            lurker.update(HeroHarness.DT);
+            resolver.resolve(h.hero, List.of(lurker));
+        }
+        assertEquals(4, h.hero.health(), "the spat bolt reaches the hero 300 px away");
     }
 
     @Test

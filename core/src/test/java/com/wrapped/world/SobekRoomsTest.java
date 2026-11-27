@@ -49,7 +49,45 @@ class SobekRoomsTest {
     @Test
     void sobekRoomsAreValid() {
         assertEquals(List.of(), catalog.validate());
-        assertEquals(6, catalog.region().rooms().size());
+        assertDoesNotThrow(() -> catalog.requireValid(new SobekArenaFactory()));
+        assertEquals(8, catalog.region().rooms().size());
+    }
+
+    @Test
+    void theHallLeadsThroughTheSanctumToTheThrone() {
+        assertEquals("sobek/priests_sanctum", exitTo("sobek/hall_of_offerings", "east"));
+        assertEquals("sobek/sobeks_throne", exitTo("sobek/priests_sanctum", "east"));
+        assertEquals("sobek/priests_sanctum", exitTo("sobek/sobeks_throne", "west"));
+        assertEquals("priest", catalog.room("sobek/priests_sanctum").boss().type());
+        assertEquals("sobek", catalog.room("sobek/sobeks_throne").boss().type());
+    }
+
+    private String exitTo(String room, String exitId) {
+        return catalog.room(room).exits().stream().filter(e -> e.id().equals(exitId)).findFirst().orElseThrow().toRoom();
+    }
+
+    @Test
+    void bossesStandOnTheirRoomFloors() {
+        for (String id : catalog.region().rooms()) {
+            RoomDef room = catalog.room(id);
+            if (room.boss() == null) continue;
+            Arena arena = Arena.room(room.width(), room.height(), room.solids(), room.platforms());
+            BossDef boss = room.boss();
+            assertTrue(arena.solidAt(boss.x(), boss.y() - 1), id + ": ground under the boss's feet");
+            assertTrue(!arena.solidAt(boss.x(), boss.y() + 10), id + ": the boss is not inside the floor");
+        }
+    }
+
+    @Test
+    void sobeksThroneIsTheArenaHeKnows() {
+        RoomDef throne = catalog.room("sobek/sobeks_throne");
+        Arena arena = new SobekArenaFactory().createArena();
+        Arena room = Arena.room(throne.width(), throne.height(), throne.solids(), throne.platforms());
+        assertEquals(arena.width(), throne.width());
+        assertEquals("arena/test_tomb.png", throne.backdrop());
+        assertEquals(arena.platforms(), throne.platforms());
+        assertEquals(arena.floorY(), room.groundBelow(1200, 400), 1e-3, "the same floor height");
+        assertTrue(room.solidAt(1200, arena.ceilingY() + 5), "the same ceiling");
     }
 
     @Test

@@ -2,6 +2,8 @@ package com.wrapped.events;
 
 import com.wrapped.combat.SlashKind;
 
+import java.util.List;
+
 /** Every event the game publishes. Positions are world units, feet-based; facing is +1 (right) or -1 (left). */
 public final class Events {
     private Events() {
@@ -101,6 +103,17 @@ public final class Events {
 
     /** Every wave of an ambush is beaten and its doors are open for good. */
     public record AmbushCleared(String room) implements GameEvent {
+    }
+
+    /** A saved run was continued; relics are what the prince wears again (his puppet puts them back on). */
+    public record RunResumed(List<String> relics) implements GameEvent {
+        public RunResumed {
+            relics = List.copyOf(relics);
+        }
+    }
+
+    /** A room's boss has fallen for good: its doors are open and it will not come back this run. */
+    public record BossRoomCleared(String room) implements GameEvent {
     }
 
     /** The prince rested at a shrine: healed, and this is where he comes back from now on. */
