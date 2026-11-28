@@ -20,6 +20,11 @@ public final class BaseHeroStats implements HeroStats {
     }
 
     @Override
+    public float akhPower() {
+        return 1f;
+    }
+
+    @Override
     public float blockChance() {
         return 0f;
     }

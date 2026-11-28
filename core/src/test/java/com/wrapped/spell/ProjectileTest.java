@@ -98,7 +98,7 @@ class ProjectileTest {
 
     @Test
     void beamGrowsThenHitsEveryEnemyOnce() {
-        EyeOfRaBeam beam = new EyeOfRaBeam(1000, 100, 280, 1720);
+        EyeOfRaBeam beam = new EyeOfRaBeam(1000, 100, 280, 1720, 1);
         beam.update(0.05f, List.of(), arena);
         assertTrue(beam.hitbox(box));
         float early = box.width;
@@ -119,7 +119,7 @@ class ProjectileTest {
 
     @Test
     void beamCoversTheWholeScreenHeight() {
-        EyeOfRaBeam beam = EyeOfRaBeam.across(arena, 1000, 265);
+        EyeOfRaBeam beam = EyeOfRaBeam.across(arena, 1000, 265, 1);
         beam.update(EyeOfRaBeam.GROW_TIME, List.of(), arena);
         beam.hitbox(box);
         assertTrue(box.overlaps(new Target(1100, 100).hurtbox(new Rectangle())), "a hatchling on the floor");
@@ -129,7 +129,7 @@ class ProjectileTest {
     @Test
     void beamCoversTheVisibleScreenNearAWall() {
         Arena hall = new Arena(2400, 110, 80, 700, List.of());
-        EyeOfRaBeam beam = EyeOfRaBeam.across(hall, 2150, 265);
+        EyeOfRaBeam beam = EyeOfRaBeam.across(hall, 2150, 265, 1);
         beam.update(EyeOfRaBeam.GROW_TIME, List.of(), hall);
         beam.hitbox(box);
         assertTrue(box.overlaps(new Target(1150, 110).hurtbox(new Rectangle())),

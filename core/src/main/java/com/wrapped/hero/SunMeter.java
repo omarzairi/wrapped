@@ -45,6 +45,11 @@ public final class SunMeter {
     }
 
     /** Empties the meter: the ult has been paid for. */
+    /** Fills the meter at once (the freed sun pours into the prince), unless the Akh form has frozen it. */
+    public void fill() {
+        add(MAX);
+    }
+
     public void spend() {
         value = 0;
     }

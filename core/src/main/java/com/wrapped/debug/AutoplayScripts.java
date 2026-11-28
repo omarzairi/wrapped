@@ -49,6 +49,9 @@ public final class AutoplayScripts {
         if ("hall".equals(name)) return new AutoplayScript("hall", null, "anubis/hall_of_two_truths", List.of(), new ScreenshotPlan(), 60f, false, true, true);
         if ("judgment".equals(name)) return judgment();
         if ("devourer".equals(name)) return devourer();
+        if ("abyss".equals(name)) return new AutoplayScript("abyss", null, "apep/abyss_gate", List.of(), new ScreenshotPlan(), 60f, false, true, true);
+        if ("coils".equals(name)) return coils();
+        if ("lair".equals(name)) return lair();
         throw new IllegalArgumentException("unknown autoplay script '" + name + "'");
     }
 
@@ -196,6 +199,33 @@ public final class AutoplayScripts {
                 .afterFirst(BossDefeated.class, e -> true, 0.8f, "anubis-falls")
                 .afterFirst(RelicGained.class, e -> true, 0.6f, "feather-of-maat");
         return new AutoplayScript("judgment", null, "anubis/anubis_judgment", List.of(), shots, 140f, true, true, false);
+    }
+
+    /** W6 showcase: the autopilot faces Apep over the void, through the eclipse, until the sun breaks free and he falls. */
+    public static AutoplayScript coils() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(BossAppeared.class, e -> true, 1.0f, "apep-appears")
+                .afterFirst(BossAttackStarted.class, e -> "venom_spit".equals(e.attack()), 0.9f, "venom")
+                .afterFirst(BossAttackStarted.class, e -> "void_tendrils".equals(e.attack()), 0.8f, "tendril-marks")
+                .afterFirst(BossAttackStarted.class, e -> "void_tendrils".equals(e.attack()), 1.2f, "tendrils")
+                .afterFirst(BossAttackStarted.class, e -> "coil_shift".equals(e.attack()), 0.6f, "dive")
+                .afterFirst(BossPhaseChanged.class, e -> "ECLIPSE".equals(e.phase()), 0.6f, "eclipse")
+                .afterFirst(BossAttackStarted.class, e -> "eclipse_orbs".equals(e.attack()), 1.5f, "orbs")
+                .afterFirst(BossPhaseChanged.class, e -> "SUNBREAK".equals(e.phase()), 0.5f, "sunbreak")
+                .afterFirst(BossDefeated.class, e -> true, 0.8f, "apep-falls");
+        return new AutoplayScript("coils", null, "apep/apeps_coils", List.of(), shots, 180f, true, true, false);
+    }
+
+    /** W6 showcase: the autopilot fights Serket's scorpion in its lair. */
+    public static AutoplayScript lair() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(BossAppeared.class, e -> true, 1.0f, "scorpion-appears")
+                .afterFirst(BossAttackStarted.class, e -> "tail_strike".equals(e.attack()), 0.6f, "sting-mark")
+                .afterFirst(BossAttackStarted.class, e -> "tail_strike".equals(e.attack()), 0.9f, "sting")
+                .afterFirst(BossAttackStarted.class, e -> "lunge_bite".equals(e.attack()), 0.6f, "rush")
+                .afterFirst(BossPhaseChanged.class, e -> "FRENZY".equals(e.phase()), 0.5f, "frenzy")
+                .afterFirst(BossDefeated.class, e -> true, 0.8f, "scorpion-falls");
+        return new AutoplayScript("lair", null, "apep/serkets_lair", List.of(), shots, 90f, true, true, false);
     }
 
     /** W5 showcase: the autopilot fights Ammit the Devourer in her den. */

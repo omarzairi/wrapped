@@ -1,6 +1,7 @@
 package com.wrapped.render;
 
 import com.wrapped.gate.AnubisArenaFactory;
+import com.wrapped.gate.ApepArenaFactory;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SethArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
@@ -23,7 +24,7 @@ class RelicArtTest {
 
     @Test
     void everyRegionsRelicIsOneTheRegistryCanRewrap() {
-        for (ArenaFactory factory : List.of(new SobekArenaFactory(), new SethArenaFactory(), new AnubisArenaFactory())) {
+        for (ArenaFactory factory : List.of(new SobekArenaFactory(), new SethArenaFactory(), new AnubisArenaFactory(), new ApepArenaFactory())) {
             assertTrue(Relics.ids().contains(factory.relicId()), factory.gateName() + "'s relic would drop off on a resume");
         }
     }
@@ -39,5 +40,12 @@ class RelicArtTest {
     @Test
     void sethsOasisRestsAtHisOwnShrineNotSobeks() {
         assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve("world/seth/shrine.png")));
+    }
+
+    @Test
+    void theHallOfJudgmentAndTheVoidRestAtTheirOwnShrines() {
+        for (String region : new String[]{"anubis", "apep"}) {
+            assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve("world/" + region + "/shrine.png")), region);
+        }
     }
 }

@@ -66,13 +66,21 @@ public final class RoomLoader {
         });
         return new RoomDef(root.getString("id"), size[0], size[1], root.getString("backdrop", null), solids, platforms, water, exits,
                 Collections.unmodifiableMap(entries), spawns, props, breakables, pickups, ambush(root.get("ambush")),
-                shrine(root.get("shrine")), boss(root.get("boss")), checkpoints, root.getString("name", null), wind, scales(root));
+                shrine(root.get("shrine")), boss(root.get("boss")), checkpoints, root.getString("name", null), wind, scales(root),
+                barques(root));
     }
 
     private static List<ScalesDef> scales(JsonValue root) {
         return list(root, "scales", v -> {
             float[] l = v.get("left").asFloatArray(), r = v.get("right").asFloatArray();
             return new ScalesDef(l[0], l[1], l[2], r[0], r[1], r[2], v.getFloat("travel"));
+        });
+    }
+
+    private static List<BarqueDef> barques(JsonValue root) {
+        return list(root, "barques", v -> {
+            float[] from = v.get("from").asFloatArray(), to = v.get("to").asFloatArray();
+            return new BarqueDef(from[0], from[1], to[0], to[1], v.getFloat("width"), v.getFloat("speed"), v.getFloat("pause", 1f));
         });
     }
 
@@ -116,7 +124,8 @@ public final class RoomLoader {
         String[] start = root.get("start").asStringArray();
         float[] ambient = root.has("ambient") ? root.get("ambient").asFloatArray() : RegionDef.TOMB_DARK.clone();
         float[] glow = root.has("glow") ? root.get("glow").asFloatArray() : RegionDef.NILE_TEAL.clone();
-        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()), ambient, glow);
+        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()), ambient, glow,
+                root.getBoolean("void", false));
     }
 
     private static <T> List<T> list(JsonValue root, String name, Function<JsonValue, T> read) {

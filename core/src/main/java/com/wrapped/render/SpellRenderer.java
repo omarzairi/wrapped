@@ -103,16 +103,16 @@ public final class SpellRenderer {
      */
     private static void beamGlow(SpriteBatch batch, Texture soft, EyeOfRaBeam beam, float time) {
         float fade = beamFade(beam), left = beam.leftEdge(), right = beam.rightEdge(), x = beam.x(), y = beam.y();
-        float throb = 0.85f + 0.15f * MathUtils.sin(time * 50);
+        float throb = 0.85f + 0.15f * MathUtils.sin(time * 50), p = beam.power();
         batch.setColor(1f, 0.6f, 0.2f, 0.14f * fade);
-        for (float bx = left; bx <= right; bx += 36) batch.draw(soft, bx - 100, y - 100, 200, 200);
+        for (float bx = left; bx <= right; bx += 36) batch.draw(soft, bx - 100 * p, y - 100 * p, 200 * p, 200 * p);
         batch.setColor(1f, 0.9f, 0.65f, 0.3f * fade * throb);
-        for (float bx = left; bx <= right; bx += 14) batch.draw(soft, bx - 30, y - 30, 60, 60);
+        for (float bx = left; bx <= right; bx += 14) batch.draw(soft, bx - 30 * p, y - 30 * p, 60 * p, 60 * p);
         batch.setColor(1f, 0.9f, 0.6f, 0.8f * fade * throb);
-        batch.draw(soft, x - 90, y - 90, 180, 180);
+        batch.draw(soft, x - 90 * p, y - 90 * p, 180 * p, 180 * p);
         batch.setColor(1f, 0.95f, 0.8f, fade);
-        batch.draw(soft, left - 60, y - 60, 120, 120);
-        batch.draw(soft, right - 60, y - 60, 120, 120);
+        batch.draw(soft, left - 60 * p, y - 60 * p, 120 * p, 120 * p);
+        batch.draw(soft, right - 60 * p, y - 60 * p, 120 * p, 120 * p);
     }
 
     private static float beamFade(EyeOfRaBeam beam) {
@@ -126,7 +126,7 @@ public final class SpellRenderer {
                 float fade = beamFade(beam), inset = 20;
                 s.setColor(1f, 1f, 0.92f, fade);
                 s.rectLine(Math.min(beam.x(), beam.leftEdge() + inset), beam.y(), Math.max(beam.x(), beam.rightEdge() - inset), beam.y(),
-                        5 + 2 * MathUtils.sin(time * 70));
+                        (5 + 2 * MathUtils.sin(time * 70)) * beam.power());
                 drawEye(s, beam.x(), beam.y() + EYE_ABOVE, fade, time);
             }
         });
@@ -171,7 +171,7 @@ public final class SpellRenderer {
                     EyeOfRaBeam beam = (EyeOfRaBeam) p;
                     float fade = beamFade(beam);
                     for (float bx = beam.leftEdge(); bx <= beam.rightEdge(); bx += 240) {
-                        lights.add(bx, p.y(), 340, 1f, 0.85f, 0.5f, 1.2f * fade);
+                        lights.add(bx, p.y(), 340 * beam.power(), 1f, 0.85f, 0.5f, 1.2f * fade);
                     }
                 }
             }

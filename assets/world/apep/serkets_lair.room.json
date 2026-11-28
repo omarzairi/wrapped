@@ -1,0 +1,10 @@
+{ "id": "apep/serkets_lair", "name": "SERKET'S LAIR", "size": [2400, 720],
+  "solids": [[0, 0, 2400, 110], [0, 700, 2400, 20], [0, 370, 80, 330], [2320, 370, 80, 330]],
+  "platforms": [[650, 900, 300], [1500, 1750, 300]],
+  "exits": [{"id": "west", "zone": [-100, 110, 184, 260], "to": "apep/serpent_nest", "entry": "east"},
+            {"id": "east", "zone": [2316, 110, 184, 260], "to": "apep/apeps_coils", "entry": "west"}],
+  "entries": {"west": {"at": [300, 110]}, "east": {"at": [2100, 110]}},
+  "boss": {"type": "scorpion", "at": [1700, 110], "doors": [[150, 110, 40, 590], [2210, 110, 40, 590]]},
+  "checkpoints": [{"id": "lair_east", "at": [2050, 110]}],
+  "props": [{"art": "bones_gold", "at": [520, 110]}, {"art": "void_crystals", "at": [1000, 110]}, {"art": "sphinx_head", "at": [1250, 110]},
+            {"art": "rubble_void", "at": [1900, 110]}] }

@@ -62,7 +62,7 @@ class ProjectileCombatTest {
         boss.beginEntrance(1500);
         List<Enemy> enemies = List.of(dead, boss);
         h.hero.projectiles().spawn(new SunLance(1300, 60, 1));
-        h.hero.projectiles().spawn(EyeOfRaBeam.across(h.arena, 1300, 0));
+        h.hero.projectiles().spawn(EyeOfRaBeam.across(h.arena, 1300, 0, 1));
         h.hero.projectiles().update(0.3f, enemies);
         resolver.resolve(h.hero, enemies);
         assertEquals(0, h.events.count(EnemyHit.class));

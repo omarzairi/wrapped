@@ -1,0 +1,8 @@
+{ "id": "apep/shrine_of_ra", "name": "THE SHRINE OF RA", "size": [1280, 720],
+  "solids": [[0, 0, 1280, 40], [0, 680, 1280, 40], [0, 300, 40, 420], [1240, 300, 40, 420]],
+  "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "apep/coil_shaft", "entry": "from_shrine"},
+            {"id": "east", "zone": [1236, 40, 144, 260], "to": "apep/serpent_nest", "entry": "west"}],
+  "entries": {"west": {"at": [130, 40]}, "east": {"at": [1150, 40]}, "shrine": {"at": [760, 40]}},
+  "shrine": {"at": [640, 40], "entry": "shrine"},
+  "props": [{"art": "pillar_cracked", "at": [260, 40]}, {"art": "sun_lantern", "at": [460, 400]}, {"art": "sun_lantern", "at": [820, 400]},
+            {"art": "pillar_cracked", "at": [1020, 40]}] }

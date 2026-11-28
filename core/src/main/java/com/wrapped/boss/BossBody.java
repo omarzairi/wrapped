@@ -10,6 +10,10 @@ public final class BossBody {
     public float x, y, vx;
     public int facing = -1;
     public boolean submerged;
+    /** True for a boss who never walks after the prince (Apep rises out of the void and only moves by diving). */
+    public boolean rooted;
+    /** Where the prince's feet are, for attacks that aim at his height. */
+    public float heroY;
     public float halfWidth = 110, height = 230;
     /** 1 normally; above 1 makes every attack faster. */
     public float speedMultiplier = 1;

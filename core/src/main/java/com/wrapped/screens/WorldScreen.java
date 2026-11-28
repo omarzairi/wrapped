@@ -29,6 +29,7 @@ import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.AkhAwakened;
+import com.wrapped.events.Events.BossRoomCleared;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.EyeOfRaUnleashed;
 import com.wrapped.events.Events.RoomEntered;
@@ -46,6 +47,7 @@ import com.wrapped.gate.ArenaFactory;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroInput;
 import com.wrapped.input.InputLatch;
+import com.wrapped.input.Controls;
 import com.wrapped.input.KeyboardInput;
 import com.wrapped.record.RunMemento;
 import com.wrapped.record.SaveFile;
@@ -57,6 +59,7 @@ import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
 import com.wrapped.render.Typography;
+import com.wrapped.ui.Ending;
 import com.wrapped.ui.Menu;
 import com.wrapped.WrappedGame;
 import com.wrapped.render.PropRenderer;
@@ -64,6 +67,7 @@ import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SandstormFx;
 import com.wrapped.render.ScalesRenderer;
 import com.wrapped.render.ScalesSprites;
+import com.wrapped.render.VoidSprites;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.boss.Boss;
@@ -76,8 +80,10 @@ import com.wrapped.world.Ambush;
 import com.wrapped.world.BossFight;
 import com.wrapped.world.CheckpointDef;
 import com.wrapped.world.Arena;
+import com.wrapped.world.Barque;
 import com.wrapped.world.BreakableDef;
 import com.wrapped.world.BreakableWall;
+import com.wrapped.world.Platform;
 import com.wrapped.world.PropDef;
 import com.wrapped.world.RegionDef;
 import com.wrapped.world.RoomCatalog;
@@ -139,6 +145,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final Map<String, Texture> textures = new HashMap<>();
     private final TerrainRenderer terrain;
     private final ScalesSprites scalesArt;
+    private final VoidSprites voidArt;
     private final AnkhBurst ankhBurst;
     private final Texture defaultBackdrop;
     /** The light the region's creatures, and what they throw, give off. */
@@ -149,7 +156,11 @@ public final class WorldScreen extends ScreenAdapter {
     private final InputLatch inputLatch = new InputLatch();
     private final Vector2 v = new Vector2();
 
+    /** The victory beat (his fall, the relic banner) before the sun rises over the ending. */
+    private static final float ENDING_DELAY = 5f;
     private final AutoplayScript script;
+    /** Seconds until the ending plays once Apep has fallen; 0 when it is not coming. */
+    private float endingIn;
     private final ScriptedInput scripted;
     private final AutoplayStats stats;
     private final Autopilot autopilot;
@@ -170,6 +181,7 @@ public final class WorldScreen extends ScreenAdapter {
         if (stone != null) stone.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
         terrain = new TerrainRenderer(stone, regionTexture("ledge.png"));
         scalesArt = new ScalesSprites(this::regionTexture);
+        voidArt = new VoidSprites(this::regionTexture);
         Texture regionBackdrop = texture(art + "bg_flooded_hall.png");
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
         hud = new Hud(type, null);
@@ -194,6 +206,9 @@ public final class WorldScreen extends ScreenAdapter {
         bus.subscribe(AkhAwakened.class, e -> lighting.flash(e.x(), e.y() + 100, 1f));
         bus.subscribe(EyeOfRaUnleashed.class, e -> lighting.flash(e.x(), e.y(), 1f));
         bus.subscribe(RoomEntered.class, e -> onRoomEntered());
+        bus.subscribe(BossRoomCleared.class, e -> {
+            if (Ending.FINAL_ROOM.equals(e.room())) endingIn = ENDING_DELAY;
+        });
 
         if (autoplayScriptOrNull != null) {
             script = AutoplayScripts.byName(autoplayScriptOrNull);
@@ -259,6 +274,10 @@ public final class WorldScreen extends ScreenAdapter {
     public void render(float delta) {
         if (script == null && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) paused = !paused;
         if (!paused) simulate(delta);
+        if (script == null && endingIn > 0 && (endingIn -= delta) <= 0) {
+            game.showEnding();
+            return;
+        }
         boolean overview = script != null && script.overview();
         lighting.render(cam, lights, soft, batch);
         viewport.apply();
@@ -383,6 +402,10 @@ public final class WorldScreen extends ScreenAdapter {
             if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, thrownGlow[0], thrownGlow[1], thrownGlow[2], 0.7f));
         }
         bossView.addLights(lights);
+        for (Barque b : world.stage().barques()) {
+            Platform deck = b.platform();
+            lights.add((deck.left() + deck.right()) / 2, deck.top() + 40, 300, 1f, 0.8f, 0.45f, 0.8f);
+        }
         for (CheckpointDef c : room().checkpoints()) {
             boolean lit = ThothRecord.getInstance().isDone(room().id() + "#" + c.entry());
             lights.add(c.x(), c.y() + 120, lit ? 260 : 120, 0.4f, 1f, 0.92f, lit ? 0.9f : 0.25f);
@@ -405,6 +428,8 @@ public final class WorldScreen extends ScreenAdapter {
         if (backdrop != null) RoomBackdrop.draw(batch, backdrop, cam.position.x, cam.position.y, def.width(), def.height());
         terrain.drawBatch(batch, arena, left, bottom, viewW, viewH);
         scalesArt.draw(batch, world.stage().scales(), arena);
+        voidArt.drawLedges(batch, arena);
+        voidArt.drawBarques(batch, world.stage().barques(), time);
         drawFixtures(def);
         batch.end();
 
@@ -414,6 +439,7 @@ public final class WorldScreen extends ScreenAdapter {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         terrain.drawShapes(shapes, arena, left, bottom, viewW, viewH);
         if (!scalesArt.ready()) ScalesRenderer.draw(shapes, world.stage().scales(), arena);
+        voidArt.drawBarqueShapes(shapes, world.stage().barques());
         for (PropDef p : def.props()) PropRenderer.draw(shapes, p);
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
@@ -551,7 +577,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
         type.small.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        type.small.draw(batch,"A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   E rest   F11 fullscreen    "
+        type.small.draw(batch, Controls.hint() + "   F11 FULLSCREEN    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
         shapes.setProjectionMatrix(screenProj);

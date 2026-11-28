@@ -1,0 +1,19 @@
+{
+  "imageScale": 0.25,
+  "origin": [0, 0],
+  "bones": [
+    {"name": "root", "pivot": [0, 0]},
+    {"name": "head", "parent": "root", "pivot": [1810, 0]},
+    {"name": "jaw", "parent": "head", "pivot": [1880, 10]},
+    {"name": "tongue", "parent": "jaw", "pivot": [2210, 10]}
+  ],
+  "pieces": [
+    {"name": "tongue", "bone": "tongue", "image": "boss/apep/tongue.png", "rect": [2200, -40, 390, 100], "z": 3},
+    {"name": "jaw", "bone": "jaw", "image": "boss/apep/jaw.png", "rect": [1820, -110, 602, 234], "z": 4},
+    {"name": "head", "bone": "head", "image": "boss/apep/head.png", "rect": [1660, -260, 810, 438], "z": 5}
+  ],
+  "anchors": [
+    {"name": "eye", "bone": "head", "at": [2175, -105]},
+    {"name": "mouth", "bone": "head", "at": [2360, 30]}
+  ]
+}

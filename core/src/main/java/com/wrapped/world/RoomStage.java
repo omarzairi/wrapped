@@ -23,6 +23,7 @@ public final class RoomStage {
 
     private final RoomDef def;
     private final List<Scales> scales = new ArrayList<>();
+    private final List<Barque> barques = new ArrayList<>();
     private final Arena arena;
     private final EventBus events;
     private final List<Enemy> enemies = new ArrayList<>();
@@ -35,7 +36,8 @@ public final class RoomStage {
         this.events = events;
         this.arena = Arena.room(def.width(), def.height(), def.solids(), def.platforms());
         for (ScalesDef s : def.scales()) scales.add(new Scales(s));
-        placePans();
+        for (BarqueDef b : def.barques()) barques.add(new Barque(b));
+        placeMovingPlatforms();
         ThothRecord record = ThothRecord.getInstance();
         for (SpawnDef spawn : def.spawns()) enemies.add(factory.createMinion(spawn.type(), arena, spawn.x(), spawn.y(), rng));
         for (BreakableDef wall : def.breakables()) {
@@ -71,13 +73,20 @@ public final class RoomStage {
         return scales;
     }
 
-    private void placePans() {
-        List<Platform> pans = new ArrayList<>();
+    /** The room's barques of Ra, in file order. */
+    public List<Barque> barques() {
+        return barques;
+    }
+
+    /** The pans and decks become the arena's moving platforms, where they are this frame. */
+    private void placeMovingPlatforms() {
+        List<Platform> moving = new ArrayList<>();
         for (Scales s : scales) {
-            pans.add(s.left());
-            pans.add(s.right());
+            moving.add(s.left());
+            moving.add(s.right());
         }
-        arena.setMovingPlatforms(pans);
+        for (Barque b : barques) moving.add(b.platform());
+        arena.setMovingPlatforms(moving);
     }
 
     public Arena arena() {
@@ -97,7 +106,8 @@ public final class RoomStage {
     /** Runs the ambush and the boss fight, if any, and drops enemies that died for good. */
     public void update(float dt, Hero hero) {
         for (Scales s : scales) s.update(dt, hero.body(), !hero.isDead());
-        if (!scales.isEmpty()) placePans();
+        for (Barque b : barques) b.update(dt, hero.body(), !hero.isDead(), arena);
+        if (!scales.isEmpty() || !barques.isEmpty()) placeMovingPlatforms();
         if (ambush != null) ambush.update(dt, hero, enemies);
         if (bossFight != null) bossFight.update(hero, enemies);
         enemies.removeIf(e -> !e.isAlive() && !e.respawns());

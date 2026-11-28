@@ -1,0 +1,9 @@
+{ "id": "apep/eclipse_vault", "name": "THE ECLIPSE VAULT", "size": [1280, 720],
+  "solids": [[0, 0, 1280, 40], [0, 680, 1280, 40], [0, 0, 40, 720], [1240, 300, 40, 420]],
+  "platforms": [[460, 820, 240]],
+  "exits": [{"id": "east", "zone": [1236, 40, 144, 260], "to": "apep/coil_shaft", "entry": "from_vault"}],
+  "entries": {"east": {"at": [1100, 40]}},
+  "pickups": [{"id": "apep_shard", "type": "ankh_shard", "at": [640, 300]}],
+  "spawns": [{"type": "serpent", "at": [300, 40]}],
+  "props": [{"art": "ra_statue", "at": [150, 40]}, {"art": "bones_gold", "at": [440, 40]}, {"art": "sun_lantern", "at": [640, 520]},
+            {"art": "void_crystals", "at": [900, 40]}, {"art": "serpent_statue", "at": [1060, 40]}] }

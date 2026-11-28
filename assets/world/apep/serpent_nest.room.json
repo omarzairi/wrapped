@@ -1,0 +1,13 @@
+{ "id": "apep/serpent_nest", "name": "THE SERPENT NEST", "size": [2560, 720],
+  "solids": [[0, 0, 700, 40], [900, 0, 700, 40], [1800, 0, 760, 40], [0, 680, 2560, 40], [0, 300, 40, 420], [2520, 300, 40, 420]],
+  "platforms": [[720, 880, 200], [1620, 1780, 200]],
+  "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "apep/shrine_of_ra", "entry": "east"},
+            {"id": "east", "zone": [2516, 40, 144, 260], "to": "apep/serkets_lair", "entry": "west"}],
+  "entries": {"west": {"at": [130, 40]}, "east": {"at": [2430, 40]}},
+  "ambush": {"trigger": [1000, 40, 400, 300], "doors": [[160, 40, 40, 640], [2360, 40, 40, 640]],
+             "waves": [[{"type": "serpent", "at": [1300, 40]}, {"type": "serpent", "at": [600, 40]}],
+                       [{"type": "ba", "at": [1200, 400]}, {"type": "ba", "at": [1900, 420]}, {"type": "serpent", "at": [2100, 40]}],
+                       [{"type": "serpent", "at": [400, 40]}, {"type": "serpent", "at": [2200, 40]}, {"type": "ba", "at": [1500, 420]}]]},
+  "checkpoints": [{"id": "nest_east", "at": [2250, 40]}],
+  "props": [{"art": "serpent_statue", "at": [330, 40]}, {"art": "rubble_void", "at": [1150, 40]}, {"art": "pillar_cracked", "at": [1950, 40]},
+            {"art": "bones_gold", "at": [2100, 40]}] }

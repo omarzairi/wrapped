@@ -1,29 +1,33 @@
 package com.wrapped.input;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.wrapped.hero.HeroInput;
+import com.wrapped.input.Controls.Action;
 
+/** Reads the keyboard and mouse into the hero's input each frame, through the bindings in {@link Controls}. */
 public final class KeyboardInput {
     public void read(HeroInput out) {
-        out.left = held(Input.Keys.A) || held(Input.Keys.LEFT);
-        out.right = held(Input.Keys.D) || held(Input.Keys.RIGHT);
-        out.down = held(Input.Keys.S) || held(Input.Keys.DOWN);
-        out.jumpHeld = held(Input.Keys.SPACE) || held(Input.Keys.W) || held(Input.Keys.UP) || held(Input.Keys.Z);
-        out.jumpPressed = pressed(Input.Keys.SPACE) || pressed(Input.Keys.W) || pressed(Input.Keys.UP) || pressed(Input.Keys.Z);
-        out.slashPressed = pressed(Input.Keys.J) || pressed(Input.Keys.X) || Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
-        out.dashPressed = pressed(Input.Keys.K) || pressed(Input.Keys.SHIFT_LEFT) || pressed(Input.Keys.C)
-                || Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT);
-        out.spellPressed = pressed(Input.Keys.L);
-        out.ultPressed = pressed(Input.Keys.I);
-        out.interactPressed = pressed(Input.Keys.E);
+        out.left = held(Action.LEFT);
+        out.right = held(Action.RIGHT);
+        out.down = held(Action.DOWN);
+        out.jumpHeld = held(Action.JUMP);
+        out.jumpPressed = pressed(Action.JUMP);
+        out.slashPressed = pressed(Action.SLASH);
+        out.dashPressed = pressed(Action.DASH);
+        out.spellPressed = pressed(Action.SPELL);
+        out.ultPressed = pressed(Action.ULT);
+        out.interactPressed = pressed(Action.INTERACT);
     }
 
-    private static boolean held(int key) {
-        return Gdx.input.isKeyPressed(key);
+    private static boolean held(Action action) {
+        for (int key : Controls.keys(action)) if (Gdx.input.isKeyPressed(key)) return true;
+        for (int button : Controls.buttons(action)) if (Gdx.input.isButtonPressed(button)) return true;
+        return false;
     }
 
-    private static boolean pressed(int key) {
-        return Gdx.input.isKeyJustPressed(key);
+    private static boolean pressed(Action action) {
+        for (int key : Controls.keys(action)) if (Gdx.input.isKeyJustPressed(key)) return true;
+        for (int button : Controls.buttons(action)) if (Gdx.input.isButtonJustPressed(button)) return true;
+        return false;
     }
 }

@@ -8,6 +8,7 @@ import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.CaptureScreen;
 import com.wrapped.debug.PuppetPreviewScreen;
 import com.wrapped.gate.AnubisArenaFactory;
+import com.wrapped.gate.ApepArenaFactory;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SethArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
@@ -17,6 +18,7 @@ import com.wrapped.record.RunMemento;
 import com.wrapped.record.SaveFile;
 import com.wrapped.record.ThothRecord;
 import com.wrapped.screens.ArenaScreen;
+import com.wrapped.screens.EndingScreen;
 import com.wrapped.screens.LevelsScreen;
 import com.wrapped.screens.TitleScreen;
 import com.wrapped.screens.WorldScreen;
@@ -33,6 +35,10 @@ public class WrappedGame extends Game {
     @Override
     public void create() {
         String preview = System.getProperty("wrapped.preview");
+        if ("ending".equals(preview)) {
+            setScreen(new CaptureScreen(new EndingScreen(this, 14f), preview));
+            return;
+        }
         if ("title".equals(preview) || "levels".equals(preview)) {
             setScreen(new CaptureScreen("title".equals(preview) ? new TitleScreen(this) : new LevelsScreen(this), preview));
             return;
@@ -62,6 +68,11 @@ public class WrappedGame extends Game {
     /** The home screen. */
     public void showTitle() {
         switchTo(new TitleScreen(this));
+    }
+
+    /** The journey's end: the sun rises again, then the credits. */
+    public void showEnding() {
+        switchTo(new EndingScreen(this));
     }
 
     public void showLevels() {
@@ -129,7 +140,8 @@ public class WrappedGame extends Game {
             case "sobek" -> new SobekArenaFactory();
             case "seth" -> new SethArenaFactory();
             case "anubis" -> new AnubisArenaFactory();
-            default -> throw new IllegalArgumentException("unknown gate '" + gate + "' (try training, sobek, seth or anubis)");
+            case "apep" -> new ApepArenaFactory();
+            default -> throw new IllegalArgumentException("unknown gate '" + gate + "' (try training, sobek, seth, anubis or apep)");
         };
     }
 

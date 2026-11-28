@@ -2,15 +2,18 @@ package com.wrapped.gate;
 
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
+import com.wrapped.enemy.ChaosSerpent;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.FallenBa;
 import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.ReedLurker;
 import com.wrapped.enemy.SandWraith;
 import com.wrapped.enemy.Scarab;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.BaseHeroStats;
+import com.wrapped.hero.stats.EyeOfRa;
 import com.wrapped.hero.stats.FeatherOfChaos;
 import com.wrapped.hero.stats.FeatherOfMaat;
 import com.wrapped.hero.stats.HeroStats;
@@ -171,5 +174,30 @@ class ArenaFactoryTest {
                 () -> factory.createMinion("jackal", factory.createArena(), 0, 0, rng));
         assertTrue(e.getMessage().contains("ANUBIS") && e.getMessage().contains("jackal"), "Seth's minions never come out of Anubis's family: " + e.getMessage());
         assertThrows(IllegalArgumentException.class, () -> factory.createRoomBoss("seth", new EventBus(), rng, factory.createArena(), 900, 110));
+    }
+
+    @Test
+    void apepFactoryMakesItsFamily() {
+        ArenaFactory factory = new ApepArenaFactory();
+        assertEquals("APEP", factory.gateName());
+        assertEquals("apep", factory.bossType());
+        assertEquals(EyeOfRa.ID, factory.relicId());
+        assertTrue(factory.relic().apply(new BaseHeroStats()).hasRelic(EyeOfRa.ID));
+        assertEquals(false, factory.theme().water());
+        assertEquals("SWALLOWER OF THE SUN", factory.theme().bossEpithet());
+        assertEquals("world/apep/bg_void.png", factory.theme().backdrop(), "the void is painted with his coils and the swallowed sun");
+        assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve(factory.theme().backdrop())), factory.theme().backdrop());
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> factory.createMinion("soul", factory.createArena(), 0, 0, rng));
+        assertTrue(e.getMessage().contains("APEP") && e.getMessage().contains("soul"), "Anubis's minions never come out of Apep's family: " + e.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> factory.createRoomBoss("anubis", new EventBus(), rng, factory.createArena(), 900, 110));
+    }
+
+    @Test
+    void apepFactoryMakesItsVoidMinions() {
+        ArenaFactory factory = new ApepArenaFactory();
+        assertTrue(factory.createMinion("serpent", factory.createArena(), 900, 110, rng) instanceof ChaosSerpent);
+        assertTrue(factory.createMinion("ba", factory.createArena(), 900, 460, rng) instanceof FallenBa);
+        assertEquals(2, factory.createWaves(rng).size());
     }
 }

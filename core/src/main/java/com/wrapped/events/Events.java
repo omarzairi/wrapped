@@ -67,6 +67,10 @@ public final class Events {
     public record BossPhaseChanged(String phase) implements GameEvent {
     }
 
+    /** The sun Apep swallowed has burst out of him at (x, y), the start of his last phase. */
+    public record SunFreed(float x, float y) implements GameEvent {
+    }
+
     /** The boss began winding up an attack (its telegraph starts now). */
     public record BossAttackStarted(String attack, float x, float y) implements GameEvent {
     }

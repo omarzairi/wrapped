@@ -80,4 +80,16 @@ class LevelCatalogTest {
         record.addRelic("feather_of_maat");
         assertTrue(LevelCatalog.levels(record, allBuilt).get(3).playable());
     }
+
+    @Test
+    void apepsCardCountsTheScorpionAndApepAndShowsTheEyeOfRa() {
+        ThothRecord record = ThothRecord.getInstance();
+        Predicate<String> allBuilt = id -> true;
+        record.addRelic("feather_of_maat");
+        assertEquals("BOSSES 0 / 2", LevelCatalog.levels(record, allBuilt).get(3).progress(), "Serket's scorpion and Apep");
+        record.markDone("apep/serkets_lair#boss");
+        record.markDone("apep/apeps_coils#boss");
+        record.addRelic("eye_of_ra");
+        assertEquals("BOSSES 2 / 2  ·  RELIC WRAPPED", LevelCatalog.levels(record, allBuilt).get(3).progress());
+    }
 }

@@ -1,0 +1,42 @@
+{
+  "imageScale": 0.3,
+  "origin": [0, 0],
+  "bones": [
+    {"name": "root", "pivot": [0, 0]},
+    {"name": "body", "parent": "root", "pivot": [-180, -320]},
+    {"name": "head", "parent": "body", "pivot": [40, -323]},
+    {"name": "legFarFront", "parent": "body", "pivot": [-130, -210]},
+    {"name": "legFarBack", "parent": "body", "pivot": [-350, -210]},
+    {"name": "legNearFront", "parent": "body", "pivot": [-40, -210]},
+    {"name": "legNearBack", "parent": "body", "pivot": [-260, -210]},
+    {"name": "arm", "parent": "body", "pivot": [300, -260]},
+    {"name": "claw", "parent": "arm", "pivot": [545, -235]},
+    {"name": "tail1", "parent": "body", "pivot": [-380, -400]},
+    {"name": "tail2", "parent": "tail1", "pivot": [20, -410]},
+    {"name": "tail3", "parent": "tail2", "pivot": [325, -410]},
+    {"name": "tail4", "parent": "tail3", "pivot": [555, -410]},
+    {"name": "stinger", "parent": "tail4", "pivot": [730, -410]}
+  ],
+  "pieces": [
+    {"name": "leg_far_front", "bone": "legFarFront", "image": "boss/scorpion/leg_front.png", "rect": [-490, -320, 383, 317], "z": -4},
+    {"name": "leg_far_back", "bone": "legFarBack", "image": "boss/scorpion/leg_back.png", "rect": [-750, -285, 433, 344], "z": -4},
+    {"name": "tail_1", "bone": "tail1", "image": "boss/scorpion/tail_1.png", "rect": [-400, -510, 442, 213], "z": -3},
+    {"name": "tail_2", "bone": "tail2", "image": "boss/scorpion/tail_2.png", "rect": [5, -496, 342, 172], "z": -2},
+    {"name": "tail_3", "bone": "tail3", "image": "boss/scorpion/tail_3.png", "rect": [313, -480, 264, 141], "z": -1},
+    {"name": "tail_4", "bone": "tail4", "image": "boss/scorpion/tail_4.png", "rect": [545, -459, 202, 98], "z": 0},
+    {"name": "stinger", "bone": "stinger", "image": "boss/scorpion/stinger.png", "rect": [715, -540, 309, 295], "z": 1},
+    {"name": "body", "bone": "body", "image": "boss/scorpion/body.png", "rect": [-420, -443, 494, 243], "z": 2},
+    {"name": "leg_near_back", "bone": "legNearBack", "image": "boss/scorpion/leg_back.png", "rect": [-660, -285, 433, 344], "z": 3},
+    {"name": "leg_near_front", "bone": "legNearFront", "image": "boss/scorpion/leg_front.png", "rect": [-400, -320, 383, 317], "z": 3},
+    {"name": "arm", "bone": "arm", "image": "boss/scorpion/arm.png", "rect": [270, -315, 292, 179], "z": 4},
+    {"name": "head", "bone": "head", "image": "boss/scorpion/head.png", "rect": [20, -453, 359, 254], "z": 5},
+    {"name": "claw", "bone": "claw", "image": "boss/scorpion/claw.png", "rect": [525, -345, 330, 224], "z": 6}
+  ],
+  "anchors": [
+    {"name": "eye", "bone": "head", "at": [310, -303]},
+    {"name": "sting", "bone": "stinger", "at": [1010, -370]},
+    {"name": "pincer", "bone": "claw", "at": [825, -205]},
+    {"name": "footNearFront", "bone": "legNearFront", "at": [-390, -20]},
+    {"name": "footNearBack", "bone": "legNearBack", "at": [-645, 50]}
+  ]
+}
