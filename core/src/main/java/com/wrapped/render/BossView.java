@@ -44,7 +44,7 @@ public final class BossView implements Disposable {
                     "anubis", AnubisPoser::new, "ammit", AmmitPoser::new, "apep", ApepPoser::new, "scorpion", ScorpionPoser::new);
     /** The shades of Seth: his own puppet in crimson, see-through while they gather. */
     private static final float SHADE_GATHERING = 0.55f, SHADE_RUSHING = 0.75f;
-    private static final float FEET_MARGIN = 30, FALLEN = 0.55f;
+    private static final float FEET_MARGIN = 30, FALLEN = 0.55f, COIL_SHADE = 0.72f;
     private final Color color = new Color();
 
     private final RigAssets rigs = new RigAssets();
@@ -58,6 +58,7 @@ public final class BossView implements Disposable {
     private StormFx storm;
     private JudgmentFx judgment;
     private ApepFx apepFx;
+    private SerpentRenderer serpent;
 
     /** Follows the room's fight (or none); a new fight starts its puppet from rest. */
     public void update(BossFight current, float dt) {
@@ -96,10 +97,21 @@ public final class BossView implements Disposable {
         if (!ScissorStack.pushScissors(scissor)) return;
         tint(boss, color);
         batch.setColor(color);
+        if (animator instanceof ApepPoser apep) drawSerpentBody(batch, boss, apep);
         skeleton.draw(batch);
         batch.setColor(1, 1, 1, 1);
         batch.flush();
         ScissorStack.popScissors();
+    }
+
+    /** Apep's body: the coil arching behind him (a shade darker, further back), then his neck rising to the head the skeleton draws over it. */
+    private void drawSerpentBody(SpriteBatch batch, Boss boss, ApepPoser apep) {
+        if (serpent == null) serpent = new SerpentRenderer("boss/apep/body_medium.png");
+        float mirror = animator.facing(boss.body()) * animator.squashX();
+        batch.setColor(color.r * COIL_SHADE, color.g * COIL_SHADE, color.b * COIL_SHADE, color.a);
+        serpent.draw(batch, apep.coil(), boss.x(), boss.y(), mirror, 46, 46);
+        batch.setColor(color);
+        serpent.draw(batch, apep.neck(), boss.x(), boss.y(), mirror, 70, 52);
     }
 
     /**
@@ -246,5 +258,6 @@ public final class BossView implements Disposable {
         if (storm != null) storm.dispose();
         if (judgment != null) judgment.dispose();
         if (apepFx != null) apepFx.dispose();
+        if (serpent != null) serpent.dispose();
     }
 }

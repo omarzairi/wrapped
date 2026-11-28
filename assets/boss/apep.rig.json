@@ -3,19 +3,11 @@
   "origin": [0, 0],
   "bones": [
     {"name": "root", "pivot": [0, 0]},
-    {"name": "coilA", "parent": "root", "pivot": [-900, 150]},
-    {"name": "coilB", "parent": "coilA", "pivot": [30, 150]},
-    {"name": "neck1", "parent": "root", "pivot": [0, 0]},
-    {"name": "neck2", "parent": "neck1", "pivot": [890, 0]},
-    {"name": "head", "parent": "neck2", "pivot": [1810, 0]},
+    {"name": "head", "parent": "root", "pivot": [1810, 0]},
     {"name": "jaw", "parent": "head", "pivot": [1880, 10]},
     {"name": "tongue", "parent": "jaw", "pivot": [2210, 10]}
   ],
   "pieces": [
-    {"name": "coil_body", "bone": "coilA", "image": "boss/apep/body_medium.png", "rect": [-920, 55, 949, 189], "z": -3},
-    {"name": "coil_tail", "bone": "coilB", "image": "boss/apep/tail.png", "rect": [20, 69, 768, 162], "z": -2},
-    {"name": "neck_thick", "bone": "neck1", "image": "boss/apep/body_thick.png", "rect": [-20, -125, 945, 250], "z": 1},
-    {"name": "neck_medium", "bone": "neck2", "image": "boss/apep/body_medium.png", "rect": [870, -95, 949, 189], "z": 2},
     {"name": "tongue", "bone": "tongue", "image": "boss/apep/tongue.png", "rect": [2200, -40, 390, 100], "z": 3},
     {"name": "jaw", "bone": "jaw", "image": "boss/apep/jaw.png", "rect": [1820, -110, 602, 234], "z": 4},
     {"name": "head", "bone": "head", "image": "boss/apep/head.png", "rect": [1660, -260, 810, 438], "z": 5}

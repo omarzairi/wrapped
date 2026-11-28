@@ -95,6 +95,23 @@ class ApepPoserTest {
     }
 
     @Test
+    void hisBodyBendsLikeASnakeWithNoKinkThroughAWholeFight() {
+        ApepPoser apep = (ApepPoser) poser;
+        float worst = 0;
+        for (int i = 0; i < 60 * 30; i++) {
+            if (i == 60 * 12) this.apep.takeHit(this.apep.maxHp() * 3 / 4, 1);
+            frame((i / 150) % 2 == 0 ? 1800 : 400);
+            for (SerpentSpine spine : new SerpentSpine[]{apep.neck(), apep.coil()}) {
+                for (int k = 0; k + 1 < spine.size(); k++) {
+                    float d = Math.abs(spine.angle(k + 1) - spine.angle(k));
+                    worst = Math.max(worst, Math.min(d, 360 - d));
+                }
+            }
+        }
+        assertTrue(worst <= 15, "his body kinked by " + worst + " degrees between two slices");
+    }
+
+    @Test
     void hisJawNeverOpensBackwards() {
         float min = Float.MAX_VALUE, max = -Float.MAX_VALUE;
         for (int i = 0; i < 60 * 30; i++) {

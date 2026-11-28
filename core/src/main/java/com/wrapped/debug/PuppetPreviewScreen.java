@@ -25,10 +25,13 @@ import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SethArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.render.MinionSprites;
+import com.wrapped.render.SerpentRenderer;
 import com.wrapped.world.Arena;
 import com.wrapped.world.Solid;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A close-up sheet of the minion puppets, both facings and several moments of their animation, with their
@@ -67,6 +70,8 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
     private final RigAssets rigs = new RigAssets();
     private Skeleton[] priests;
     private final Skeleton[][] strips = new Skeleton[STRIPS.length][];
+    private final Map<Skeleton, ApepPoser> serpents = new HashMap<>();
+    private SerpentRenderer serpent;
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final MinionSprites sprites = new MinionSprites();
@@ -215,7 +220,16 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
             strips[index] = new Skeleton[3];
             for (int i = 0; i < 3; i++) strips[index][i] = posedGod(strip.type(), slot(strip, i), strip.attacks()[i], strip.moments()[i]);
         }
-        for (Skeleton s : strips[index]) s.draw(batch);
+        for (int i = 0; i < 3; i++) {
+            Skeleton s = strips[index][i];
+            ApepPoser apep = serpents.get(s);
+            if (apep != null) {
+                if (serpent == null) serpent = new SerpentRenderer("boss/apep/body_medium.png");
+                serpent.draw(batch, apep.coil(), slot(strip, i), PRIEST_FLOOR, 1, 46, 46);
+                serpent.draw(batch, apep.neck(), slot(strip, i), PRIEST_FLOOR, 1, 70, 52);
+            }
+            s.draw(batch);
+        }
         shapes.line(0, PRIEST_FLOOR, VW, PRIEST_FLOOR);
         boolean beast = wide(strip.type());
         for (int i = 0; i < 3; i++) shapes.rect(slot(strip, i) - (beast ? 120 : 75), PRIEST_FLOOR, beast ? 240 : 150, beast ? 170 : 270);
@@ -260,6 +274,7 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
         poser.pose(god, 0);
         skeleton.setPlacement(x, PRIEST_FLOOR, poser.facing(god.body()), poser.squashX(), 1);
         skeleton.update();
+        if (poser instanceof ApepPoser apep) serpents.put(skeleton, apep);
         return skeleton;
     }
 
