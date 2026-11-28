@@ -19,12 +19,10 @@ import com.wrapped.boss.Stance;
 public final class SethPoser implements BossAnimator {
     private static final float SINK_DEPTH = 1100, BREATH_HZ = 1.4f, RAISE_LEAD = 1.8f;
     private static final float REST_ARM_FRONT = -8, REST_FOREARM_FRONT = 0, REST_ARM_BACK = 6, REST_FOREARM_BACK = 45;
-    /** How far a forearm trails its shoulder, in degrees per degree-per-second of the shoulder's swing, and at most. */
-    private static final float DRAG = 0.035f, MAX_DRAG = 22;
     private static final float WRIST_MIN = -30, WRIST_MAX = 130, ARM_SWING = 12;
 
     private final Skeleton skeleton;
-    private Joint armFront, forearmFront, armBack, forearmBack;
+    private Arm scepterArm, freeArm;
     private Spring scepterTilt, lean, headTilt;
     private Turn turn = new Turn(1);
     private float sink, walkPhase;
@@ -35,10 +33,8 @@ public final class SethPoser implements BossAnimator {
     }
 
     private void resetJoints() {
-        armFront = new Joint(REST_ARM_FRONT, -150, 45, 380, 30);
-        forearmFront = new Joint(REST_FOREARM_FRONT, -45, 95, 300, 24);
-        armBack = new Joint(REST_ARM_BACK, -70, 75, 320, 28);
-        forearmBack = new Joint(REST_FOREARM_BACK, 0, 100, 260, 22);
+        scepterArm = new Arm(new Joint(REST_ARM_FRONT, -150, 45, 380, 30), new Joint(REST_FOREARM_FRONT, -45, 95, 300, 24));
+        freeArm = new Arm(new Joint(REST_ARM_BACK, -70, 75, 320, 28), new Joint(REST_FOREARM_BACK, 0, 100, 260, 22));
         scepterTilt = new Spring(0, 380, 30);
         lean = new Spring(0, 170, 15);
         headTilt = new Spring(0, 200, 16);
@@ -73,7 +69,7 @@ public final class SethPoser implements BossAnimator {
         if (dt > 0) updateTargets(boss, dt);
         float walk = MathUtils.sin(walkPhase), sway = MathUtils.sin(1.3f * t);
         float torso = lean.value() + 1.2f * MathUtils.sin(1.1f * t);
-        float wrist = scepterTilt.value() - torso - armFront.value() - forearmFront.value();
+        float wrist = scepterTilt.value() - torso - scepterArm.shoulder() - scepterArm.elbow();
 
         set("root", BoneProperty.OFFSET_Y, sink);
         set("legFront", BoneProperty.ROTATION, 18 * walk);
@@ -84,11 +80,11 @@ public final class SethPoser implements BossAnimator {
         set("torso", BoneProperty.SCALE_Y, 1 + 0.012f * MathUtils.sin(BREATH_HZ * t));
         set("cape", BoneProperty.ROTATION, 4 * sway - 0.5f * torso + 6 * Math.abs(walk));
         set("head", BoneProperty.ROTATION, headTilt.value() + 2 * MathUtils.sin(1.6f * t));
-        set("armFront", BoneProperty.ROTATION, armFront.value());
-        set("forearmFront", BoneProperty.ROTATION, forearmFront.value());
+        set("armFront", BoneProperty.ROTATION, scepterArm.shoulder());
+        set("forearmFront", BoneProperty.ROTATION, scepterArm.elbow());
         set("scepter", BoneProperty.ROTATION, MathUtils.clamp(wrist, WRIST_MIN, WRIST_MAX));
-        set("armBack", BoneProperty.ROTATION, armBack.value());
-        set("forearmBack", BoneProperty.ROTATION, forearmBack.value());
+        set("armBack", BoneProperty.ROTATION, freeArm.shoulder());
+        set("forearmBack", BoneProperty.ROTATION, freeArm.elbow());
     }
 
     private void updateTargets(Boss boss, float dt) {
@@ -149,14 +145,8 @@ public final class SethPoser implements BossAnimator {
         float t = boss.time(), swing = (walking ? ARM_SWING * MathUtils.sin(walkPhase) : 0) * (stance == null ? 1 : 0.25f);
         turn.follow(boss.body().facing, dt);
 
-        armFront.aim(aF - swing + 2 * MathUtils.sin(BREATH_HZ * t + 0.9f));
-        armBack.aim(aB + swing + 3 * MathUtils.sin(1.3f * t));
-        armFront.update(dt);
-        armBack.update(dt);
-        forearmFront.aim(fF - MathUtils.clamp(DRAG * armFront.velocity(), -MAX_DRAG, MAX_DRAG));
-        forearmBack.aim(fB - MathUtils.clamp(DRAG * armBack.velocity(), -MAX_DRAG, MAX_DRAG) + 2 * MathUtils.sin(1.3f * t - 0.7f));
-        forearmFront.update(dt);
-        forearmBack.update(dt);
+        scepterArm.drive(aF - swing + 2 * MathUtils.sin(BREATH_HZ * t + 0.9f), fF, dt);
+        freeArm.drive(aB + swing + 3 * MathUtils.sin(1.3f * t), fB + 2 * MathUtils.sin(1.3f * t - 0.7f), dt);
         scepterTilt.setTarget(tilt);
         lean.setTarget(tLean);
         headTilt.setTarget(tHead);
