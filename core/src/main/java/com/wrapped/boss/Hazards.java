@@ -13,14 +13,19 @@ import java.util.function.IntConsumer;
  * Damage zones a boss or minion leaves behind: water waves and bolts, lightning, tornados. Positions are center-x,
  * bottom-y. A hazard can be timed (it ends after its life), homing (it drifts toward a target at its homing speed)
  * and harmless (damage 0: a telegraph mark that only shows where a strike will land). Its kind names its look.
+ * An arc falls under its own gravity and bursts where it lands (on the ground, a ledge or a wall), leaving a
+ * harmless splash of its splash kind; nothing is kept once it has fallen below the room.
  */
 public final class Hazards {
     /** How quickly a homing hazard turns toward its target, in px/s per second. */
     private static final float HOMING_TURN = 220;
+    /** Hazards that fall this far below the room's floor line are gone (the void has no bottom). */
+    private static final float BELOW_ROOM = -400, SPLASH_LIFE = 0.45f, SPLASH_WIDTH = 1.6f;
 
     /** One hazard; read-only outside this class. */
     public static final class Hazard {
-        private float x, y, vx, vy, age;
+        private float x, y, vx, vy, age, gravity;
+        private String splash;
         private final float width, height, life, homing;
         private final int damage;
         private final String kind;
@@ -100,6 +105,19 @@ public final class Hazards {
         return h;
     }
 
+    /**
+     * A thrown thing on an arc: launched at (vx, vy), pulled down by gravity (px/s²), bursting where it lands and
+     * leaving a harmless splash of splashKind there (null for none).
+     */
+    public Hazard spawnArc(String kind, float x, float y, float vx, float vy, float gravity, float width, float height, int damage,
+                           String splashKind) {
+        Hazard h = spawn(kind, x, y, vx, width, height, damage, 0, 0);
+        h.vy = vy;
+        h.gravity = gravity;
+        h.splash = splashKind;
+        return h;
+    }
+
     /** Something dropping from above at fallSpeed (px/s, positive) until it strikes the ground. */
     public Hazard spawnFalling(String kind, float x, float y, float fallSpeed, float width, float height, int damage) {
         Hazard h = spawn(kind, x, y, 0, width, height, damage, 0, 0);
@@ -120,13 +138,21 @@ public final class Hazards {
                 float want = Math.signum(targetX - h.x) * h.homing;
                 h.vx += MathUtils.clamp(want - h.vx, -HOMING_TURN * dt, HOMING_TURN * dt);
             }
+            float ground = h.gravity > 0 ? arena.groundBelow(h.x, h.y) : Float.NEGATIVE_INFINITY;
+            h.vy -= h.gravity * dt;
             h.x += h.vx * dt;
             h.y += h.vy * dt;
             h.age += dt;
             boolean expired = h.life > 0 && h.age >= h.life;
-            boolean outside = h.x < arena.minX() || h.x > arena.maxX();
+            boolean outside = h.x < arena.minX() || h.x > arena.maxX() || h.y < BELOW_ROOM;
+            boolean landed = h.gravity > 0 && h.vy < 0 && h.y <= ground;
             boolean walled = (h.vx != 0 && arena.solidAt(h.x, h.y + h.height / 2)) || (h.vy < 0 && arena.solidAt(h.x, h.y));
-            if (expired || outside || walled) hazards.remove(i);
+            if (expired || outside || walled || landed) {
+                hazards.remove(i);
+                if (h.splash != null && (landed || walled)) {
+                    spawn(h.splash, h.x, landed ? ground : h.y, 0, h.width * SPLASH_WIDTH, h.height, 0, SPLASH_LIFE, 0);
+                }
+            }
         }
     }
 

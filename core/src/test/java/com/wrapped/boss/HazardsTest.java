@@ -67,4 +67,60 @@ class HazardsTest {
         for (int i = 0; i < 600; i++) hazards.update(DT, walled);
         assertEquals(0, hazards.count(), "an untimed hazard still ends at a wall");
     }
+
+    private static List<Hazard> all(Hazards from) {
+        List<Hazard> out = new java.util.ArrayList<>();
+        from.forEach(out::add);
+        return out;
+    }
+
+    @Test
+    void anArcRisesFallsAndSplashesWhereItLands() {
+        hazards.spawnArc("venom", 1000, 200, 200, 300, 900, 30, 30, 1, "venom_splash");
+        float peak = 0;
+        for (int i = 0; i < 240 && all(hazards).stream().anyMatch(h -> h.kind().equals("venom")); i++) {
+            hazards.update(DT, room);
+            for (Hazard h : all(hazards)) if (h.kind().equals("venom")) peak = Math.max(peak, h.y());
+        }
+        assertTrue(peak > 240, "it rose first: peak " + peak);
+        List<Hazard> left = all(hazards);
+        assertEquals(1, left.size(), "the glob burst on the ground");
+        Hazard splash = left.get(0);
+        assertEquals("venom_splash", splash.kind());
+        assertTrue(splash.harmless(), "a splash is only a look");
+        assertEquals(40, splash.y(), 1, "on the ground where it landed");
+    }
+
+    @Test
+    void anArcLandsOnAOneWayPlatformToo() {
+        Arena ledges = Arena.room(2400, 720, List.of(), List.of(new com.wrapped.world.Platform(900, 1300, 300)));
+        hazards.spawnArc("venom", 1000, 420, 100, 0, 900, 30, 30, 1, "venom_splash");
+        for (int i = 0; i < 120 && all(hazards).stream().anyMatch(h -> h.kind().equals("venom")); i++) hazards.update(DT, ledges);
+        List<Hazard> left = all(hazards);
+        assertEquals(1, left.size());
+        assertEquals(300, left.get(0).y(), 1, "it splashed on the ledge, not in the void below");
+    }
+
+    @Test
+    void hazardsFallingIntoTheVoidAreCulled() {
+        Arena voidRoom = Arena.room(2400, 720, List.of(), List.of());
+        hazards.spawnArc("venom", 1000, 300, 0, 0, 900, 30, 30, 1, "venom_splash");
+        hazards.spawnFalling("soul", 1400, 300, 500, 30, 30, 1);
+        for (int i = 0; i < 300; i++) hazards.update(DT, voidRoom);
+        assertEquals(0, hazards.count(), "nothing falls forever below the room");
+    }
+
+    @Test
+    void venomSpatAtThePrinceLandsAtHisFeet() {
+        for (float target : new float[]{700, 1250, 1500}) {
+            Hazards spat = new Hazards();
+            Venom.spit(spat, 1000, 160, target, 40, 1);
+            float landed = Float.NaN;
+            for (int i = 0; i < 300 && Float.isNaN(landed); i++) {
+                spat.update(DT, room);
+                for (Hazard h : all(spat)) if (h.kind().equals(Venom.SPLASH)) landed = h.x();
+            }
+            assertEquals(target, landed, 30, "a glob spat at " + target);
+        }
+    }
 }
