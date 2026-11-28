@@ -112,4 +112,11 @@ class AssetIntegrityTest {
             assertTrue(Files.isRegularFile(ASSETS.resolve("boss/fx/" + name + ".png")), "missing effect art " + name);
         }
     }
+
+    @Test
+    void theTitleScreensKeyArtAndLogoAreInTheAssets() {
+        for (String name : new String[]{"ui/title_key_art.png", "ui/title_logo.png"}) {
+            assertTrue(Files.isRegularFile(ASSETS.resolve(name)), "missing title art " + name);
+        }
+    }
 }
