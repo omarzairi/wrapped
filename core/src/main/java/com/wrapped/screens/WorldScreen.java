@@ -64,6 +64,7 @@ import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SandstormFx;
 import com.wrapped.render.ScalesRenderer;
 import com.wrapped.render.ScalesSprites;
+import com.wrapped.render.VoidSprites;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.boss.Boss;
@@ -76,8 +77,10 @@ import com.wrapped.world.Ambush;
 import com.wrapped.world.BossFight;
 import com.wrapped.world.CheckpointDef;
 import com.wrapped.world.Arena;
+import com.wrapped.world.Barque;
 import com.wrapped.world.BreakableDef;
 import com.wrapped.world.BreakableWall;
+import com.wrapped.world.Platform;
 import com.wrapped.world.PropDef;
 import com.wrapped.world.RegionDef;
 import com.wrapped.world.RoomCatalog;
@@ -139,6 +142,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final Map<String, Texture> textures = new HashMap<>();
     private final TerrainRenderer terrain;
     private final ScalesSprites scalesArt;
+    private final VoidSprites voidArt;
     private final AnkhBurst ankhBurst;
     private final Texture defaultBackdrop;
     /** The light the region's creatures, and what they throw, give off. */
@@ -170,6 +174,7 @@ public final class WorldScreen extends ScreenAdapter {
         if (stone != null) stone.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
         terrain = new TerrainRenderer(stone, regionTexture("ledge.png"));
         scalesArt = new ScalesSprites(this::regionTexture);
+        voidArt = new VoidSprites(this::regionTexture);
         Texture regionBackdrop = texture(art + "bg_flooded_hall.png");
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
         hud = new Hud(type, null);
@@ -383,6 +388,10 @@ public final class WorldScreen extends ScreenAdapter {
             if (e.hazards() != null) e.hazards().forEach(h -> lights.add(h.x(), h.y() + h.height() / 2, 150, thrownGlow[0], thrownGlow[1], thrownGlow[2], 0.7f));
         }
         bossView.addLights(lights);
+        for (Barque b : world.stage().barques()) {
+            Platform deck = b.platform();
+            lights.add((deck.left() + deck.right()) / 2, deck.top() + 40, 300, 1f, 0.8f, 0.45f, 0.8f);
+        }
         for (CheckpointDef c : room().checkpoints()) {
             boolean lit = ThothRecord.getInstance().isDone(room().id() + "#" + c.entry());
             lights.add(c.x(), c.y() + 120, lit ? 260 : 120, 0.4f, 1f, 0.92f, lit ? 0.9f : 0.25f);
@@ -405,6 +414,8 @@ public final class WorldScreen extends ScreenAdapter {
         if (backdrop != null) RoomBackdrop.draw(batch, backdrop, cam.position.x, cam.position.y, def.width(), def.height());
         terrain.drawBatch(batch, arena, left, bottom, viewW, viewH);
         scalesArt.draw(batch, world.stage().scales(), arena);
+        voidArt.drawLedges(batch, arena);
+        voidArt.drawBarques(batch, world.stage().barques(), time);
         drawFixtures(def);
         batch.end();
 
@@ -414,6 +425,7 @@ public final class WorldScreen extends ScreenAdapter {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         terrain.drawShapes(shapes, arena, left, bottom, viewW, viewH);
         if (!scalesArt.ready()) ScalesRenderer.draw(shapes, world.stage().scales(), arena);
+        voidArt.drawBarqueShapes(shapes, world.stage().barques());
         for (PropDef p : def.props()) PropRenderer.draw(shapes, p);
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
