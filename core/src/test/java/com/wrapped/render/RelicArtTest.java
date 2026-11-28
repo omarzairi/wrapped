@@ -41,4 +41,11 @@ class RelicArtTest {
     void sethsOasisRestsAtHisOwnShrineNotSobeks() {
         assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve("world/seth/shrine.png")));
     }
+
+    @Test
+    void theHallOfJudgmentAndTheVoidRestAtTheirOwnShrines() {
+        for (String region : new String[]{"anubis", "apep"}) {
+            assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve("world/" + region + "/shrine.png")), region);
+        }
+    }
 }
