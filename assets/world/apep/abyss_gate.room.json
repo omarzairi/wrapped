@@ -1,0 +1,10 @@
+{ "id": "apep/abyss_gate", "name": "THE ABYSS GATE", "size": [2560, 720],
+  "solids": [[0, 0, 640, 120], [1820, 0, 740, 120], [0, 680, 2560, 40], [0, 120, 40, 560], [2520, 300, 40, 380]],
+  "platforms": [[760, 980, 160], [1100, 1340, 220], [1460, 1700, 160]],
+  "exits": [{"id": "east", "zone": [2516, 120, 144, 180], "to": "apep/drifting_barque", "entry": "west"}],
+  "entries": {"start": {"at": [300, 120]}, "east": {"at": [2430, 120]}},
+  "spawns": [{"type": "serpent", "at": [1220, 220]}, {"type": "serpent", "at": [2050, 120]}],
+  "checkpoints": [{"id": "gate_far", "at": [2250, 120]}],
+  "props": [{"art": "sphinx_head", "at": [190, 120]}, {"art": "pillar_cracked", "at": [500, 120]}, {"art": "sun_lantern", "at": [560, 430]},
+            {"art": "obelisk_floating", "at": [1040, 330]}, {"art": "rubble_void", "at": [1630, 160]}, {"art": "void_crystals", "at": [1950, 120]},
+            {"art": "ra_statue", "at": [2330, 120]}] }

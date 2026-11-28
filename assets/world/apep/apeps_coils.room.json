@@ -1,0 +1,8 @@
+{ "id": "apep/apeps_coils", "name": "THE ENDLESS COILS", "size": [2560, 720],
+  "solids": [[0, 0, 650, 120], [1910, 0, 650, 120], [0, 680, 2560, 40], [0, 300, 40, 380], [2520, 120, 40, 560]],
+  "platforms": [[870, 1170, 200], [1390, 1690, 200], [960, 1080, 380], [1480, 1600, 380]],
+  "exits": [{"id": "west", "zone": [-100, 120, 144, 180], "to": "apep/serkets_lair", "entry": "east"}],
+  "entries": {"west": {"at": [300, 120]}},
+  "boss": {"type": "apep", "at": [1280, -40], "doors": [[150, 120, 40, 560]]},
+  "props": [{"art": "sun_lantern", "at": [320, 430]}, {"art": "ra_statue", "at": [470, 120]}, {"art": "void_crystals", "at": [2100, 120]},
+            {"art": "obelisk_floating", "at": [2280, 330]}, {"art": "serpent_statue", "at": [2420, 120]}] }

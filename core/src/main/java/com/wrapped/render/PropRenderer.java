@@ -46,7 +46,10 @@ public final class PropRenderer {
             Map.entry("wheel", 92f), Map.entry("canopic_imsety", 82f), Map.entry("canopic_hapy", 82f), Map.entry("canopic_duamutef", 82f),
             Map.entry("canopic_qebeh", 82f), Map.entry("sarcophagus", 230f), Map.entry("coffin", 130f), Map.entry("feather_stand", 120f),
             Map.entry("embalming_table", 100f), Map.entry("jackal_lying", 110f), Map.entry("jackal_seated", 200f),
-            Map.entry("offering_table", 100f), Map.entry("scrolls", 50f));
+            Map.entry("offering_table", 100f), Map.entry("scrolls", 50f), Map.entry("obelisk_floating", 210f),
+            Map.entry("serpent_statue", 170f), Map.entry("ra_statue", 200f), Map.entry("chains", 150f), Map.entry("void_crystals", 120f),
+            Map.entry("pillar_cracked", 260f), Map.entry("bones_gold", 56f), Map.entry("sun_lantern", 120f), Map.entry("sphinx_head", 140f),
+            Map.entry("rubble_void", 70f));
 
     /** True when the prop is drawn from art at a known height (rather than in shapes). */
     public static boolean isDecor(String art) {

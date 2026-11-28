@@ -1,0 +1,13 @@
+{ "id": "apep/coil_shaft", "name": "THE SHAFT OF COILS", "size": [1280, 2160],
+  "solids": [[0, 0, 440, 40], [840, 0, 440, 40], [0, 2120, 1280, 40], [0, 300, 40, 1445], [0, 2005, 40, 155], [1240, 300, 40, 1860]],
+  "platforms": [[40, 700, 195], [580, 1240, 350], [40, 700, 505], [580, 1240, 660], [40, 700, 815], [580, 1240, 970],
+                [40, 700, 1125], [580, 1240, 1280], [40, 700, 1435], [580, 1240, 1590], [40, 700, 1745]],
+  "breakables": [{"id": "vault_wall", "rect": [0, 40, 60, 260], "hp": 3}],
+  "exits": [{"id": "up", "zone": [-100, 1745, 144, 260], "to": "apep/shrine_of_ra", "entry": "west"},
+            {"id": "west", "zone": [-100, 40, 144, 260], "to": "apep/eclipse_vault", "entry": "east"},
+            {"id": "east", "zone": [1236, 40, 144, 260], "to": "apep/drifting_barque", "entry": "east"}],
+  "entries": {"from_barque": {"at": [1100, 40]}, "from_vault": {"at": [180, 40]}, "from_shrine": {"at": [180, 1745]}},
+  "spawns": [{"type": "ba", "at": [900, 1500]}, {"type": "ba", "at": [300, 1000]}, {"type": "serpent", "at": [1100, 970]}],
+  "checkpoints": [{"id": "shaft_floor", "at": [1000, 40]}],
+  "props": [{"art": "void_crystals", "at": [300, 40]}, {"art": "sun_lantern", "at": [1100, 1300]}, {"art": "sun_lantern", "at": [180, 900]},
+            {"art": "chains", "at": [640, 1970]}, {"art": "pillar_cracked", "at": [1150, 40]}] }

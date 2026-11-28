@@ -1,0 +1,7 @@
+{ "id": "apep",
+  "start": ["apep/abyss_gate", "start"],
+  "ambient": [0.3, 0.24, 0.42],
+  "glow": [0.75, 0.45, 1.0],
+  "void": true,
+  "rooms": ["apep/abyss_gate", "apep/drifting_barque", "apep/coil_shaft", "apep/eclipse_vault",
+            "apep/shrine_of_ra", "apep/serpent_nest", "apep/serkets_lair", "apep/apeps_coils"] }
