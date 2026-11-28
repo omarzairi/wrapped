@@ -1,20 +1,31 @@
 {
-  "imageScale": 0.4,
-  "origin": [395, 540],
+  "imageScale": 0.32,
+  "origin": [800, 880],
   "bones": [
-    {"name": "root", "pivot": [395, 540]},
-    {"name": "legs", "parent": "root", "pivot": [395, 470]},
-    {"name": "body", "parent": "root", "pivot": [395, 455]},
-    {"name": "head", "parent": "body", "pivot": [380, 225]}
+    {"name": "root", "pivot": [800, 880]},
+    {"name": "body", "parent": "root", "pivot": [720, 600]},
+    {"name": "tail", "parent": "body", "pivot": [425, 510]},
+    {"name": "legBackFar", "parent": "body", "pivot": [500, 626]},
+    {"name": "legBackNear", "parent": "body", "pivot": [560, 622]},
+    {"name": "legFrontFar", "parent": "body", "pivot": [870, 600]},
+    {"name": "legFrontNear", "parent": "body", "pivot": [920, 596]},
+    {"name": "head", "parent": "body", "pivot": [980, 520]},
+    {"name": "jaw", "parent": "head", "pivot": [1090, 540]}
   ],
   "pieces": [
-    {"name": "sobek_legs", "bone": "legs", "image": "boss/sobek_legs.png", "rect": [228, 452, 329, 94], "z": 0},
-    {"name": "sobek_body", "bone": "body", "image": "boss/sobek_body.png", "rect": [228, 176, 329, 288], "z": 1},
-    {"name": "sobek_head", "bone": "head", "image": "boss/sobek_head.png", "rect": [228, 28, 329, 208], "z": 2}
+    {"name": "tail", "bone": "tail", "image": "boss/ammit/tail.png", "rect": [42, 425, 424, 180], "z": 0},
+    {"name": "leg_back_far", "bone": "legBackFar", "image": "boss/ammit/leg_back_far.png", "rect": [360, 596, 240, 284], "z": 1},
+    {"name": "leg_front_far", "bone": "legFrontFar", "image": "boss/ammit/leg_front_far.png", "rect": [760, 560, 240, 320], "z": 2},
+    {"name": "leg_back_near", "bone": "legBackNear", "image": "boss/ammit/leg_back_near.png", "rect": [440, 592, 232, 288], "z": 3},
+    {"name": "leg_front_near", "bone": "legFrontNear", "image": "boss/ammit/leg_front_near.png", "rect": [790, 556, 220, 324], "z": 4},
+    {"name": "body", "bone": "body", "image": "boss/ammit/body.png", "rect": [400, 380, 636, 336], "z": 5},
+    {"name": "jaw", "bone": "jaw", "image": "boss/ammit/jaw.png", "rect": [1045, 455, 352, 164], "z": 6},
+    {"name": "head", "bone": "head", "image": "boss/ammit/head.png", "rect": [860, 300, 504, 344], "z": 7}
   ],
   "anchors": [
-    {"name": "eye", "bone": "head", "at": [300, 140]},
-    {"name": "jaw", "bone": "head", "at": [245, 165]},
-    {"name": "chest", "bone": "body", "at": [390, 260]}
+    {"name": "eye", "bone": "head", "at": [1160, 465]},
+    {"name": "mouth", "bone": "jaw", "at": [1345, 520]},
+    {"name": "pawFront", "bone": "legFrontNear", "at": [940, 872]},
+    {"name": "pawBack", "bone": "legBackNear", "at": [570, 872]}
   ]
 }

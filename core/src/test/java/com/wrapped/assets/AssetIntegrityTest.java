@@ -93,7 +93,7 @@ class AssetIntegrityTest {
     }
 
     @Test
-    void anubisAndAmmitStandInRigsParseAndImagesExist() throws IOException {
+    void anubisAndAmmitRigsParseAndImagesExist() throws IOException {
         for (String path : new String[]{"boss/anubis.rig.json", "boss/ammit.rig.json"}) {
             RigDefinition rig = RigLoader.parse(read(path));
             for (PieceDef piece : rig.pieces()) {
