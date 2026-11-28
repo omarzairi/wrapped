@@ -13,7 +13,9 @@ import java.util.List;
 public final class VoidTendrils extends TimedPattern {
     private static final int BURST = 1, DAMAGE = 1;
     private static final float[] OFFSETS = {-260, 0, 260};
-    private static final float LOOK_ABOVE = 240, MARK_WIDTH = 110, MARK_HEIGHT = 24;
+    /** Marks lie on the ledge at or below a little above the prince's feet: never on a ceiling over his head. */
+    static final float LOOK_ABOVE = 60;
+    private static final float MARK_WIDTH = 110, MARK_HEIGHT = 24;
     private static final float TENDRIL_WIDTH = 70, TENDRIL_HEIGHT = 240;
     private final Arena room;
     private final List<float[]> marks = new ArrayList<>();

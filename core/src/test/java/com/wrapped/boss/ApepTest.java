@@ -138,13 +138,23 @@ class ApepTest {
         List<Hazard> marks = live(Hazard::harmless);
         assertFalse(marks.isEmpty(), "marks glow under the prince first");
         for (Hazard m : marks) {
-            assertEquals(coils.groundBelow(m.x(), LEDGE + 240), m.y(), 0.5f, "each mark lies on a ledge, never over the void");
+            assertEquals(coils.groundBelow(m.x(), LEDGE + VoidTendrils.LOOK_ABOVE), m.y(), 0.5f, "each mark lies on a ledge, never over the void");
         }
         List<Float> where = marks.stream().map(Hazard::x).toList();
         runUntil(tendrils, body, 1300, coils, 3, () -> !live(h -> !h.harmless()).isEmpty());
         List<Hazard> struck = live(h -> !h.harmless());
         assertEquals(where.size(), struck.size(), "a tendril bursts from every mark");
         for (Hazard h : struck) assertTrue(where.stream().anyMatch(x -> Math.abs(x - h.x()) < 1), "on its mark: " + h.x());
+    }
+
+    @Test
+    void tendrilMarksNeverLieOnTheCeilingOverAPrinceHighInTheAir() {
+        Arena roofed = Arena.room(2560, 720, List.of(new Solid(0, 680, 2560, 40)), List.of(new Platform(1150, 1400, LEDGE)));
+        BossBody body = body(1025, BASE, 560);
+        VoidTendrils tendrils = new VoidTendrils(roofed);
+        tendrils.start(body, 1300);
+        tendrils.update(body, 1300, DT, hazards);
+        for (Hazard m : live(Hazard::harmless)) assertTrue(m.y() < 600, "a mark on the ceiling at " + m.y());
     }
 
     @Test
