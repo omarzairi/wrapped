@@ -34,6 +34,10 @@ public final class Events {
     public record HeroHurt(int damage, int healthLeft, float x, float y) implements GameEvent {
     }
 
+    /** An ankh came back (the Feather of Ma'at weighed his blows true); healthLeft is after the heal. */
+    public record HeroHealed(int amount, int healthLeft, float x, float y) implements GameEvent {
+    }
+
     public record HeroDied(float x, float y) implements GameEvent {
     }
 

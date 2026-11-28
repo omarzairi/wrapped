@@ -68,6 +68,7 @@ import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.boss.Boss;
 import com.wrapped.boss.Hazards.Hazard;
+import com.wrapped.render.AnkhBurst;
 import com.wrapped.render.BossView;
 import com.wrapped.render.WaterFx;
 import com.wrapped.render.WaterStrip;
@@ -138,6 +139,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final Map<String, Texture> textures = new HashMap<>();
     private final TerrainRenderer terrain;
     private final ScalesSprites scalesArt;
+    private final AnkhBurst ankhBurst;
     private final Texture defaultBackdrop;
     /** The light the region's creatures, and what they throw, give off. */
     private final float[] creatureGlow, thrownGlow;
@@ -183,6 +185,7 @@ public final class WorldScreen extends ScreenAdapter {
         heroView.listenTo(bus);
         hud.listenTo(bus);
         new FeedbackFx(particles, arcs, heroView.skeleton()).listenTo(bus);
+        ankhBurst = new AnkhBurst(bus);
         bus.subscribe(SlashStruck.class, e -> {
             heroView.skeleton().anchor("shoulder", v);
             lighting.flash(v.x + 70 * e.facing(), v.y, 0.7f);
@@ -354,6 +357,7 @@ public final class WorldScreen extends ScreenAdapter {
             for (PropDef p : room().props()) if (PropRenderer.burns(p)) particles.fire(p.x(), PropRenderer.fireY(p));
         }
         particles.update(dt, hero.arena().groundBelow(hero.body().x, hero.body().y + 1));
+        ankhBurst.update(dt);
         arcs.update(dt);
         heroView.update(dt);
         lighting.update(dt);
@@ -517,6 +521,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.setProjectionMatrix(cam.combined);
         batch.begin();
         bossView.drawStorm(batch, time);
+        ankhBurst.draw(batch, hero.body().x, hero.body().y);
         batch.end();
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.begin();
@@ -600,6 +605,7 @@ public final class WorldScreen extends ScreenAdapter {
         heroView.dispose();
         minionSprites.dispose();
         bossView.dispose();
+        ankhBurst.dispose();
         waterFx.dispose();
         for (Texture t : textures.values()) if (t != null) t.dispose();
     }

@@ -3,8 +3,10 @@ package com.wrapped.hero;
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.combat.CombatResolver;
 import com.wrapped.enemy.Scarab;
+import com.wrapped.events.Events;
 import com.wrapped.hero.stats.FeatherOfMaat;
 import com.wrapped.spell.ScarabBolt;
+import com.wrapped.testutil.EventRecorder;
 import com.wrapped.testutil.HeroHarness;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +33,23 @@ class FeatherOfMaatTest {
         assertEquals(4, h.hero.health(), "the twelfth gives an ankh back");
         for (int i = 0; i < 12; i++) h.hero.onHitLanded();
         assertEquals(5, h.hero.health());
+    }
+
+    @Test
+    void anAnkhGivenBackIsAnnouncedSoItCanBeSeen() {
+        wounded(true);
+        EventRecorder seen = EventRecorder.on(h.bus, Events.HeroHealed.class);
+        for (int i = 0; i < 12; i++) h.hero.onHitLanded();
+        assertEquals(1, seen.count(Events.HeroHealed.class));
+        assertEquals(4, seen.last(Events.HeroHealed.class).healthLeft());
+    }
+
+    @Test
+    void aHealAtFullHealthGivesNothingAndAnnouncesNothing() {
+        h.hero.setStats(new FeatherOfMaat(h.hero.stats()));
+        EventRecorder seen = EventRecorder.on(h.bus, Events.HeroHealed.class);
+        for (int i = 0; i < 12; i++) h.hero.onHitLanded();
+        assertEquals(0, seen.count(Events.HeroHealed.class));
     }
 
     @Test

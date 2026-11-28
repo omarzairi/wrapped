@@ -7,6 +7,7 @@ import com.wrapped.combat.SlashKind;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.HeroBlocked;
 import com.wrapped.events.Events.HeroDied;
+import com.wrapped.events.Events.HeroHealed;
 import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.events.Events.HeroJumped;
 import com.wrapped.events.Events.HeroLanded;
@@ -247,7 +248,9 @@ public final class Hero {
 
     /** Restores health, never past the maximum. */
     public void heal(int amount) {
+        int before = health;
         health = Math.min(stats.maxHealth(), health + amount);
+        if (health > before) events.publish(new HeroHealed(health - before, health, body.x, body.y));
     }
 
     /** Swaps in decorated stats (a relic was gained); current health is capped at the new maximum. */
