@@ -1,15 +1,37 @@
 {
-  "imageScale": 0.6,
-  "origin": [150, 515],
+  "imageScale": 0.28,
+  "origin": [600, 1130],
   "bones": [
-    {"name": "root", "pivot": [150, 515]},
-    {"name": "body", "parent": "root", "pivot": [150, 515]}
+    {"name": "root", "pivot": [600, 1130]},
+    {"name": "hips", "parent": "root", "pivot": [600, 700]},
+    {"name": "legBack", "parent": "hips", "pivot": [560, 760]},
+    {"name": "legFront", "parent": "hips", "pivot": [630, 760]},
+    {"name": "kilt", "parent": "hips", "pivot": [600, 590]},
+    {"name": "torso", "parent": "hips", "pivot": [600, 640]},
+    {"name": "cape", "parent": "torso", "pivot": [438, 380]},
+    {"name": "head", "parent": "torso", "pivot": [610, 360]},
+    {"name": "armBack", "parent": "torso", "pivot": [695, 405]},
+    {"name": "forearmBack", "parent": "armBack", "pivot": [655, 660]},
+    {"name": "armFront", "parent": "torso", "pivot": [438, 440]},
+    {"name": "forearmFront", "parent": "armFront", "pivot": [408, 715]},
+    {"name": "khopesh", "parent": "forearmFront", "pivot": [683, 660]}
   ],
   "pieces": [
-    {"name": "anubis", "bone": "body", "image": "ui/card_anubis.png", "rect": [0, 0, 306, 524], "z": 0}
+    {"name": "arm_back", "bone": "armBack", "image": "boss/anubis/arm_back.png", "rect": [560, 360, 216, 332], "z": 0},
+    {"name": "forearm_claw", "bone": "forearmBack", "image": "boss/anubis/forearm_claw.png", "rect": [625, 465, 380, 224], "z": 1},
+    {"name": "leg_back", "bone": "legBack", "image": "boss/anubis/leg_back.png", "rect": [450, 740, 188, 392], "z": 2},
+    {"name": "leg_front", "bone": "legFront", "image": "boss/anubis/leg_front.png", "rect": [545, 740, 180, 392], "z": 3},
+    {"name": "torso", "bone": "torso", "image": "boss/anubis/torso.png", "rect": [400, 300, 344, 408], "z": 4},
+    {"name": "kilt", "bone": "kilt", "image": "boss/anubis/kilt.png", "rect": [435, 555, 320, 420], "z": 5},
+    {"name": "cape", "bone": "cape", "image": "boss/anubis/cape.png", "rect": [128, 320, 392, 388], "z": 6},
+    {"name": "head", "bone": "head", "image": "boss/anubis/head.png", "rect": [445, 50, 364, 412], "z": 7},
+    {"name": "arm_front", "bone": "armFront", "image": "boss/anubis/arm_front.png", "rect": [318, 395, 200, 348], "z": 8},
+    {"name": "khopesh", "bone": "khopesh", "image": "boss/anubis/khopesh.png", "rect": [596, 224, 236, 532], "z": 9},
+    {"name": "forearm_fist", "bone": "forearmFront", "image": "boss/anubis/forearm_fist.png", "rect": [383, 585, 348, 172], "z": 10}
   ],
   "anchors": [
-    {"name": "eye", "bone": "body", "at": [115, 88]},
-    {"name": "palm", "bone": "body", "at": [240, 290]}
+    {"name": "eye", "bone": "head", "at": [685, 240]},
+    {"name": "palm", "bone": "forearmBack", "at": [925, 575]},
+    {"name": "blade", "bone": "khopesh", "at": [801, 255]}
   ]
 }

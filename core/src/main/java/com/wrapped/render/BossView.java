@@ -16,7 +16,7 @@ import com.wrapped.anim.BossPoser;
 import com.wrapped.anim.PriestPoser;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.anim.SethPoser;
-import com.wrapped.anim.StandInPoser;
+import com.wrapped.anim.AnubisPoser;
 import com.wrapped.anim.Skeleton;
 import com.wrapped.boss.AttackPattern;
 import com.wrapped.boss.Boss;
@@ -38,7 +38,7 @@ import java.util.function.Function;
 public final class BossView implements Disposable {
     private static final Map<String, Function<Skeleton, BossAnimator>> ANIMATORS =
             Map.of("sobek", BossPoser::new, "priest", PriestPoser::new, "seth", SethPoser::new,
-                    "anubis", StandInPoser::new, "ammit", BossPoser::new);
+                    "anubis", AnubisPoser::new, "ammit", BossPoser::new);
     /** The shades of Seth: his own puppet in crimson, see-through while they gather. */
     private static final float SHADE_GATHERING = 0.55f, SHADE_RUSHING = 0.75f;
     /** Ammit wears Sobek's crocodile pieces until her own sheet arrives, dyed the ochre of a lion's hide. */
