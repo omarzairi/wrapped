@@ -70,6 +70,11 @@ public final class Arena {
         return ceilingY;
     }
 
+    /** The platforms that never move: everything but the pans of a room's scales. */
+    public List<Platform> fixedPlatforms() {
+        return platforms;
+    }
+
     /** The fixed platforms and, after them, any moving ones (scale pans) as they stand this frame. */
     public List<Platform> platforms() {
         return allPlatforms;

@@ -43,7 +43,7 @@ public final class TerrainRenderer {
                 drawTrim(batch, s.x(), s.right(), s.top());
             }
         }
-        for (Platform p : arena.platforms()) {
+        for (Platform p : arena.fixedPlatforms()) {
             if (visible(p.left(), p.top() - TRIM_HEIGHT, p.right() - p.left(), TRIM_HEIGHT, left, bottom, width, height)) {
                 drawTrim(batch, p.left(), p.right(), p.top());
             }
@@ -72,7 +72,7 @@ public final class TerrainRenderer {
         if (ledge == null) {
             s.setColor(0.6f, 0.44f, 0.2f, 1);
             for (Solid b : arena.solids()) if (b.top() < arena.height() - 1) s.rect(b.x(), b.top() - 6, b.width(), 6);
-            for (Platform p : arena.platforms()) s.rect(p.left(), p.top() - 18, p.right() - p.left(), 18);
+            for (Platform p : arena.fixedPlatforms()) s.rect(p.left(), p.top() - 18, p.right() - p.left(), 18);
         }
     }
 

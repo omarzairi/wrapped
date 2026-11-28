@@ -9,9 +9,9 @@ import com.wrapped.world.ScalesDef;
 import java.util.List;
 
 /**
- * The frame of each Scales of Ma'at, drawn in shapes until its art arrives: a basalt pillar standing on the ground, a gold beam on a pivot
- * that tips with the pans, and chains from each beam end down to the edges of its pan (the pans themselves are
- * platforms and are drawn with the terrain). Call inside a filled ShapeRenderer batch.
+ * The Scales of Ma'at in shapes, standing in when their painted parts ({@link ScalesSprites}) are missing: a basalt
+ * pillar standing on the ground, a gold beam on a pivot that tips with the pans, chains from each beam end down to the
+ * edges of its pan, and the pans themselves. Call inside a filled ShapeRenderer batch.
  */
 public final class ScalesRenderer {
     private static final float PIVOT_ABOVE = 300;
@@ -43,6 +43,9 @@ public final class ScalesRenderer {
         s.setColor(0.85f, 0.65f, 0.25f, 1);
         s.rectLine(lx, leftEnd, rx, rightEnd, 9);
         s.circle(mid, (leftEnd + rightEnd) / 2, 14);
+        s.setColor(0.6f, 0.44f, 0.2f, 1);
+        for (Platform pan : new Platform[]{l, r}) s.rect(pan.left(), pan.top() - 18, pan.right() - pan.left(), 18);
+        s.setColor(0.85f, 0.65f, 0.25f, 1);
         s.setColor(0.2f, 0.2f, 0.28f, 1);
         s.circle(mid, (leftEnd + rightEnd) / 2 + 22, 12);
         s.triangle(mid - 10, (leftEnd + rightEnd) / 2 + 28, mid - 4, (leftEnd + rightEnd) / 2 + 52, mid + 1, (leftEnd + rightEnd) / 2 + 30);

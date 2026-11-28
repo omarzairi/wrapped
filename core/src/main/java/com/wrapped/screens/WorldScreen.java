@@ -64,6 +64,7 @@ import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SandstormFx;
 import com.wrapped.render.ScalesRenderer;
+import com.wrapped.render.ScalesSprites;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.boss.Boss;
@@ -137,6 +138,7 @@ public final class WorldScreen extends ScreenAdapter {
     private final Texture soft = SoftTextures.softCircle(128), vignette = SoftTextures.vignette(256);
     private final Map<String, Texture> textures = new HashMap<>();
     private final TerrainRenderer terrain;
+    private final ScalesSprites scalesArt;
     private final Texture defaultBackdrop;
     /** The light the region's creatures, and what they throw, give off. */
     private final float[] creatureGlow, thrownGlow;
@@ -166,6 +168,7 @@ public final class WorldScreen extends ScreenAdapter {
         Texture stone = regionTexture("stone_wall.png");
         if (stone != null) stone.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
         terrain = new TerrainRenderer(stone, regionTexture("ledge.png"));
+        scalesArt = new ScalesSprites(this::regionTexture);
         Texture regionBackdrop = texture(art + "bg_flooded_hall.png");
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
         hud = new Hud(type, null);
@@ -398,6 +401,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.begin();
         if (backdrop != null) RoomBackdrop.draw(batch, backdrop, cam.position.x, cam.position.y, def.width(), def.height());
         terrain.drawBatch(batch, arena, left, bottom, viewW, viewH);
+        scalesArt.draw(batch, world.stage().scales(), arena);
         drawFixtures(def);
         batch.end();
 
@@ -406,7 +410,7 @@ public final class WorldScreen extends ScreenAdapter {
         shapes.setProjectionMatrix(cam.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         terrain.drawShapes(shapes, arena, left, bottom, viewW, viewH);
-        ScalesRenderer.draw(shapes, world.stage().scales(), arena);
+        if (!scalesArt.ready()) ScalesRenderer.draw(shapes, world.stage().scales(), arena);
         for (PropDef p : def.props()) PropRenderer.draw(shapes, p);
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
