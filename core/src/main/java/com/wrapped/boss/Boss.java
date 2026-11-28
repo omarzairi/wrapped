@@ -67,6 +67,7 @@ public final class Boss implements Enemy {
     @Override
     public void track(float heroX, float heroY) {
         this.heroX = heroX;
+        body.heroY = heroY;
     }
 
     @Override
@@ -86,7 +87,7 @@ public final class Boss implements Enemy {
         }
         float dx = heroX - body.x;
         body.face(heroX);
-        if (Math.abs(dx) > KEEP_DISTANCE) {
+        if (!body.rooted && Math.abs(dx) > KEEP_DISTANCE) {
             body.vx = Math.signum(dx) * WALK_SPEED;
             body.moveBy(body.vx * dt);
         } else {

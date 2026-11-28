@@ -15,4 +15,9 @@ public interface BossPhase {
 
     /** The phase to be in at this health: this phase itself, or its successor. */
     BossPhase next(int hp, int maxHp);
+
+    /** A relic wrapped onto the prince the moment this phase begins (Apep's freed sun), or null for none. */
+    default String grantsRelic() {
+        return null;
+    }
 }
