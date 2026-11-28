@@ -32,6 +32,7 @@
   "anchors": [
     {"name": "eye", "bone": "head", "at": [578, 267]},
     {"name": "scepterHead", "bone": "scepter", "at": [768, 343]},
-    {"name": "palm", "bone": "forearmBack", "at": [484, 532]}
+    {"name": "palm", "bone": "forearmBack", "at": [484, 532]},
+    {"name": "capeHem", "bone": "cape", "at": [335, 685]}
   ]
 }

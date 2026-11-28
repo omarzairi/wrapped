@@ -105,6 +105,13 @@ class SethPoserTest {
     }
 
     @Test
+    void hisCapeFallsFromHisShouldersPastHisKnees() {
+        for (int i = 0; i < 30; i++) frame(2200);
+        float hem = at("capeHem").y - seth.y();
+        assertTrue(hem < 0.25f * seth.body().height, "a cape, not a waist cloth: its hem hangs " + hem + " above his feet");
+    }
+
+    @Test
     void heTurnsAroundEdgeOnInsteadOfFlippingInOneFrame() {
         float[] last = {poser.facing(seth.body()) * poser.squashX()}, biggestStep = {0};
         fight(() -> {

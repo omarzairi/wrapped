@@ -14,13 +14,15 @@ import com.wrapped.boss.Stance;
  * He raises the khopesh and sinks into the floor's shadow to vanish, rises out of it behind the prince and chops
  * through the space in front of him; draws his claw back and flings it forward to hurl a soul lance; lifts his claw
  * high (the khopesh held low on guard, clear of his face) to call the soul rain; spreads both arms low to raise his
- * ushabti. His cape trails his lean, his kilt sways with his
+ * ushabti. His cape hangs from his shoulders to his calves and trails his lean, his kilt sways with his
  * stride, and he turns around edge-on instead of mirroring in one frame.
  */
 public final class AnubisPoser implements BossAnimator {
     private static final float BREATH_HZ = 1.3f, RAISE_LEAD = 1.6f, SINK_DEPTH = 1300, SHADOW_DEPTH = 4200;
     private static final float REST_ARM_FRONT = -6, REST_FOREARM_FRONT = 0, REST_ARM_BACK = 4, REST_FOREARM_BACK = 40;
     private static final float WRIST_MIN = -40, WRIST_MAX = 130, REST_BLADE = 35, LEG_SWING = 16, ARM_SWING = 10;
+    /** His cape is drawn this much longer than its art, so it falls from his shoulders to his calves. */
+    private static final float CAPE_LENGTH = 1.6f;
 
     private final Skeleton skeleton;
     private Arm sword, claw;
@@ -80,6 +82,7 @@ public final class AnubisPoser implements BossAnimator {
         set("torso", BoneProperty.OFFSET_Y, -6 * Math.abs(walk));
         set("torso", BoneProperty.SCALE_Y, 1 + 0.012f * MathUtils.sin(BREATH_HZ * t));
         set("cape", BoneProperty.ROTATION, 3 * sway - 0.6f * torso + 5 * Math.abs(walk));
+        set("cape", BoneProperty.SCALE_Y, CAPE_LENGTH);
         set("head", BoneProperty.ROTATION, headTilt.value() + 1.6f * MathUtils.sin(1.5f * t));
         set("armFront", BoneProperty.ROTATION, sword.shoulder());
         set("forearmFront", BoneProperty.ROTATION, sword.elbow());

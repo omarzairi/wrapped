@@ -8,7 +8,7 @@
     {"name": "legFront", "parent": "hips", "pivot": [630, 760]},
     {"name": "kilt", "parent": "hips", "pivot": [600, 590]},
     {"name": "torso", "parent": "hips", "pivot": [600, 640]},
-    {"name": "cape", "parent": "torso", "pivot": [438, 380]},
+    {"name": "cape", "parent": "torso", "pivot": [470, 350]},
     {"name": "head", "parent": "torso", "pivot": [610, 360]},
     {"name": "armBack", "parent": "torso", "pivot": [695, 405]},
     {"name": "forearmBack", "parent": "armBack", "pivot": [655, 660]},
@@ -23,7 +23,7 @@
     {"name": "leg_front", "bone": "legFront", "image": "boss/anubis/leg_front.png", "rect": [545, 740, 180, 392], "z": 3},
     {"name": "torso", "bone": "torso", "image": "boss/anubis/torso.png", "rect": [400, 300, 344, 408], "z": 4},
     {"name": "kilt", "bone": "kilt", "image": "boss/anubis/kilt.png", "rect": [435, 555, 320, 420], "z": 5},
-    {"name": "cape", "bone": "cape", "image": "boss/anubis/cape.png", "rect": [128, 320, 392, 388], "z": 6},
+    {"name": "cape", "bone": "cape", "image": "boss/anubis/cape.png", "rect": [160, 290, 392, 388], "z": -1},
     {"name": "head", "bone": "head", "image": "boss/anubis/head.png", "rect": [445, 50, 364, 412], "z": 7},
     {"name": "arm_front", "bone": "armFront", "image": "boss/anubis/arm_front.png", "rect": [318, 395, 200, 348], "z": 8},
     {"name": "khopesh", "bone": "khopesh", "image": "boss/anubis/khopesh.png", "rect": [596, 224, 236, 532], "z": 9},
@@ -32,6 +32,7 @@
   "anchors": [
     {"name": "eye", "bone": "head", "at": [685, 240]},
     {"name": "palm", "bone": "forearmBack", "at": [925, 575]},
-    {"name": "blade", "bone": "khopesh", "at": [801, 255]}
+    {"name": "blade", "bone": "khopesh", "at": [801, 255]},
+    {"name": "capeHem", "bone": "cape", "at": [360, 670]}
   ]
 }

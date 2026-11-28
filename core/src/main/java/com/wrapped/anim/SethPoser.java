@@ -20,6 +20,8 @@ public final class SethPoser implements BossAnimator {
     private static final float SINK_DEPTH = 1100, BREATH_HZ = 1.4f, RAISE_LEAD = 1.8f;
     private static final float REST_ARM_FRONT = -8, REST_FOREARM_FRONT = 0, REST_ARM_BACK = 6, REST_FOREARM_BACK = 45;
     private static final float WRIST_MIN = -30, WRIST_MAX = 130, ARM_SWING = 12;
+    /** His cape is drawn this much longer than its art, so it falls from his shoulders to his calves. */
+    private static final float CAPE_LENGTH = 1.55f;
 
     private final Skeleton skeleton;
     private Arm scepterArm, freeArm;
@@ -79,6 +81,7 @@ public final class SethPoser implements BossAnimator {
         set("torso", BoneProperty.OFFSET_Y, -8 * Math.abs(walk));
         set("torso", BoneProperty.SCALE_Y, 1 + 0.012f * MathUtils.sin(BREATH_HZ * t));
         set("cape", BoneProperty.ROTATION, 4 * sway - 0.5f * torso + 6 * Math.abs(walk));
+        set("cape", BoneProperty.SCALE_Y, CAPE_LENGTH);
         set("head", BoneProperty.ROTATION, headTilt.value() + 2 * MathUtils.sin(1.6f * t));
         set("armFront", BoneProperty.ROTATION, scepterArm.shoulder());
         set("forearmFront", BoneProperty.ROTATION, scepterArm.elbow());

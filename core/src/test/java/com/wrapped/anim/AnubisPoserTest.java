@@ -78,6 +78,13 @@ class AnubisPoserTest {
     }
 
     @Test
+    void hisCapeFallsFromHisShouldersPastHisKnees() {
+        for (int i = 0; i < 30; i++) frame(2200);
+        float hem = at("capeHem").y - anubis.y();
+        assertTrue(hem < 0.3f * anubis.body().height, "a cape, not a waist cloth: its hem hangs " + hem + " above his feet");
+    }
+
+    @Test
     void hisArmsOnlyBendTheWayShouldersElbowsAndWristsCan() {
         String[] bones = {"armFront", "forearmFront", "armBack", "forearmBack", "khopesh"};
         float[][] range = {{-150, 45}, {-45, 95}, {-130, 45}, {-60, 80}, {-40, 130}};
