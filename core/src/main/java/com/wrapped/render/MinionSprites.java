@@ -14,16 +14,20 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.wrapped.boss.Hazards.Hazard;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.GhostSoul;
 import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.ReedLurker;
 import com.wrapped.enemy.SandWraith;
 import com.wrapped.enemy.Scarab;
+import com.wrapped.enemy.Ushabti;
 
 /**
  * The student's ChatGPT minions as small cut-out puppets: a scarab whose two wings beat from under its shell,
  * a hatchling built from body, head, snapping jaw, a two-piece swinging tail and four walking legs, a reed
  * lurker rising out of the water as hump, fin, neck and head, Seth's jackal-beast (body, head, tail and four
- * galloping legs) and the sand wraith (hood, wispy body and two clawed hands) with its spinning sand orbs.
+ * galloping legs) and the sand wraith (hood, wispy body and two clawed hands) with its spinning sand orbs; Anubis's
+ * ghost souls (a streaming wisp of a body with reaching hands) and ushabti (stone soldiers peering over a tower shield,
+ * spear held behind it).
  * Every piece turns about a joint picked on its source image, and child pieces hang from their parent's joint,
  * so a turned tail base carries its tip and a lifted head carries its jaw. Pieces come from
  * {@code assets/enemies/}; when they are missing, {@link MinionRenderer}'s drawn shapes stand in.
@@ -32,7 +36,7 @@ public final class MinionSprites implements Disposable {
     /** Drawn a little larger than their hitboxes so they read clearly in the dark rooms. */
     private static final float SCALE = 1.6f;
     private static final float SCARAB_K = 0.068f, WING_K = 0.046f, CROC_K = 0.085f, LEG_K = 0.075f, LURKER_K = 0.065f;
-    private static final float JACKAL_K = 0.12f, WRAITH_K = 0.15f, CLAW_K = 0.11f, ORB_SCALE = 1.9f;
+    private static final float JACKAL_K = 0.12f, WRAITH_K = 0.15f, CLAW_K = 0.11f, ORB_SCALE = 1.9f, SOUL_K = 0.1f, USHABTI_K = 0.088f;
     /** How far below the water line a fully sunk lurker sits, in local units. */
     private static final float LURKER_DEPTH = 70;
 
@@ -46,6 +50,8 @@ public final class MinionSprites implements Disposable {
     private final Part lurkerHead, lurkerNeck, lurkerHump, lurkerFin;
     private final Part jackalBody, jackalHead, jackalTail, jackalFront, jackalFrontFar, jackalBack, jackalBackFar;
     private final Part wraithHood, wraithBody, wraithHand, wraithHandFar;
+    private final Part soulBody, soulWisp, soulHand, soulHandFar;
+    private final Part ushabtiHead, ushabtiTorso, ushabtiShield, ushabtiSpear, ushabtiLeg, ushabtiLegFar;
     private final Texture orb;
     private final Vector2 joint = new Vector2(), front = new Vector2(), back = new Vector2();
     private final Rectangle area = new Rectangle(), scissor = new Rectangle();
@@ -64,9 +70,23 @@ public final class MinionSprites implements Disposable {
         Texture jFront = load("jackal_leg_front_a"), jFrontFar = load("jackal_leg_front_b");
         Texture jBack = load("jackal_leg_back_a"), jBackFar = load("jackal_leg_back_b");
         Texture wHood = load("wraith_hood"), wBody = load("wraith_body"), wHand = load("wraith_hand_front"), wHandFar = load("wraith_hand_back");
+        Texture gBody = load("soul_body"), gWisp = load("soul_wisp"), gHand = load("soul_hand_front"), gHandFar = load("soul_hand_back");
+        Texture uHead = load("ushabti_head"), uTorso = load("ushabti_torso"), uShield = load("ushabti_shield"), uSpear = load("ushabti_spear");
+        Texture uLeg = load("ushabti_leg_front"), uLegFar = load("ushabti_leg_back");
         orb = loadFile("boss/fx/seth_orb.png");
         textures = new Texture[]{sBody, wFront, wBack, cHead, cJaw, cBody, cTail, cTip, cFront, cFrontFar, cBack, cBackFar,
-                lHead, lNeck, lHump, lFin, jBody, jHead, jTail, jFront, jFrontFar, jBack, jBackFar, wHood, wBody, wHand, wHandFar, orb};
+                lHead, lNeck, lHump, lFin, jBody, jHead, jTail, jFront, jFrontFar, jBack, jBackFar, wHood, wBody, wHand, wHandFar, orb,
+                gBody, gWisp, gHand, gHandFar, uHead, uTorso, uShield, uSpear, uLeg, uLegFar};
+        soulBody = new Part(gBody, 230, 260, SOUL_K, false);
+        soulWisp = new Part(gWisp, 385, 100, SOUL_K, false);
+        soulHand = new Part(gHand, 40, 115, SOUL_K, false);
+        soulHandFar = new Part(gHandFar, 35, 110, SOUL_K, false);
+        ushabtiHead = new Part(uHead, 170, 230, USHABTI_K, false);
+        ushabtiTorso = new Part(uTorso, 132, 440, USHABTI_K, false);
+        ushabtiShield = new Part(uShield, 136, 250, USHABTI_K, false);
+        ushabtiSpear = new Part(uSpear, 48, 380, USHABTI_K, false);
+        ushabtiLeg = new Part(uLeg, 90, 20, USHABTI_K, false);
+        ushabtiLegFar = new Part(uLegFar, 85, 20, USHABTI_K, false);
         jackalBody = new Part(jBody, 265, 210, JACKAL_K, false);
         jackalHead = new Part(jHead, 125, 205, JACKAL_K, false);
         jackalTail = new Part(jTail, 18, 45, JACKAL_K, true);
@@ -117,7 +137,8 @@ public final class MinionSprites implements Disposable {
     public boolean draws(Enemy e) {
         return (e instanceof Scarab && scarabBody.tex() != null) || (e instanceof CrocHatchling && body.tex() != null)
                 || (e instanceof ReedLurker && lurkerHead.tex() != null) || (e instanceof JackalBeast && jackalBody.tex() != null)
-                || (e instanceof SandWraith && wraithBody.tex() != null);
+                || (e instanceof SandWraith && wraithBody.tex() != null) || (e instanceof GhostSoul && soulBody.tex() != null)
+                || (e instanceof Ushabti && ushabtiTorso.tex() != null);
     }
 
     /** True when this enemy's thrown things are drawn here with it (a wraith's sand orbs) rather than as water bolts. */
@@ -128,7 +149,7 @@ public final class MinionSprites implements Disposable {
     public void draw(SpriteBatch batch, Enemy e) {
         if (drawsThrown(e)) e.hazards().forEach(h -> drawOrb(batch, h));
         if (!e.isAlive() || !draws(e)) return;
-        float alpha = e instanceof SandWraith w ? w.opacity() : 1;
+        float alpha = e instanceof SandWraith w ? w.opacity() : e instanceof GhostSoul g ? 0.85f * g.flicker() : 1;
         if (e.flash() > 0) batch.setColor(1f, 0.55f, 0.5f, alpha);
         else batch.setColor(1, 1, 1, alpha);
         if (e instanceof Scarab s) drawScarab(batch, s.x(), s.y(), s.time(), s.facing() < 0);
@@ -136,6 +157,8 @@ public final class MinionSprites implements Disposable {
         else if (e instanceof ReedLurker l) drawLurker(batch, l.x(), l.y(), l.time(), l.facing() < 0, l.emergence(), l.spitting());
         else if (e instanceof JackalBeast j) drawJackal(batch, j.x(), j.y(), j.time(), j.facing() < 0, j.running(), j.crouch(), j.airborne(), j.vy());
         else if (e instanceof SandWraith w) drawWraith(batch, w.x(), w.y(), w.time(), w.facing() < 0, w.opacity(), w.casting());
+        else if (e instanceof GhostSoul g) drawSoul(batch, g.x(), g.y(), g.time(), g.facing() < 0);
+        else if (e instanceof Ushabti u) drawUshabti(batch, u.x(), u.y(), u.time(), u.facing() < 0, u.marching(), u.jab());
         batch.setColor(1, 1, 1, 1);
     }
 
@@ -184,6 +207,35 @@ public final class MinionSprites implements Disposable {
         place(batch, wraithBody, 0, 40, 3 * drift, spread);
         place(batch, wraithHood, 6, 50 + 1.5f * drift, -4 * drift, 1);
         place(batch, wraithHand, 16, 44 + 2 * MathUtils.sin(time * 2.6f), -14 + 4 * drift + 55 * raise, 1);
+    }
+
+    /**
+     * A ghost soul centred on (x, y): its wisp of a body sways, the tail streams and ripples behind, and both
+     * hands reach toward the prince, clawing slowly. The caller sets its flickering, see-through colour.
+     */
+    public void drawSoul(SpriteBatch batch, float x, float y, float time, boolean facingLeft) {
+        pose(x, y, facingLeft);
+        float bob = MathUtils.sin(time * 2.1f), wave = MathUtils.sin(time * 3);
+        place(batch, soulWisp, -8, -14 + bob, 8 * wave, 1 + 0.15f * MathUtils.sin(time * 4));
+        place(batch, soulHandFar, -5, -4 + bob, 10 + 12 * MathUtils.sin(time * 2.5f + 1), 1, 0.7f);
+        place(batch, soulBody, 0, -2 + 2 * bob, 4 * MathUtils.sin(time * 1.8f), 1);
+        place(batch, soulHand, 7, -3 + 2 * bob, 6 + 14 * MathUtils.sin(time * 2.5f), 1);
+    }
+
+    /**
+     * An ushabti with its feet on (x, y): a stiff stone march behind its tower shield, peering over the rim; a jab
+     * (0..1) lowers the spear from upright and thrusts it out past the shield's edge, as far as its hurtbox reaches.
+     */
+    public void drawUshabti(SpriteBatch batch, float x, float y, float time, boolean facingLeft, boolean marching, float jab) {
+        pose(x, y, facingLeft);
+        float stride = marching ? MathUtils.sin(time * 9) : 0, bob = marching ? 1.2f * Math.abs(stride) : 0.3f * MathUtils.sin(time * 2);
+        float thrust = Interpolation.smooth.apply(MathUtils.clamp(jab, 0, 1));
+        place(batch, ushabtiLegFar, -3.3f, 33.4f, -18 * stride, 1, 0.75f);
+        place(batch, ushabtiLeg, 2.5f, 33.4f, 18 * stride, 1);
+        place(batch, ushabtiTorso, 0, 31.7f + bob, 1.5f * MathUtils.sin(time * 1.7f), 1);
+        place(batch, ushabtiHead, -1.9f, 67.8f + bob, 2 * MathUtils.sin(time * 1.3f), 1);
+        place(batch, ushabtiSpear, 8.6f + 30 * thrust, 45.8f - 12 * thrust + bob, -82 * thrust, 1);
+        place(batch, ushabtiShield, 6 + 4 * thrust, 47.5f + bob, -3 * thrust, 1);
     }
 
     /** A sand orb spinning as it flies, centred on the hazard. */

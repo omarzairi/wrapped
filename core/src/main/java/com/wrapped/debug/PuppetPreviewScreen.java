@@ -34,8 +34,8 @@ import java.util.List;
  */
 public final class PuppetPreviewScreen extends ScreenAdapter {
     private static final float VW = 640, VH = 360;
-    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "desert", "seth", "seth-storm", "anubis", "anubis-casts", "anubis-calls", "ammit", "ammit-roar", "priest"};
-    private static final int FIRST_BOSS_PAGE = 4;
+    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "desert", "judgment", "seth", "seth-storm", "anubis", "anubis-casts", "anubis-calls", "ammit", "ammit-roar", "priest"};
+    private static final int FIRST_BOSS_PAGE = 5;
 
     /** Three moments of a god-boss: each the named attack (empty: just standing) caught the given seconds after it starts. */
     private record Strip(String type, String[] attacks, float[] moments) {
@@ -95,6 +95,7 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
             case 1 -> hatchlings();
             case 2 -> lurkers();
             case 3 -> desert();
+            case 4 -> judgment();
             default -> {
                 if (page - FIRST_BOSS_PAGE < STRIPS.length) strip(page - FIRST_BOSS_PAGE);
                 else priests();
@@ -162,6 +163,24 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
             sprites.drawWraith(batch, x, 30, i * 0.5f, i == 1, opacity[i], casting[i]);
             batch.setColor(1, 1, 1, 1);
             shapes.rect(x - 40, 30, 80, 130);
+        }
+    }
+
+    /** Anubis's minions: ghost souls at three moments (one facing left); an ushabti standing, marching, and at full jab. */
+    private void judgment() {
+        for (int i = 0; i < 3; i++) {
+            float x = 110 + i * 210;
+            batch.setColor(1, 1, 1, 0.85f);
+            sprites.drawSoul(batch, x, 270, i * 0.6f, i == 2);
+            batch.setColor(1, 1, 1, 1);
+            shapes.circle(x, 270, 18);
+        }
+        float[] jab = {0, 0, 1};
+        boolean[] marching = {false, true, false};
+        for (int i = 0; i < 3; i++) {
+            float x = 110 + i * 210;
+            sprites.drawUshabti(batch, x, PRIEST_FLOOR, i * 0.13f, false, marching[i], jab[i]);
+            shapes.rect(x - 35, PRIEST_FLOOR, 70 + 70 * jab[i], 130);
         }
     }
 
