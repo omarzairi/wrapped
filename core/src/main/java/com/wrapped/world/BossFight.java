@@ -9,10 +9,12 @@ import com.wrapped.events.Events.BossAppeared;
 import com.wrapped.events.Events.BossRoomCleared;
 import com.wrapped.events.Events.GateCleared;
 import com.wrapped.events.Events.RelicGained;
+import com.wrapped.events.Events.SunFreed;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.hero.stats.RelicDecorator;
+import com.wrapped.hero.stats.Relics;
 import com.wrapped.record.ThothRecord;
 
 import java.util.ArrayList;
@@ -38,7 +40,7 @@ public final class BossFight {
     private final EventBus events;
     private final Boss boss;
     private final List<Enemy> summoned = new ArrayList<>();
-    private boolean over;
+    private boolean over, gifted;
 
     public BossFight(BossDef def, String room, Arena arena, ArenaFactory factory, RandomXS128 rng, EventBus events) {
         this.def = def;
@@ -82,7 +84,22 @@ public final class BossFight {
             summoned.add(minion);
             enemies.add(minion);
         }
+        if (!gifted && boss.isAlive() && boss.phase().grantsRelic() != null) giftMidFight(hero, boss.phase().grantsRelic());
         if (!over && !boss.isAlive()) finish(hero);
+    }
+
+    /**
+     * The phase that frees the swallowed sun wraps its relic onto the prince there and then (once per run: a retry
+     * after dying finds it already wrapped) and pours the sun into his meter.
+     */
+    private void giftMidFight(Hero hero, String relicId) {
+        gifted = true;
+        events.publish(new SunFreed(boss.x(), boss.y() + boss.body().height * 0.7f));
+        hero.sun().fill();
+        if (hero.stats().hasRelic(relicId)) return;
+        hero.setStats(Relics.wrap(hero.stats(), relicId));
+        ThothRecord.getInstance().addRelic(relicId);
+        events.publish(new RelicGained(relicId, hero.stats().description()));
     }
 
     private void finish(Hero hero) {
