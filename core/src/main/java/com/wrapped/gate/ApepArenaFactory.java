@@ -2,7 +2,9 @@ package com.wrapped.gate;
 
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
+import com.wrapped.enemy.ChaosSerpent;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.FallenBa;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.EyeOfRa;
 import com.wrapped.hero.stats.HeroStats;
@@ -54,7 +56,11 @@ public final class ApepArenaFactory implements ArenaFactory {
 
     @Override
     public Enemy createMinion(String type, Arena arena, float x, float y, RandomXS128 rng) {
-        throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
+        return switch (type) {
+            case "serpent" -> new ChaosSerpent(arena, x, y, rng);
+            case "ba" -> new FallenBa(arena, x, y, rng);
+            default -> throw new IllegalArgumentException("gate " + gateName() + " has no minion '" + type + "'");
+        };
     }
 
     @Override

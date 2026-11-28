@@ -2,9 +2,11 @@ package com.wrapped.gate;
 
 import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.boss.Boss;
+import com.wrapped.enemy.ChaosSerpent;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.FallenBa;
 import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.ReedLurker;
 import com.wrapped.enemy.SandWraith;
@@ -189,5 +191,13 @@ class ArenaFactoryTest {
                 () -> factory.createMinion("soul", factory.createArena(), 0, 0, rng));
         assertTrue(e.getMessage().contains("APEP") && e.getMessage().contains("soul"), "Anubis's minions never come out of Apep's family: " + e.getMessage());
         assertThrows(IllegalArgumentException.class, () -> factory.createRoomBoss("anubis", new EventBus(), rng, factory.createArena(), 900, 110));
+    }
+
+    @Test
+    void apepFactoryMakesItsVoidMinions() {
+        ArenaFactory factory = new ApepArenaFactory();
+        assertTrue(factory.createMinion("serpent", factory.createArena(), 900, 110, rng) instanceof ChaosSerpent);
+        assertTrue(factory.createMinion("ba", factory.createArena(), 900, 460, rng) instanceof FallenBa);
+        assertEquals(2, factory.createWaves(rng).size());
     }
 }
