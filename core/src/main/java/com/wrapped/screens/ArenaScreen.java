@@ -56,6 +56,7 @@ import com.wrapped.gate.Gate;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroInput;
 import com.wrapped.input.InputLatch;
+import com.wrapped.input.Controls;
 import com.wrapped.input.KeyboardInput;
 import com.wrapped.record.ThothRecord;
 import com.wrapped.render.AkhAura;
@@ -421,7 +422,7 @@ public final class ArenaScreen extends ScreenAdapter {
         String title = "WRAPPED  ·  GATE OF " + factory.gateName();
         type.framed(batch, type.small, title, Glyph.SUN, VW / 2, VH - 16, 0.95f, 0.82f, 0.55f, 0.85f);
         type.small.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        type.small.draw(batch,"A/D move   SPACE jump   J slash   S+J pogo   K dash   L bolt   I ult   F11 fullscreen    "
+        type.small.draw(batch, Controls.hint() + "   F11 FULLSCREEN    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         batch.end();
 
