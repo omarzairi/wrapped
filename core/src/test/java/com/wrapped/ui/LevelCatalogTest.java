@@ -66,4 +66,18 @@ class LevelCatalogTest {
         assertFalse(LevelCatalog.levels(record, "sobek"::equals).get(1).playable(), "a region with no rooms yet never opens");
         assertEquals("SEALED", LevelCatalog.levels(record, "sobek"::equals).get(1).progress());
     }
+
+    @Test
+    void anubisOpensAfterSethsFeatherAndApepAfterAnubis() {
+        ThothRecord record = ThothRecord.getInstance();
+        Predicate<String> allBuilt = id -> true;
+        assertEquals("SEALED  ·  BEAT SETH FIRST", LevelCatalog.levels(record, allBuilt).get(2).progress());
+        record.addRelic("feather_of_chaos");
+        LevelCatalog.Level anubis = LevelCatalog.levels(record, allBuilt).get(2);
+        assertTrue(anubis.playable());
+        assertEquals("BOSSES 0 / 2", anubis.progress(), "Ammit and Anubis");
+        assertEquals("SEALED  ·  BEAT ANUBIS FIRST", LevelCatalog.levels(record, allBuilt).get(3).progress());
+        record.addRelic("feather_of_maat");
+        assertTrue(LevelCatalog.levels(record, allBuilt).get(3).playable());
+    }
 }

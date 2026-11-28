@@ -1,11 +1,14 @@
 package com.wrapped.render;
 
+import com.wrapped.gate.AnubisArenaFactory;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SethArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
 import com.wrapped.hero.stats.Relics;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -20,8 +23,21 @@ class RelicArtTest {
 
     @Test
     void everyRegionsRelicIsOneTheRegistryCanRewrap() {
-        for (ArenaFactory factory : List.of(new SobekArenaFactory(), new SethArenaFactory())) {
+        for (ArenaFactory factory : List.of(new SobekArenaFactory(), new SethArenaFactory(), new AnubisArenaFactory())) {
             assertTrue(Relics.ids().contains(factory.relicId()), factory.gateName() + "'s relic would drop off on a resume");
         }
+    }
+    @Test
+    void everyRelicIsShownInTheHudByItsPaintedIcon() {
+        Path assets = Path.of(System.getProperty("wrapped.assets"));
+        for (String id : Relics.ids()) {
+            String icon = RelicArt.iconPath(id);
+            assertTrue(icon != null && Files.isRegularFile(assets.resolve(icon)), id + " has no painted HUD icon: " + icon);
+        }
+    }
+
+    @Test
+    void sethsOasisRestsAtHisOwnShrineNotSobeks() {
+        assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve("world/seth/shrine.png")));
     }
 }

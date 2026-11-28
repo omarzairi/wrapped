@@ -17,7 +17,9 @@ public final class RoomCatalog {
     private static final float BORDER_STEP = 8, BORDER_INSET = 2, HERO_CENTRE = 75;
     private static final Set<String> PROP_ARTS = Set.of("torch", "brazier", "obelisk", "lantern", "vase", "reeds", "lilies",
             "statue_priest", "banner", "chest", "arch", "gate", "column", "torch_wall", "brazier_blue", "jar", "gold", "rubble",
-            "ruin_pillar", "palm", "bones", "cactus", "dune", "obelisk_broken", "pillar", "pots", "statue_seth", "torch_stand", "wheel");
+            "ruin_pillar", "palm", "bones", "cactus", "dune", "obelisk_broken", "pillar", "pots", "statue_seth", "torch_stand", "wheel",
+            "canopic_imsety", "canopic_hapy", "canopic_duamutef", "canopic_qebeh", "sarcophagus", "coffin", "feather_stand",
+            "embalming_table", "jackal_lying", "jackal_seated", "offering_table", "scrolls");
 
     private final RegionDef region;
     private final Map<String, RoomDef> rooms;

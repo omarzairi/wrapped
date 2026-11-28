@@ -1,0 +1,11 @@
+{ "id": "anubis/hall_of_two_truths", "name": "THE HALL OF TWO TRUTHS", "size": [2560, 720],
+  "solids": [[0, 0, 2560, 40], [0, 680, 2560, 40], [0, 0, 40, 720], [2520, 300, 40, 420]],
+  "platforms": [[900, 1150, 220], [1600, 1850, 240]],
+  "exits": [{"id": "east", "zone": [2516, 40, 144, 260], "to": "anubis/weighing_chamber", "entry": "west"}],
+  "entries": {"start": {"at": [300, 40]}, "east": {"at": [2430, 40]}},
+  "spawns": [{"type": "soul", "at": [1300, 400]}, {"type": "soul", "at": [2000, 420]}],
+  "checkpoints": [{"id": "hall_mid", "at": [1250, 40]}],
+  "props": [{"art": "gate", "at": [180, 40]}, {"art": "brazier_blue", "at": [480, 40]}, {"art": "column", "at": [700, 40]},
+            {"art": "canopic_imsety", "at": [960, 40]}, {"art": "canopic_hapy", "at": [1030, 40]}, {"art": "jackal_seated", "at": [1250, 40]},
+            {"art": "feather_stand", "at": [1450, 40]}, {"art": "column", "at": [1980, 40]}, {"art": "brazier_blue", "at": [2250, 40]},
+            {"art": "offering_table", "at": [2390, 40]}] }

@@ -12,6 +12,7 @@ import com.wrapped.enemy.Scarab;
 import com.wrapped.events.EventBus;
 import com.wrapped.hero.stats.BaseHeroStats;
 import com.wrapped.hero.stats.FeatherOfChaos;
+import com.wrapped.hero.stats.FeatherOfMaat;
 import com.wrapped.hero.stats.HeroStats;
 import com.wrapped.world.Arena;
 import org.junit.jupiter.api.Test;
@@ -153,5 +154,22 @@ class ArenaFactoryTest {
         assertEquals(2, waves.size());
         assertEquals(2, count(waves.get(0), JackalBeast.class));
         assertEquals(2, count(waves.get(1), SandWraith.class));
+    }
+
+    @Test
+    void anubisFactoryMakesItsFamily() {
+        ArenaFactory factory = new AnubisArenaFactory();
+        assertEquals("ANUBIS", factory.gateName());
+        assertEquals("anubis", factory.bossType());
+        assertEquals(FeatherOfMaat.ID, factory.relicId());
+        assertTrue(factory.relic().apply(new BaseHeroStats()).hasRelic(FeatherOfMaat.ID));
+        assertEquals(false, factory.theme().water());
+        assertEquals("WEIGHER OF HEARTS", factory.theme().bossEpithet());
+        assertEquals("world/anubis/bg_judgment_hall.png", factory.theme().backdrop(), "his hall is painted with its own misty scales, not the temple stand-in");
+        assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve(factory.theme().backdrop())), factory.theme().backdrop());
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> factory.createMinion("jackal", factory.createArena(), 0, 0, rng));
+        assertTrue(e.getMessage().contains("ANUBIS") && e.getMessage().contains("jackal"), "Seth's minions never come out of Anubis's family: " + e.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> factory.createRoomBoss("seth", new EventBus(), rng, factory.createArena(), 900, 110));
     }
 }

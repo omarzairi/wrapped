@@ -4,6 +4,8 @@ import com.badlogic.gdx.math.RandomXS128;
 import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.enemy.ReedLurker;
+import com.wrapped.enemy.Ushabti;
+import com.wrapped.events.Events.EnemyBlocked;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.hero.HeroInput;
@@ -111,5 +113,22 @@ class CombatResolverTest {
         for (int i = 0; i < 3; i++) dummy.takeHit(1, 1);
         resolver.resolve(h.hero, List.of(dummy));
         assertEquals(5, h.hero.health());
+    }
+
+    @Test
+    void aShieldTurnsASlashFromTheFront() {
+        Ushabti ushabti = new Ushabti(h.arena, 1100, h.arena.floorY(), -1);
+        run(slash(), 0.35f, List.of(ushabti));
+        assertTrue(ushabti.isAlive());
+        assertEquals(0, h.events.count(EnemyHit.class), "the blade rings off the shield");
+        assertEquals(1, h.events.count(EnemyBlocked.class));
+    }
+
+    @Test
+    void aSlashFromBehindAnUshabtiLands() {
+        Ushabti ushabti = new Ushabti(h.arena, 1100, h.arena.floorY(), 1);
+        run(slash(), 0.35f, List.of(ushabti));
+        assertEquals(1, h.events.count(EnemyHit.class), "its back is bare");
+        assertEquals(0, h.events.count(EnemyBlocked.class));
     }
 }

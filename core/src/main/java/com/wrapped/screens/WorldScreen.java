@@ -62,10 +62,13 @@ import com.wrapped.WrappedGame;
 import com.wrapped.render.PropRenderer;
 import com.wrapped.render.RoomBackdrop;
 import com.wrapped.render.SandstormFx;
+import com.wrapped.render.ScalesRenderer;
+import com.wrapped.render.ScalesSprites;
 import com.wrapped.render.SpellRenderer;
 import com.wrapped.render.TerrainRenderer;
 import com.wrapped.boss.Boss;
 import com.wrapped.boss.Hazards.Hazard;
+import com.wrapped.render.AnkhBurst;
 import com.wrapped.render.BossView;
 import com.wrapped.render.WaterFx;
 import com.wrapped.render.WaterStrip;
@@ -135,6 +138,8 @@ public final class WorldScreen extends ScreenAdapter {
     private final Texture soft = SoftTextures.softCircle(128), vignette = SoftTextures.vignette(256);
     private final Map<String, Texture> textures = new HashMap<>();
     private final TerrainRenderer terrain;
+    private final ScalesSprites scalesArt;
+    private final AnkhBurst ankhBurst;
     private final Texture defaultBackdrop;
     /** The light the region's creatures, and what they throw, give off. */
     private final float[] creatureGlow, thrownGlow;
@@ -161,9 +166,10 @@ public final class WorldScreen extends ScreenAdapter {
         hero.setRandom(new RandomXS128(77));
         world = new World(catalog, factory, hero, bus, new RandomXS128(1234));
         String art = "world/" + catalog.region().id() + "/";
-        Texture stone = texture(art + "stone_wall.png");
+        Texture stone = regionTexture("stone_wall.png");
         if (stone != null) stone.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
-        terrain = new TerrainRenderer(stone, texture(art + "ledge.png"));
+        terrain = new TerrainRenderer(stone, regionTexture("ledge.png"));
+        scalesArt = new ScalesSprites(this::regionTexture);
         Texture regionBackdrop = texture(art + "bg_flooded_hall.png");
         defaultBackdrop = regionBackdrop != null ? regionBackdrop : texture(factory.theme().backdrop());
         hud = new Hud(type, null);
@@ -179,6 +185,7 @@ public final class WorldScreen extends ScreenAdapter {
         heroView.listenTo(bus);
         hud.listenTo(bus);
         new FeedbackFx(particles, arcs, heroView.skeleton()).listenTo(bus);
+        ankhBurst = new AnkhBurst(bus);
         bus.subscribe(SlashStruck.class, e -> {
             heroView.skeleton().anchor("shoulder", v);
             lighting.flash(v.x + 70 * e.facing(), v.y, 0.7f);
@@ -350,6 +357,7 @@ public final class WorldScreen extends ScreenAdapter {
             for (PropDef p : room().props()) if (PropRenderer.burns(p)) particles.fire(p.x(), PropRenderer.fireY(p));
         }
         particles.update(dt, hero.arena().groundBelow(hero.body().x, hero.body().y + 1));
+        ankhBurst.update(dt);
         arcs.update(dt);
         heroView.update(dt);
         lighting.update(dt);
@@ -396,6 +404,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.begin();
         if (backdrop != null) RoomBackdrop.draw(batch, backdrop, cam.position.x, cam.position.y, def.width(), def.height());
         terrain.drawBatch(batch, arena, left, bottom, viewW, viewH);
+        scalesArt.draw(batch, world.stage().scales(), arena);
         drawFixtures(def);
         batch.end();
 
@@ -404,6 +413,7 @@ public final class WorldScreen extends ScreenAdapter {
         shapes.setProjectionMatrix(cam.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         terrain.drawShapes(shapes, arena, left, bottom, viewW, viewH);
+        if (!scalesArt.ready()) ScalesRenderer.draw(shapes, world.stage().scales(), arena);
         for (PropDef p : def.props()) PropRenderer.draw(shapes, p);
         for (Enemy e : world.stage().enemies()) {
             if (e instanceof DummyEnemy d) DummyRenderer.draw(shapes, d);
@@ -511,6 +521,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.setProjectionMatrix(cam.combined);
         batch.begin();
         bossView.drawStorm(batch, time);
+        ankhBurst.draw(batch, hero.body().x, hero.body().y);
         batch.end();
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.begin();
@@ -594,6 +605,7 @@ public final class WorldScreen extends ScreenAdapter {
         heroView.dispose();
         minionSprites.dispose();
         bossView.dispose();
+        ankhBurst.dispose();
         waterFx.dispose();
         for (Texture t : textures.values()) if (t != null) t.dispose();
     }

@@ -16,6 +16,8 @@ import com.wrapped.anim.BossPoser;
 import com.wrapped.anim.PriestPoser;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.anim.SethPoser;
+import com.wrapped.anim.AmmitPoser;
+import com.wrapped.anim.AnubisPoser;
 import com.wrapped.anim.Skeleton;
 import com.wrapped.boss.AttackPattern;
 import com.wrapped.boss.Boss;
@@ -36,7 +38,8 @@ import java.util.function.Function;
  */
 public final class BossView implements Disposable {
     private static final Map<String, Function<Skeleton, BossAnimator>> ANIMATORS =
-            Map.of("sobek", BossPoser::new, "priest", PriestPoser::new, "seth", SethPoser::new);
+            Map.of("sobek", BossPoser::new, "priest", PriestPoser::new, "seth", SethPoser::new,
+                    "anubis", AnubisPoser::new, "ammit", AmmitPoser::new);
     /** The shades of Seth: his own puppet in crimson, see-through while they gather. */
     private static final float SHADE_GATHERING = 0.55f, SHADE_RUSHING = 0.75f;
     private static final float FEET_MARGIN = 30, FALLEN = 0.55f;
@@ -51,6 +54,7 @@ public final class BossView implements Disposable {
     private Skeleton skeleton;
     private BossAnimator animator;
     private StormFx storm;
+    private JudgmentFx judgment;
 
     /** Follows the room's fight (or none); a new fight starts its puppet from rest. */
     public void update(BossFight current, float dt) {
@@ -87,7 +91,8 @@ public final class BossView implements Disposable {
         area.set(boss.x() - 1200, boss.y() - FEET_MARGIN, 2400, 2400);
         viewport.calculateScissors(batch.getTransformMatrix(), area, scissor);
         if (!ScissorStack.pushScissors(scissor)) return;
-        batch.setColor(tint(boss, color));
+        tint(boss, color);
+        batch.setColor(color);
         skeleton.draw(batch);
         batch.setColor(1, 1, 1, 1);
         batch.flush();
@@ -121,10 +126,21 @@ public final class BossView implements Disposable {
         bursts.forEach(b -> fx.drawBurst(batch, b));
     }
 
-    /** What his storm throws (sigils, lightning, tornados) and the shades of himself he splits into: storm-light, drawn over the light map. */
+    /**
+     * What a god throws, drawn over the light map: Seth's storm (sigils, lightning, tornados) and the shades he splits
+     * into; the judgment of Anubis and Ammit (lances, marks, falling souls, the roar, his shadow-step smoke). Each god's
+     * effects load only in his own fights.
+     */
     public void drawStorm(SpriteBatch batch, float time) {
         if (fight == null) return;
         Boss boss = fight.boss();
+        String type = fight.type();
+        if ("anubis".equals(type) || "ammit".equals(type)) {
+            if (judgment == null) judgment = new JudgmentFx();
+            judgment.draw(batch, boss, time);
+            return;
+        }
+        if (!"seth".equals(type)) return;
         if (storm == null) storm = new StormFx();
         boss.hazards().forEach(h -> storm.draw(batch, h, time));
         if (skeleton != null) drawShades(batch, boss);
@@ -220,5 +236,6 @@ public final class BossView implements Disposable {
     public void dispose() {
         rigs.dispose();
         if (storm != null) storm.dispose();
+        if (judgment != null) judgment.dispose();
     }
 }

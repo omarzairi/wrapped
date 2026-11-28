@@ -1,0 +1,10 @@
+{ "id": "anubis/embalmers_vault", "name": "THE EMBALMERS' VAULT", "size": [1280, 720],
+  "solids": [[0, 0, 1280, 40], [0, 680, 1280, 40], [0, 0, 40, 720], [1240, 300, 40, 420]],
+  "platforms": [[460, 820, 240]],
+  "exits": [{"id": "east", "zone": [1236, 40, 144, 260], "to": "anubis/shaft_of_souls", "entry": "from_vault"}],
+  "entries": {"east": {"at": [1100, 40]}},
+  "pickups": [{"id": "anubis_shard", "type": "ankh_shard", "at": [640, 300]}],
+  "spawns": [{"type": "ushabti", "at": [300, 40]}],
+  "props": [{"art": "canopic_imsety", "at": [140, 40]}, {"art": "canopic_hapy", "at": [210, 40]}, {"art": "canopic_duamutef", "at": [280, 40]},
+            {"art": "canopic_qebeh", "at": [350, 40]}, {"art": "brazier_blue", "at": [560, 40]}, {"art": "embalming_table", "at": [720, 40]},
+            {"art": "sarcophagus", "at": [930, 40]}, {"art": "scrolls", "at": [1070, 40]}] }

@@ -24,6 +24,11 @@ public abstract class RelicDecorator implements HeroStats {
     }
 
     @Override
+    public int healEveryHits() {
+        return inner.healEveryHits();
+    }
+
+    @Override
     public float dashCooldown() {
         return inner.dashCooldown();
     }

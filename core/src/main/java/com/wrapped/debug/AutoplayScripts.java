@@ -46,6 +46,9 @@ public final class AutoplayScripts {
         if ("desert".equals(name)) return desert();
         if ("storm".equals(name)) return storm();
         if ("dunes".equals(name)) return dunes();
+        if ("hall".equals(name)) return new AutoplayScript("hall", null, "anubis/hall_of_two_truths", List.of(), new ScreenshotPlan(), 60f, false, true, true);
+        if ("judgment".equals(name)) return judgment();
+        if ("devourer".equals(name)) return devourer();
         throw new IllegalArgumentException("unknown autoplay script '" + name + "'");
     }
 
@@ -177,6 +180,33 @@ public final class AutoplayScripts {
                 .afterFirst(RoomEntered.class, e -> e.room().equals("seth/sandstorm_path"), 3.5f, "headwind")
                 .afterFirst(RoomEntered.class, e -> e.room().equals("seth/sandstorm_path"), 6.0f, "wraith");
         return new AutoplayScript("dunes", null, "seth/dune_gate", steps, shots, 22f, false, true, false);
+    }
+
+    /** W5 showcase: the autopilot is judged by Anubis on the live scales, through both phases, until he falls. */
+    public static AutoplayScript judgment() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(BossAppeared.class, e -> true, 1.0f, "anubis-appears")
+                .afterFirst(BossAttackStarted.class, e -> "shadow_step".equals(e.attack()), 0.5f, "vanished")
+                .afterFirst(BossAttackStarted.class, e -> "shadow_step".equals(e.attack()), 0.95f, "khopesh")
+                .afterFirst(BossAttackStarted.class, e -> "soul_lance".equals(e.attack()), 0.85f, "lance")
+                .afterFirst(BossPhaseChanged.class, e -> "UNDERWORLD".equals(e.phase()), 0.5f, "underworld")
+                .afterFirst(BossAttackStarted.class, e -> "soul_rain".equals(e.attack()), 0.7f, "marks")
+                .afterFirst(BossAttackStarted.class, e -> "soul_rain".equals(e.attack()), 1.3f, "soul-rain")
+                .afterFirst(BossAttackStarted.class, e -> "summon_ushabti".equals(e.attack()), 1.4f, "ushabti")
+                .afterFirst(BossDefeated.class, e -> true, 0.8f, "anubis-falls")
+                .afterFirst(RelicGained.class, e -> true, 0.6f, "feather-of-maat");
+        return new AutoplayScript("judgment", null, "anubis/anubis_judgment", List.of(), shots, 140f, true, true, false);
+    }
+
+    /** W5 showcase: the autopilot fights Ammit the Devourer in her den. */
+    public static AutoplayScript devourer() {
+        ScreenshotPlan shots = new ScreenshotPlan()
+                .afterFirst(BossAppeared.class, e -> true, 1.0f, "ammit-appears")
+                .afterFirst(BossAttackStarted.class, e -> "lunge_bite".equals(e.attack()), 0.6f, "lunge")
+                .afterFirst(BossPhaseChanged.class, e -> "RAVENOUS".equals(e.phase()), 0.5f, "ravenous")
+                .afterFirst(BossAttackStarted.class, e -> "devour_roar".equals(e.attack()), 1.1f, "roar")
+                .afterFirst(BossDefeated.class, e -> true, 0.8f, "ammit-falls");
+        return new AutoplayScript("devourer", null, "anubis/devourers_den", List.of(), shots, 80f, true, true, false);
     }
 
     /** A photo of every room of the Sobek region, whole and unlit, for checking layouts. */

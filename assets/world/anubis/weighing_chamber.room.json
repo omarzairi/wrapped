@@ -1,0 +1,11 @@
+{ "id": "anubis/weighing_chamber", "name": "THE WEIGHING CHAMBER", "size": [2560, 720],
+  "solids": [[0, 0, 2560, 40], [0, 680, 2560, 40], [0, 300, 40, 420], [2520, 0, 40, 420]],
+  "platforms": [[1200, 1400, 220], [1800, 2520, 420]],
+  "scales": [{"left": [700, 200, 200], "right": [1500, 200, 200], "travel": 160}],
+  "exits": [{"id": "west", "zone": [-100, 40, 144, 260], "to": "anubis/hall_of_two_truths", "entry": "east"},
+            {"id": "east", "zone": [2516, 420, 144, 260], "to": "anubis/shaft_of_souls", "entry": "west"}],
+  "entries": {"west": {"at": [130, 40]}, "east": {"at": [2430, 420]}},
+  "spawns": [{"type": "soul", "at": [1100, 450]}, {"type": "soul", "at": [1950, 560]}],
+  "checkpoints": [{"id": "weigh_floor", "at": [400, 40]}],
+  "props": [{"art": "brazier_blue", "at": [250, 40]}, {"art": "canopic_duamutef", "at": [560, 40]}, {"art": "feather_stand", "at": [1300, 40]},
+            {"art": "brazier_blue", "at": [2000, 420]}, {"art": "jackal_seated", "at": [2300, 420]}] }

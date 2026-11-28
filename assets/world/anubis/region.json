@@ -1,0 +1,6 @@
+{ "id": "anubis",
+  "start": ["anubis/hall_of_two_truths", "start"],
+  "ambient": [0.2, 0.21, 0.34],
+  "glow": [0.45, 0.72, 1.0],
+  "rooms": ["anubis/hall_of_two_truths", "anubis/weighing_chamber", "anubis/shaft_of_souls", "anubis/embalmers_vault",
+            "anubis/shrine_of_maat", "anubis/ushabti_barracks", "anubis/devourers_den", "anubis/anubis_judgment"] }

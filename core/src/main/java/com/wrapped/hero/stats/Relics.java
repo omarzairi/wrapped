@@ -8,7 +8,8 @@ import java.util.function.Function;
 public final class Relics {
     private static final Map<String, Function<HeroStats, RelicDecorator>> BY_ID = Map.of(
             ScaleOfSobek.ID, ScaleOfSobek::new,
-            FeatherOfChaos.ID, FeatherOfChaos::new);
+            FeatherOfChaos.ID, FeatherOfChaos::new,
+            FeatherOfMaat.ID, FeatherOfMaat::new);
 
     private Relics() {
     }

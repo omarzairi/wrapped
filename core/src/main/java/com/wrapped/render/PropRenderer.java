@@ -43,7 +43,15 @@ public final class PropRenderer {
             Map.entry("gold", 56f), Map.entry("rubble", 84f), Map.entry("ruin_pillar", 104f), Map.entry("palm", 110f),
             Map.entry("bones", 46f), Map.entry("cactus", 120f), Map.entry("dune", 54f), Map.entry("obelisk_broken", 230f),
             Map.entry("pillar", 300f), Map.entry("pots", 96f), Map.entry("statue_seth", 250f), Map.entry("torch_stand", 170f),
-            Map.entry("wheel", 92f));
+            Map.entry("wheel", 92f), Map.entry("canopic_imsety", 82f), Map.entry("canopic_hapy", 82f), Map.entry("canopic_duamutef", 82f),
+            Map.entry("canopic_qebeh", 82f), Map.entry("sarcophagus", 230f), Map.entry("coffin", 130f), Map.entry("feather_stand", 120f),
+            Map.entry("embalming_table", 100f), Map.entry("jackal_lying", 110f), Map.entry("jackal_seated", 200f),
+            Map.entry("offering_table", 100f), Map.entry("scrolls", 50f));
+
+    /** True when the prop is drawn from art at a known height (rather than in shapes). */
+    public static boolean isDecor(String art) {
+        return DECOR.containsKey(art);
+    }
 
     /** Draws a decor prop from its art, if it is one and the art exists (batch pass). */
     public static void drawDecor(SpriteBatch batch, Function<String, Texture> art, String folder, PropDef prop) {

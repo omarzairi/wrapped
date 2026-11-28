@@ -13,13 +13,14 @@ public final class EventRecorder {
     public static final Class<? extends GameEvent>[] ALL = new Class[]{
             Events.HeroJumped.class, Events.HeroLanded.class, Events.HeroStepped.class, Events.HeroDashed.class,
             Events.HeroStateChanged.class, Events.SlashStarted.class, Events.SlashStruck.class, Events.HeroHurt.class,
-            Events.HeroDied.class, Events.HeroRespawned.class, Events.EnemyHit.class,
+            Events.HeroDied.class, Events.HeroRespawned.class, Events.EnemyHit.class, Events.EnemyBlocked.class,
             Events.WaveStarted.class, Events.BossAppeared.class, Events.BossHit.class, Events.BossPhaseChanged.class,
             Events.BossDefeated.class, Events.GateCleared.class, Events.HeroBlocked.class, Events.RelicGained.class,
             Events.BossAttackStarted.class, Events.SpellCast.class, Events.SpellBurst.class, Events.SunMeterFull.class,
             Events.AkhAwakened.class, Events.EyeOfRaUnleashed.class, Events.AkhFaded.class, Events.RoomEntered.class,
             Events.WallBroken.class, Events.ShardGained.class, Events.AmbushStarted.class, Events.AmbushCleared.class,
-            Events.HeroRested.class, Events.BossRoomCleared.class, Events.RunResumed.class, Events.CheckpointReached.class};
+            Events.HeroRested.class, Events.BossRoomCleared.class, Events.RunResumed.class, Events.CheckpointReached.class,
+            Events.HeroHealed.class};
 
     private final List<GameEvent> events = new ArrayList<>();
 

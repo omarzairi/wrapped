@@ -7,6 +7,7 @@ import com.wrapped.combat.SlashKind;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.HeroBlocked;
 import com.wrapped.events.Events.HeroDied;
+import com.wrapped.events.Events.HeroHealed;
 import com.wrapped.events.Events.HeroHurt;
 import com.wrapped.events.Events.HeroJumped;
 import com.wrapped.events.Events.HeroLanded;
@@ -53,7 +54,7 @@ public final class Hero {
     private RandomXS128 random = new RandomXS128();
     private int facing = 1;
     private int health = stats.maxHealth();
-    private int kaCharges = MAX_KA, kaHits;
+    private int kaCharges = MAX_KA, kaHits, hitsTowardHeal;
     private float time, timeSinceGrounded, stepDistance, accelY;
     private boolean jumpConsumed, jumpCutArmed, airDashUsed;
     private float dashCooldown, invulnerableTimer, jumpBuffer, wind;
@@ -232,9 +233,24 @@ public final class Hero {
         kaHits = 0;
     }
 
+    /**
+     * Any blow of his that lands (a slash, a pogo, a bolt, a ray of the Akh): with a relic that heals on hits, every
+     * so many of them give back an ankh.
+     */
+    public void onHitLanded() {
+        int every = stats.healEveryHits();
+        if (every <= 0) return;
+        if (++hitsTowardHeal >= every) {
+            hitsTowardHeal = 0;
+            heal(1);
+        }
+    }
+
     /** Restores health, never past the maximum. */
     public void heal(int amount) {
+        int before = health;
         health = Math.min(stats.maxHealth(), health + amount);
+        if (health > before) events.publish(new HeroHealed(health - before, health, body.x, body.y));
     }
 
     /** Swaps in decorated stats (a relic was gained); current health is capped at the new maximum. */
@@ -377,6 +393,7 @@ public final class Hero {
      * Every few melee hits refill a Ka charge; hits made while full are not banked.
      */
     public void onSlashLanded(SlashKind kind) {
+        onHitLanded();
         if (kaCharges < MAX_KA && ++kaHits >= KA_HITS_PER_CHARGE) {
             kaHits = 0;
             kaCharges++;
@@ -389,6 +406,12 @@ public final class Hero {
             body.vx = -facing * (body.grounded ? RECOIL_GROUND : RECOIL_AIR);
             if (!body.grounded) body.vy = Math.max(body.vy, 140);
         }
+    }
+
+    /** Called when a slash rings off a shield: he is pushed back as from any hit, but it earns no Ka and no healing. */
+    public void onSlashBlocked() {
+        body.vx = -facing * (body.grounded ? RECOIL_GROUND : RECOIL_AIR);
+        if (!body.grounded) body.vy = Math.max(body.vy, 140);
     }
 
     boolean jumpCutArmed() {

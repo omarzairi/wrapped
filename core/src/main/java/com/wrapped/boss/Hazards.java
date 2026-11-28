@@ -20,8 +20,8 @@ public final class Hazards {
 
     /** One hazard; read-only outside this class. */
     public static final class Hazard {
-        private float x, vx, age;
-        private final float y, width, height, life, homing;
+        private float x, y, vx, vy, age;
+        private final float width, height, life, homing;
         private final int damage;
         private final String kind;
 
@@ -47,6 +47,11 @@ public final class Hazards {
 
         public float y() {
             return y;
+        }
+
+        /** Vertical speed: negative for something falling, 0 for everything that flies level. */
+        public float vy() {
+            return vy;
         }
 
         public float vx() {
@@ -95,7 +100,14 @@ public final class Hazards {
         return h;
     }
 
-    /** Moves every hazard and drops those whose time is up, whose center left the arena or that ran into a wall. */
+    /** Something dropping from above at fallSpeed (px/s, positive) until it strikes the ground. */
+    public Hazard spawnFalling(String kind, float x, float y, float fallSpeed, float width, float height, int damage) {
+        Hazard h = spawn(kind, x, y, 0, width, height, damage, 0, 0);
+        h.vy = -fallSpeed;
+        return h;
+    }
+
+    /** Moves every hazard and drops those whose time is up, whose center left the arena or that ran into a wall or the ground. */
     public void update(float dt, Arena arena) {
         update(dt, arena, Float.NaN);
     }
@@ -109,10 +121,11 @@ public final class Hazards {
                 h.vx += MathUtils.clamp(want - h.vx, -HOMING_TURN * dt, HOMING_TURN * dt);
             }
             h.x += h.vx * dt;
+            h.y += h.vy * dt;
             h.age += dt;
             boolean expired = h.life > 0 && h.age >= h.life;
             boolean outside = h.x < arena.minX() || h.x > arena.maxX();
-            boolean walled = h.vx != 0 && arena.solidAt(h.x, h.y + h.height / 2);
+            boolean walled = (h.vx != 0 && arena.solidAt(h.x, h.y + h.height / 2)) || (h.vy < 0 && arena.solidAt(h.x, h.y));
             if (expired || outside || walled) hazards.remove(i);
         }
     }
