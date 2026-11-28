@@ -38,7 +38,8 @@ public final class World {
     private final Transition transition = new Transition();
     private RoomStage stage;
     private ExitDef pendingExit;
-    private boolean pendingRespawn;
+    private boolean pendingRespawn, pendingVoidReturn;
+    private final VoidFall voidFall = new VoidFall();
     private Consumer<RunMemento> saver = memento -> { };
 
     public World(RoomCatalog catalog, ArenaFactory factory, Hero hero, EventBus events, RandomXS128 rng) {
@@ -132,6 +133,14 @@ public final class World {
         if (exit != null) {
             pendingExit = exit;
             transition.start();
+            return;
+        }
+        voidFall.watch(hero.body(), stage.arena());
+        if (voidFall.fell(hero.body())) {
+            hero.hurtByFall(1);
+            if (hero.isDead()) return;
+            pendingVoidReturn = true;
+            transition.start();
         }
     }
 
@@ -176,7 +185,12 @@ public final class World {
             stage = new RoomStage(catalog.room(room), factory, rng, events);
             EntryDef entry = stage.def().entries().get(entryName);
             hero.respawnAt(stage.arena(), entry.x(), entry.y());
+            voidFall.reset(entry.x(), entry.y());
             events.publish(new RoomEntered(room, entryName));
+        } else if (pendingVoidReturn) {
+            pendingVoidReturn = false;
+            hero.body().vx = hero.body().vy = 0;
+            hero.enterRoom(stage.arena(), voidFall.safeX(), voidFall.safeY());
         } else if (pendingExit != null) {
             arrive(pendingExit.toRoom(), pendingExit.toEntry());
         }
@@ -188,6 +202,7 @@ public final class World {
         stage = new RoomStage(catalog.room(room), factory, rng, events);
         EntryDef entry = stage.def().entries().get(entryName);
         hero.enterRoom(stage.arena(), entry.x(), entry.y());
+        voidFall.reset(entry.x(), entry.y());
         if (entry.boostVy() > 0) hero.body().vy = Math.max(hero.body().vy, entry.boostVy());
         events.publish(new RoomEntered(room, entryName));
     }

@@ -117,6 +117,21 @@ public final class Hero {
         return true;
     }
 
+    /**
+     * Loses ankhs to a fall into the void: no knockback, no block, and dashing does not dodge it; only demo mode is
+     * spared. The usual moment of untouchability follows; losing the last ankh kills him.
+     */
+    public void hurtByFall(int damage) {
+        if (isDead() || ThothRecord.getInstance().isDemoInvincible()) return;
+        health = Math.max(0, health - damage);
+        invulnerableTimer = INVULNERABLE_AFTER_HURT;
+        events.publish(new HeroHurt(damage, health, body.x, body.y));
+        if (health == 0) {
+            events.publish(new HeroDied(body.x, body.y));
+            changeState(new DeadState());
+        }
+    }
+
     /** Respawns at this arena's spawn point (the single-room gates). */
     public void respawn() {
         respawnAt(arena, spawnX, arena.floorY());
