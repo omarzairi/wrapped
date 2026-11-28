@@ -24,6 +24,9 @@ import com.wrapped.hero.HeroTuning;
 import com.wrapped.record.ThothRecord;
 import com.wrapped.render.Typography.Glyph;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /** Screen-space overlay: ankh health, Ka charges, the Sun meter, the boss bar, relic icons, and the banners. */
 public final class Hud implements Disposable {
     private static final float VW = GameConfig.VIRTUAL_WIDTH, VH = GameConfig.VIRTUAL_HEIGHT;
@@ -31,6 +34,8 @@ public final class Hud implements Disposable {
     private static final float WAVE_TIME = 1.5f, TITLE_TIME = 2f, RELIC_TIME = 3.2f, AREA_TIME = 3.4f;
     private static final float NAME_GAP = 34, NAME_Y = BAR_Y + BAR_H + 36;
     private static final float SUN_Y = VH - 48, SUN_RADIUS = 22;
+    /** Relic icons along the top right: the first this far from the edge, the rest stepping left; centred this far down. */
+    private static final float RELIC_RIGHT = 40, RELIC_STEP = 48, RELIC_Y = 44, RELIC_ICON = 40;
 
     private final Typography type;
     private final String gateEpithet;
@@ -42,6 +47,8 @@ public final class Hud implements Disposable {
 
     private final Texture ankhIcon = Art.load("ui/icon_ankh.png"), scarabIcon = Art.load("ui/icon_scarab.png");
     private final Texture[] abilityIcons = {Art.load("ui/icon_bolt.png"), Art.load("ui/icon_ult.png"), Art.load("ui/icon_dash.png")};
+    /** Each won relic's painted icon, loaded the first time it is shown (null when the art is missing). */
+    private final Map<String, Texture> relicIcons = new HashMap<>();
     private static final String[] ABILITY_KEYS = {"L", "I", "K"};
 
     /**
@@ -84,6 +91,9 @@ public final class Hud implements Disposable {
     @Override
     public void dispose() {
         for (Texture t : new Texture[]{ankhIcon, scarabIcon, abilityIcons[0], abilityIcons[1], abilityIcons[2]}) {
+            if (t != null) t.dispose();
+        }
+        for (Texture t : relicIcons.values()) {
             if (t != null) t.dispose();
         }
     }
@@ -152,7 +162,7 @@ public final class Hud implements Disposable {
         if (ankhIcon == null) drawAnkhs(s, hero);
         if (scarabIcon == null) drawKa(s, hero);
         drawSun(s, hero);
-        drawRelics(s, record);
+        drawRelicShapes(s, record);
         if (bossBar) {
             drawBossBar(s, boss);
             drawNameRule(s, boss);
@@ -169,6 +179,7 @@ public final class Hud implements Disposable {
 
         batch.begin();
         drawIcons(batch, hero);
+        drawRelicIcons(batch, record);
         if (hero.sun().isFull() && hero.state().form() != HeroForm.AKH) {
             BitmapFont key = type.heading;
             float h = key.getCapHeight();
@@ -297,12 +308,33 @@ public final class Hud implements Disposable {
         };
     }
 
-    private static void drawRelics(ShapeRenderer s, ThothRecord record) {
-        float x = VW - 40;
+    /** The relics won, right to left along the top: each by its painted icon, or drawn in shapes when it has none. */
+    private void drawRelicIcons(SpriteBatch batch, ThothRecord record) {
+        float x = VW - RELIC_RIGHT;
         for (String id : record.relics()) {
-            RelicArt.drawIcon(s, id, x, VH - 44, 34);
-            x -= 44;
+            Texture icon = relicIcon(id);
+            if (icon != null) {
+                float h = RELIC_ICON, w = h * icon.getWidth() / icon.getHeight();
+                batch.draw(icon, x - w / 2, VH - RELIC_Y - h / 2, w, h);
+            }
+            x -= RELIC_STEP;
         }
+    }
+
+    private void drawRelicShapes(ShapeRenderer s, ThothRecord record) {
+        float x = VW - RELIC_RIGHT;
+        for (String id : record.relics()) {
+            if (relicIcon(id) == null) RelicArt.drawIcon(s, id, x, VH - RELIC_Y, 34);
+            x -= RELIC_STEP;
+        }
+    }
+
+    private Texture relicIcon(String id) {
+        if (!relicIcons.containsKey(id)) {
+            String path = RelicArt.iconPath(id);
+            relicIcons.put(id, path == null ? null : Art.load(path));
+        }
+        return relicIcons.get(id);
     }
 
     private void drawBossBar(ShapeRenderer s, Boss boss) {

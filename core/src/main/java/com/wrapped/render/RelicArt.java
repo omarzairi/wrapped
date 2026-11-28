@@ -20,6 +20,11 @@ public final class RelicArt {
         return ScaleOfSobek.ID.equals(relicId) ? scaleOfSobek() : null;
     }
 
+    /** The painted HUD icon of a relic (an asset path), or null for an id that is no relic. */
+    public static String iconPath(String relicId) {
+        return hasIcon(relicId) ? "ui/relic_" + relicId + ".png" : null;
+    }
+
     /** True when the relic has a HUD icon. */
     public static boolean hasIcon(String relicId) {
         return ScaleOfSobek.ID.equals(relicId) || FeatherOfChaos.ID.equals(relicId) || FeatherOfMaat.ID.equals(relicId);
