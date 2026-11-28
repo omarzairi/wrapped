@@ -106,6 +106,6 @@ public final class AnubisArenaFactory implements ArenaFactory {
 
     @Override
     public ArenaTheme theme() {
-        return new ArenaTheme("ui/temple_hall.png", 1, 1, 1, false, null, ANUBIS_EPITHET);
+        return new ArenaTheme("world/anubis/bg_judgment_hall.png", 1, 1, 1, false, null, ANUBIS_EPITHET);
     }
 }

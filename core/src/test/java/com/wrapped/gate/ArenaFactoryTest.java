@@ -165,6 +165,7 @@ class ArenaFactoryTest {
         assertTrue(factory.relic().apply(new BaseHeroStats()).hasRelic(FeatherOfMaat.ID));
         assertEquals(false, factory.theme().water());
         assertEquals("WEIGHER OF HEARTS", factory.theme().bossEpithet());
+        assertEquals("world/anubis/bg_judgment_hall.png", factory.theme().backdrop(), "his hall is painted with its own misty scales, not the temple stand-in");
         assertTrue(Files.isRegularFile(Path.of(System.getProperty("wrapped.assets")).resolve(factory.theme().backdrop())), factory.theme().backdrop());
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> factory.createMinion("jackal", factory.createArena(), 0, 0, rng));
