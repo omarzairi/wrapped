@@ -19,7 +19,8 @@ public final class RoomCatalog {
             "statue_priest", "banner", "chest", "arch", "gate", "column", "torch_wall", "brazier_blue", "jar", "gold", "rubble",
             "ruin_pillar", "palm", "bones", "cactus", "dune", "obelisk_broken", "pillar", "pots", "statue_seth", "torch_stand", "wheel",
             "canopic_imsety", "canopic_hapy", "canopic_duamutef", "canopic_qebeh", "sarcophagus", "coffin", "feather_stand",
-            "embalming_table", "jackal_lying", "jackal_seated", "offering_table", "scrolls");
+            "embalming_table", "jackal_lying", "jackal_seated", "offering_table", "scrolls", "obelisk_floating", "serpent_statue",
+            "ra_statue", "chains", "void_crystals", "pillar_cracked", "bones_gold", "sun_lantern", "sphinx_head", "rubble_void");
 
     private final RegionDef region;
     private final Map<String, RoomDef> rooms;
@@ -103,7 +104,7 @@ public final class RoomCatalog {
         rooms.forEach((listed, room) -> {
             if (!room.id().equals(listed)) problems.add(listed + ": file says its id is " + room.id());
             checkSize(room, problems);
-            checkBorder(room, problems);
+            checkBorder(room, region.voidBelow(), problems);
             checkExits(room, problems);
             checkEntries(room, problems);
             if (room.shrine() != null && !room.entries().containsKey(room.shrine().entry())) {
@@ -125,8 +126,11 @@ public final class RoomCatalog {
         }
     }
 
-    /** Every point along the border must be wall or a way out, so nothing can leave the room unannounced. */
-    private static void checkBorder(RoomDef room, List<String> problems) {
+    /**
+     * Every point along the border must be wall or a way out, so nothing can leave the room unannounced; in a region
+     * over the void the floor may be open, since a fall brings the prince back to safe ground.
+     */
+    private static void checkBorder(RoomDef room, boolean openFloor, List<String> problems) {
         float w = room.width(), h = room.height(), in = BORDER_INSET;
         for (float y = in; y <= h - in; y += BORDER_STEP) {
             if (openAt(room, in, y) || openAt(room, w - in, y)) {
@@ -135,7 +139,7 @@ public final class RoomCatalog {
             }
         }
         for (float x = in; x <= w - in; x += BORDER_STEP) {
-            if (openAt(room, x, in) || openAt(room, x, h - in)) {
+            if ((!openFloor && openAt(room, x, in)) || openAt(room, x, h - in)) {
                 problems.add(room.id() + ": border open at x " + x);
                 return;
             }

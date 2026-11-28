@@ -124,7 +124,8 @@ public final class RoomLoader {
         String[] start = root.get("start").asStringArray();
         float[] ambient = root.has("ambient") ? root.get("ambient").asFloatArray() : RegionDef.TOMB_DARK.clone();
         float[] glow = root.has("glow") ? root.get("glow").asFloatArray() : RegionDef.NILE_TEAL.clone();
-        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()), ambient, glow);
+        return new RegionDef(root.getString("id"), start[0], start[1], List.of(root.get("rooms").asStringArray()), ambient, glow,
+                root.getBoolean("void", false));
     }
 
     private static <T> List<T> list(JsonValue root, String name, Function<JsonValue, T> read) {
