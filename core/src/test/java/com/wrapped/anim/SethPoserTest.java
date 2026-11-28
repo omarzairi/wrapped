@@ -62,12 +62,57 @@ class SethPoserTest {
 
     @Test
     void artFacesRightSoItIsMirroredOnlyFacingLeft() {
-        seth.body().facing = 1;
+        for (int i = 0; i < 30; i++) frame(2200);
         assertEquals(1, poser.facing(seth.body()));
-        frame(2200);
         assertTrue(at("eye").x > seth.x(), "his snout points at the prince on the right");
-        for (int i = 0; i < 5; i++) frame(1000);
-        assertTrue(at("eye").x < seth.x(), "and at the prince on the left");
+        for (int i = 0; i < 30; i++) frame(1000);
+        assertTrue(at("eye").x < seth.x(), "and at the prince on the left, once he has turned");
+    }
+
+    /** A long fight with the prince crossing from side to side, into the second phase, so every attack and turn is seen. */
+    private void fight(Runnable eachFrame) {
+        for (int i = 0; i < 60 * 45; i++) {
+            if (i == 60 * 15) seth.takeHit(seth.maxHp() / 2, 1);
+            frame((i / 150) % 2 == 0 ? 2300 : 900);
+            eachFrame.run();
+        }
+    }
+
+    private float rotation(String bone) {
+        return skeleton.bone(bone).get(BoneProperty.ROTATION);
+    }
+
+    @Test
+    void hisArmsOnlyBendTheWayShouldersElbowsAndWristsCan() {
+        float[][] range = {{-150, 45}, {-45, 95}, {-70, 75}, {0, 100}};
+        String[] bones = {"armFront", "forearmFront", "armBack", "forearmBack"};
+        float[][] seen = new float[4][];
+        for (int k = 0; k < 4; k++) seen[k] = new float[]{Float.MAX_VALUE, -Float.MAX_VALUE};
+        float[] wrist = {Float.MAX_VALUE, -Float.MAX_VALUE};
+        fight(() -> {
+            for (int k = 0; k < 4; k++) {
+                seen[k][0] = Math.min(seen[k][0], rotation(bones[k]));
+                seen[k][1] = Math.max(seen[k][1], rotation(bones[k]));
+            }
+            wrist[0] = Math.min(wrist[0], rotation("scepter"));
+            wrist[1] = Math.max(wrist[1], rotation("scepter"));
+        });
+        for (int k = 0; k < 4; k++) {
+            assertTrue(seen[k][0] >= range[k][0] && seen[k][1] <= range[k][1],
+                    bones[k] + " swung through " + seen[k][0] + ".." + seen[k][1] + ", outside " + range[k][0] + ".." + range[k][1]);
+        }
+        assertTrue(wrist[0] >= -30 && wrist[1] <= 130, "his wrist bent through " + wrist[0] + ".." + wrist[1]);
+    }
+
+    @Test
+    void heTurnsAroundEdgeOnInsteadOfFlippingInOneFrame() {
+        float[] last = {poser.facing(seth.body()) * poser.squashX()}, biggestStep = {0};
+        fight(() -> {
+            float drawn = poser.facing(seth.body()) * poser.squashX();
+            biggestStep[0] = Math.max(biggestStep[0], Math.abs(drawn - last[0]));
+            last[0] = drawn;
+        });
+        assertTrue(biggestStep[0] < 0.4f, "his drawn width jumped by " + biggestStep[0] + " in one frame");
     }
 
     @Test
