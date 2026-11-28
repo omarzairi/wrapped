@@ -34,6 +34,11 @@ public abstract class RelicDecorator implements HeroStats {
     }
 
     @Override
+    public float akhPower() {
+        return inner.akhPower();
+    }
+
+    @Override
     public float blockChance() {
         return inner.blockChance();
     }

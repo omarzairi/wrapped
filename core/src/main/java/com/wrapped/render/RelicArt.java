@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.wrapped.hero.stats.FeatherOfChaos;
+import com.wrapped.hero.stats.EyeOfRa;
 import com.wrapped.hero.stats.FeatherOfMaat;
 import com.wrapped.hero.stats.ScaleOfSobek;
 
@@ -27,7 +28,8 @@ public final class RelicArt {
 
     /** True when the relic has a HUD icon. */
     public static boolean hasIcon(String relicId) {
-        return ScaleOfSobek.ID.equals(relicId) || FeatherOfChaos.ID.equals(relicId) || FeatherOfMaat.ID.equals(relicId);
+        return ScaleOfSobek.ID.equals(relicId) || FeatherOfChaos.ID.equals(relicId) || FeatherOfMaat.ID.equals(relicId)
+                || EyeOfRa.ID.equals(relicId);
     }
 
     /** Draws the HUD icon for a relic id centred on (x, y); unknown ids draw nothing. Filled ShapeRenderer. */
@@ -35,6 +37,19 @@ public final class RelicArt {
         if (ScaleOfSobek.ID.equals(relicId)) drawScaleIcon(s, x, y, size);
         else if (FeatherOfChaos.ID.equals(relicId)) drawChaosFeather(s, x, y, size);
         else if (FeatherOfMaat.ID.equals(relicId)) drawMaatFeather(s, x, y, size);
+        else if (EyeOfRa.ID.equals(relicId)) drawEyeOfRa(s, x, y, size);
+    }
+
+    /** A gold eye on a lapis almond with a gold pupil. */
+    private static void drawEyeOfRa(ShapeRenderer s, float x, float y, float size) {
+        float w = size * 0.48f, h = size * 0.2f;
+        s.setColor(0.95f, 0.72f, 0.28f, 1);
+        s.ellipse(x - w, y - h, 2 * w, 2 * h);
+        s.setColor(0.12f, 0.2f, 0.5f, 1);
+        s.ellipse(x - w * 0.8f, y - h * 0.7f, 1.6f * w, 1.4f * h);
+        s.setColor(0.98f, 0.8f, 0.35f, 1);
+        s.circle(x, y, h * 0.7f, 16);
+        s.rectLine(x - w * 0.2f, y - h, x - w * 0.35f, y - size * 0.45f, size * 0.05f);
     }
 
     /** A gold-rimmed teal crocodile scale. */

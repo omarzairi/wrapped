@@ -33,6 +33,11 @@ class HeroStatsTest {
             }
 
             @Override
+            public float akhPower() {
+                return 1f;
+            }
+
+            @Override
             public float blockChance() {
                 return blockChance;
             }

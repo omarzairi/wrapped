@@ -36,7 +36,7 @@ public final class AkhState implements HeroState {
     }
 
     private Phase phase = Phase.AWAKEN;
-    private float phaseTime, startY, hoverY, boltCooldown, lanceCooldown;
+    private float phaseTime, startY, hoverY, boltCooldown, lanceCooldown, radiantLength = AKH_RADIANT;
     private int boltsFired;
 
     @Override
@@ -89,7 +89,10 @@ public final class AkhState implements HeroState {
     private void awaken(Hero hero) {
         Body body = hero.body();
         body.y = MathUtils.lerp(startY, hoverY, Interpolation.smooth.apply(Math.min(1, phaseTime / AKH_AWAKEN)));
-        if (phaseTime >= AKH_AWAKEN) begin(Phase.RADIANT);
+        if (phaseTime >= AKH_AWAKEN) {
+            radiantLength = AKH_RADIANT * hero.stats().akhPower();
+            begin(Phase.RADIANT);
+        }
     }
 
     private void radiant(Hero hero, HeroInput input, float dt) {
@@ -101,7 +104,7 @@ public final class AkhState implements HeroState {
         lanceCooldown -= dt;
         if (input.slashPressed && boltCooldown <= 0) fireSunBolt(hero);
         if (input.spellPressed && lanceCooldown <= 0) fireLance(hero);
-        if (input.ultPressed || phaseTime >= AKH_RADIANT) unleashEyeOfRa(hero);
+        if (input.ultPressed || phaseTime >= radiantLength) unleashEyeOfRa(hero);
     }
 
     private void finisher(Hero hero, float dt) {
@@ -145,7 +148,7 @@ public final class AkhState implements HeroState {
     private void unleashEyeOfRa(Hero hero) {
         Body body = hero.body();
         float y = body.y + AKH_CHEST_Y;
-        hero.projectiles().spawn(EyeOfRaBeam.across(hero.arena(), body.x, y));
+        hero.projectiles().spawn(EyeOfRaBeam.across(hero.arena(), body.x, y, hero.stats().akhPower()));
         hero.events().publish(new EyeOfRaUnleashed(body.x, y));
         begin(Phase.FINISHER);
     }
@@ -163,7 +166,7 @@ public final class AkhState implements HeroState {
     public float phaseProgress() {
         float length = switch (phase) {
             case AWAKEN -> AKH_AWAKEN;
-            case RADIANT -> AKH_RADIANT;
+            case RADIANT -> radiantLength;
             case FINISHER -> AKH_FINISHER;
         };
         return Math.min(1, phaseTime / length);

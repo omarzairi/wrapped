@@ -18,23 +18,31 @@ public final class EyeOfRaBeam extends HeroProjectile {
     /** Extra reach past each screen edge, covering the camera's lookahead and lag. */
     public static final float SCREEN_MARGIN = 160;
 
-    private final float left, right;
+    private static final int DAMAGE = 6;
 
-    /** A beam from the prince at x that reaches out to left and right. */
-    public EyeOfRaBeam(float x, float y, float left, float right) {
+    private final float left, right, power;
+
+    /** A beam from the prince at x that reaches out to left and right, its height and damage scaled by power. */
+    public EyeOfRaBeam(float x, float y, float left, float right, float power) {
         super(x, y, 1);
         this.left = Math.min(left, x);
         this.right = Math.max(right, x);
+        this.power = power;
     }
 
     /**
      * A beam spanning the window the camera shows around the prince. The camera follows him but stops at the
      * arena's ends, so the window is centred on him clamped half a screen from each end, never on him alone.
      */
-    public static EyeOfRaBeam across(Arena arena, float x, float y) {
+    public static EyeOfRaBeam across(Arena arena, float x, float y, float power) {
         float half = GameConfig.VIRTUAL_WIDTH / 2;
         float centre = arena.width() <= 2 * half ? arena.width() / 2 : MathUtils.clamp(x, half, arena.width() - half);
-        return new EyeOfRaBeam(x, y, centre - half - SCREEN_MARGIN, centre + half + SCREEN_MARGIN);
+        return new EyeOfRaBeam(x, y, centre - half - SCREEN_MARGIN, centre + half + SCREEN_MARGIN, power);
+    }
+
+    /** How much bigger than the bare beam this one is (the Eye of Ra makes it 1.5). */
+    public float power() {
+        return power;
     }
 
     @Override
@@ -65,13 +73,14 @@ public final class EyeOfRaBeam extends HeroProjectile {
     @Override
     public boolean hitbox(Rectangle out) {
         float from = leftEdge();
-        out.set(from, y - VERTICAL_REACH, rightEdge() - from, VERTICAL_REACH * 2);
+        float reach = VERTICAL_REACH * power;
+        out.set(from, y - reach, rightEdge() - from, reach * 2);
         return alive;
     }
 
     @Override
     public int damage() {
-        return 6;
+        return Math.round(DAMAGE * power);
     }
 
     @Override
