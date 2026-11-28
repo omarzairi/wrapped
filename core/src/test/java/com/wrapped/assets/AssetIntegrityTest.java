@@ -103,4 +103,13 @@ class AssetIntegrityTest {
             assertDoesNotThrow(() -> skeleton.anchor("eye", new Vector2()), path + " needs an eye for its glow");
         }
     }
+
+    @Test
+    void everyGodsEffectsArtIsInTheAssets() {
+        String[] effects = {"seth_sigil", "seth_lightning", "seth_burst", "seth_tornado", "seth_orb",
+                "judgment_lance", "judgment_mark", "judgment_soul", "judgment_wave", "judgment_smoke", "judgment_ankh"};
+        for (String name : effects) {
+            assertTrue(Files.isRegularFile(ASSETS.resolve("boss/fx/" + name + ".png")), "missing effect art " + name);
+        }
+    }
 }

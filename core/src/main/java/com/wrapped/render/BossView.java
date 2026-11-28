@@ -54,6 +54,7 @@ public final class BossView implements Disposable {
     private Skeleton skeleton;
     private BossAnimator animator;
     private StormFx storm;
+    private JudgmentFx judgment;
 
     /** Follows the room's fight (or none); a new fight starts its puppet from rest. */
     public void update(BossFight current, float dt) {
@@ -125,10 +126,21 @@ public final class BossView implements Disposable {
         bursts.forEach(b -> fx.drawBurst(batch, b));
     }
 
-    /** What his storm throws (sigils, lightning, tornados) and the shades of himself he splits into: storm-light, drawn over the light map. */
+    /**
+     * What a god throws, drawn over the light map: Seth's storm (sigils, lightning, tornados) and the shades he splits
+     * into; the judgment of Anubis and Ammit (lances, marks, falling souls, the roar, his shadow-step smoke). Each god's
+     * effects load only in his own fights.
+     */
     public void drawStorm(SpriteBatch batch, float time) {
         if (fight == null) return;
         Boss boss = fight.boss();
+        String type = fight.type();
+        if ("anubis".equals(type) || "ammit".equals(type)) {
+            if (judgment == null) judgment = new JudgmentFx();
+            judgment.draw(batch, boss, time);
+            return;
+        }
+        if (!"seth".equals(type)) return;
         if (storm == null) storm = new StormFx();
         boss.hazards().forEach(h -> storm.draw(batch, h, time));
         if (skeleton != null) drawShades(batch, boss);
@@ -224,5 +236,6 @@ public final class BossView implements Disposable {
     public void dispose() {
         rigs.dispose();
         if (storm != null) storm.dispose();
+        if (judgment != null) judgment.dispose();
     }
 }
