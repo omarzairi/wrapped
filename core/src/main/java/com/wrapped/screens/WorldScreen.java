@@ -29,6 +29,7 @@ import com.wrapped.enemy.DummyEnemy;
 import com.wrapped.enemy.Enemy;
 import com.wrapped.events.EventBus;
 import com.wrapped.events.Events.AkhAwakened;
+import com.wrapped.events.Events.BossRoomCleared;
 import com.wrapped.events.Events.EnemyHit;
 import com.wrapped.events.Events.EyeOfRaUnleashed;
 import com.wrapped.events.Events.RoomEntered;
@@ -58,6 +59,7 @@ import com.wrapped.render.Hud;
 import com.wrapped.render.MinionRenderer;
 import com.wrapped.render.MinionSprites;
 import com.wrapped.render.Typography;
+import com.wrapped.ui.Ending;
 import com.wrapped.ui.Menu;
 import com.wrapped.WrappedGame;
 import com.wrapped.render.PropRenderer;
@@ -154,7 +156,11 @@ public final class WorldScreen extends ScreenAdapter {
     private final InputLatch inputLatch = new InputLatch();
     private final Vector2 v = new Vector2();
 
+    /** The victory beat (his fall, the relic banner) before the sun rises over the ending. */
+    private static final float ENDING_DELAY = 5f;
     private final AutoplayScript script;
+    /** Seconds until the ending plays once Apep has fallen; 0 when it is not coming. */
+    private float endingIn;
     private final ScriptedInput scripted;
     private final AutoplayStats stats;
     private final Autopilot autopilot;
@@ -200,6 +206,9 @@ public final class WorldScreen extends ScreenAdapter {
         bus.subscribe(AkhAwakened.class, e -> lighting.flash(e.x(), e.y() + 100, 1f));
         bus.subscribe(EyeOfRaUnleashed.class, e -> lighting.flash(e.x(), e.y(), 1f));
         bus.subscribe(RoomEntered.class, e -> onRoomEntered());
+        bus.subscribe(BossRoomCleared.class, e -> {
+            if (Ending.FINAL_ROOM.equals(e.room())) endingIn = ENDING_DELAY;
+        });
 
         if (autoplayScriptOrNull != null) {
             script = AutoplayScripts.byName(autoplayScriptOrNull);
@@ -265,6 +274,10 @@ public final class WorldScreen extends ScreenAdapter {
     public void render(float delta) {
         if (script == null && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) paused = !paused;
         if (!paused) simulate(delta);
+        if (script == null && endingIn > 0 && (endingIn -= delta) <= 0) {
+            game.showEnding();
+            return;
+        }
         boolean overview = script != null && script.overview();
         lighting.render(cam, lights, soft, batch);
         viewport.apply();

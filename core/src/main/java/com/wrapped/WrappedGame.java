@@ -18,6 +18,7 @@ import com.wrapped.record.RunMemento;
 import com.wrapped.record.SaveFile;
 import com.wrapped.record.ThothRecord;
 import com.wrapped.screens.ArenaScreen;
+import com.wrapped.screens.EndingScreen;
 import com.wrapped.screens.LevelsScreen;
 import com.wrapped.screens.TitleScreen;
 import com.wrapped.screens.WorldScreen;
@@ -34,6 +35,10 @@ public class WrappedGame extends Game {
     @Override
     public void create() {
         String preview = System.getProperty("wrapped.preview");
+        if ("ending".equals(preview)) {
+            setScreen(new CaptureScreen(new EndingScreen(this, 14f), preview));
+            return;
+        }
         if ("title".equals(preview) || "levels".equals(preview)) {
             setScreen(new CaptureScreen("title".equals(preview) ? new TitleScreen(this) : new LevelsScreen(this), preview));
             return;
@@ -63,6 +68,11 @@ public class WrappedGame extends Game {
     /** The home screen. */
     public void showTitle() {
         switchTo(new TitleScreen(this));
+    }
+
+    /** The journey's end: the sun rises again, then the credits. */
+    public void showEnding() {
+        switchTo(new EndingScreen(this));
     }
 
     public void showLevels() {
