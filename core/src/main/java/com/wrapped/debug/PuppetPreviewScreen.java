@@ -10,14 +10,17 @@ import com.badlogic.gdx.math.RandomXS128;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.wrapped.anim.AmmitPoser;
 import com.wrapped.anim.AnubisPoser;
+import com.wrapped.anim.ApepPoser;
 import com.wrapped.anim.BossAnimator;
 import com.wrapped.anim.PriestPoser;
 import com.wrapped.anim.RigAssets;
+import com.wrapped.anim.ScorpionPoser;
 import com.wrapped.anim.SethPoser;
 import com.wrapped.anim.Skeleton;
 import com.wrapped.boss.Boss;
 import com.wrapped.events.EventBus;
 import com.wrapped.gate.AnubisArenaFactory;
+import com.wrapped.gate.ApepArenaFactory;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.gate.SethArenaFactory;
 import com.wrapped.gate.SobekArenaFactory;
@@ -34,7 +37,7 @@ import java.util.List;
  */
 public final class PuppetPreviewScreen extends ScreenAdapter {
     private static final float VW = 640, VH = 360;
-    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "desert", "judgment", "void", "seth", "seth-storm", "anubis", "anubis-casts", "anubis-calls", "ammit", "ammit-roar", "priest"};
+    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "desert", "judgment", "void", "seth", "seth-storm", "anubis", "anubis-casts", "anubis-calls", "ammit", "ammit-roar", "apep", "apep-calls", "scorpion", "scorpion-rush", "priest"};
     private static final int FIRST_BOSS_PAGE = 6;
 
     /** Three moments of a god-boss: each the named attack (empty: just standing) caught the given seconds after it starts. */
@@ -49,9 +52,13 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
             new Strip("anubis", new String[]{"soul_lance", "soul_lance", "soul_rain"}, new float[]{0.5f, 0.68f, 0.9f}),
             new Strip("anubis", new String[]{"summon_ushabti", "summon_ushabti", "soul_rain"}, new float[]{0.6f, 0.75f, 1.15f}),
             new Strip("ammit", new String[]{"", "lunge_bite", "lunge_bite"}, new float[]{0.5f, 0.45f, 0.68f}),
-            new Strip("ammit", new String[]{"tail_sweep", "devour_roar", "devour_roar"}, new float[]{0.4f, 0.6f, 0.82f})};
+            new Strip("ammit", new String[]{"tail_sweep", "devour_roar", "devour_roar"}, new float[]{0.4f, 0.6f, 0.82f}),
+            new Strip("apep", new String[]{"", "venom_spit", "venom_spit"}, new float[]{0.5f, 0.6f, 0.85f}),
+            new Strip("apep", new String[]{"void_tendrils", "eclipse_orbs", "coil_shift"}, new float[]{0.8f, 0.9f, 0.5f}),
+            new Strip("scorpion", new String[]{"", "tail_strike", "tail_strike"}, new float[]{0.5f, 0.6f, 0.9f}),
+            new Strip("scorpion", new String[]{"lunge_bite", "lunge_bite", "venom_spit"}, new float[]{0.4f, 0.65f, 0.8f})};
     /** Attacks only a god's second phase uses, so the preview wounds him to half first. */
-    private static final List<String> SECOND_PHASE = List.of("chaos_clones", "soul_rain", "summon_ushabti", "devour_roar");
+    private static final List<String> SECOND_PHASE = List.of("chaos_clones", "soul_rain", "summon_ushabti", "devour_roar", "venom_spit", "eclipse_orbs");
     private static final float DT = 1 / 60f, PRIEST_FLOOR = 40;
     /** Which priest attack the priest page films ({@code -Ppreview=priest:water_volley}), and at how many seconds after it starts. */
     private static final String PRIEST_STRIP = System.getProperty("wrapped.preview", "").startsWith("priest:")
@@ -80,7 +87,7 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
     @Override
     public void render(float delta) {
         ScreenUtils.clear(0.17f, 0.16f, 0.21f, 1);
-        boolean beast = page >= FIRST_BOSS_PAGE && page - FIRST_BOSS_PAGE < STRIPS.length && "ammit".equals(STRIPS[page - FIRST_BOSS_PAGE].type());
+        boolean beast = page >= FIRST_BOSS_PAGE && page - FIRST_BOSS_PAGE < STRIPS.length && wide(STRIPS[page - FIRST_BOSS_PAGE].type());
         camera.zoom = beast ? 2.05f : 1;
         camera.position.set(beast ? 655 : VW / 2, beast ? 300 : VH / 2, 0);
         camera.update();
@@ -210,25 +217,33 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
         }
         for (Skeleton s : strips[index]) s.draw(batch);
         shapes.line(0, PRIEST_FLOOR, VW, PRIEST_FLOOR);
-        boolean beast = "ammit".equals(strip.type());
+        boolean beast = wide(strip.type());
         for (int i = 0; i < 3; i++) shapes.rect(slot(strip, i) - (beast ? 120 : 75), PRIEST_FLOOR, beast ? 240 : 150, beast ? 170 : 270);
     }
 
     /** Where the i-th moment of a strip stands: Ammit is twice as long as a god, so her page is zoomed out and spaced wider. */
     private static float slot(Strip strip, int i) {
-        return "ammit".equals(strip.type()) ? 260 + i * 430 : 110 + i * 210;
+        return wide(strip.type()) ? 260 + i * 430 : 110 + i * 210;
+    }
+
+    /** Ammit, Apep and the scorpion are about twice as long as a god, so their pages are zoomed out. */
+    private static boolean wide(String type) {
+        return "ammit".equals(type) || "apep".equals(type) || "scorpion".equals(type);
     }
 
     /** A god facing right, run until he starts the named attack (none: just standing) and then for the given seconds. */
     private Skeleton posedGod(String type, float x, String attack, float seconds) {
         Arena room = Arena.room(VW * 4, VH, List.of(new Solid(0, 0, VW * 4, PRIEST_FLOOR)), List.of());
-        ArenaFactory factory = "seth".equals(type) ? new SethArenaFactory() : new AnubisArenaFactory();
+        ArenaFactory factory = "seth".equals(type) ? new SethArenaFactory()
+                : "apep".equals(type) || "scorpion".equals(type) ? new ApepArenaFactory() : new AnubisArenaFactory();
         Boss god = factory.createRoomBoss(type, new EventBus(), new RandomXS128(3), room, x, PRIEST_FLOOR);
         if (SECOND_PHASE.contains(attack)) god.takeHit(god.maxHp() / 2, 1);
         Skeleton skeleton = rigs.loadSkeleton(Gdx.files.internal("boss/" + type + ".rig.json"));
         BossAnimator poser = switch (type) {
             case "seth" -> new SethPoser(skeleton);
             case "ammit" -> new AmmitPoser(skeleton);
+            case "apep" -> new ApepPoser(skeleton);
+            case "scorpion" -> new ScorpionPoser(skeleton);
             default -> new AnubisPoser(skeleton);
         };
         poser.reset(god);

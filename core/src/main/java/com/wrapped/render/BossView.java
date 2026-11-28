@@ -15,9 +15,11 @@ import com.wrapped.anim.BossAnimator;
 import com.wrapped.anim.BossPoser;
 import com.wrapped.anim.PriestPoser;
 import com.wrapped.anim.RigAssets;
+import com.wrapped.anim.ScorpionPoser;
 import com.wrapped.anim.SethPoser;
 import com.wrapped.anim.AmmitPoser;
 import com.wrapped.anim.AnubisPoser;
+import com.wrapped.anim.ApepPoser;
 import com.wrapped.anim.Skeleton;
 import com.wrapped.boss.AttackPattern;
 import com.wrapped.boss.Boss;
@@ -39,7 +41,7 @@ import java.util.function.Function;
 public final class BossView implements Disposable {
     private static final Map<String, Function<Skeleton, BossAnimator>> ANIMATORS =
             Map.of("sobek", BossPoser::new, "priest", PriestPoser::new, "seth", SethPoser::new,
-                    "anubis", AnubisPoser::new, "ammit", AmmitPoser::new);
+                    "anubis", AnubisPoser::new, "ammit", AmmitPoser::new, "apep", ApepPoser::new, "scorpion", ScorpionPoser::new);
     /** The shades of Seth: his own puppet in crimson, see-through while they gather. */
     private static final float SHADE_GATHERING = 0.55f, SHADE_RUSHING = 0.75f;
     private static final float FEET_MARGIN = 30, FALLEN = 0.55f;
@@ -55,6 +57,7 @@ public final class BossView implements Disposable {
     private BossAnimator animator;
     private StormFx storm;
     private JudgmentFx judgment;
+    private ApepFx apepFx;
 
     /** Follows the room's fight (or none); a new fight starts its puppet from rest. */
     public void update(BossFight current, float dt) {
@@ -135,6 +138,11 @@ public final class BossView implements Disposable {
         if (fight == null) return;
         Boss boss = fight.boss();
         String type = fight.type();
+        if ("apep".equals(type) || "scorpion".equals(type)) {
+            if (apepFx == null) apepFx = new ApepFx();
+            apepFx.draw(batch, boss, time);
+            return;
+        }
         if ("anubis".equals(type) || "ammit".equals(type)) {
             if (judgment == null) judgment = new JudgmentFx();
             judgment.draw(batch, boss, time);
@@ -237,5 +245,6 @@ public final class BossView implements Disposable {
         rigs.dispose();
         if (storm != null) storm.dispose();
         if (judgment != null) judgment.dispose();
+        if (apepFx != null) apepFx.dispose();
     }
 }
