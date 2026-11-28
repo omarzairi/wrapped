@@ -2,8 +2,10 @@ package com.wrapped.render;
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
+import com.wrapped.enemy.ChaosSerpent;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.FallenBa;
 import com.wrapped.enemy.GhostSoul;
 import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.SandWraith;
@@ -23,6 +25,34 @@ public final class MinionRenderer {
         else if (e instanceof SandWraith wraith) drawWraith(s, wraith);
         else if (e instanceof GhostSoul soul) drawSoul(s, soul);
         else if (e instanceof Ushabti ushabti) drawUshabti(s, ushabti);
+        else if (e instanceof ChaosSerpent serpent) drawSerpent(s, serpent);
+        else if (e instanceof FallenBa ba) drawBa(s, ba);
+    }
+
+    /** A violet coil with a neck that rears up to a head with a green eye. */
+    private static void drawSerpent(ShapeRenderer s, ChaosSerpent e) {
+        float x = e.x(), y = e.y(), neck = 40 + 70 * e.rear();
+        int f = e.facing();
+        s.setColor(0.25f, 0.12f, 0.32f, 1);
+        s.ellipse(x - 40, y, 80, 26);
+        s.rectLine(x, y + 14, x + f * 12, y + neck, 16);
+        s.setColor(0.35f, 0.18f, 0.42f, 1);
+        s.ellipse(x + f * 12 - 16, y + neck - 8, 40, 22);
+        s.setColor(0.5f, 1f, 0.3f, 1);
+        s.circle(x + f * 22, y + neck + 6, 3);
+    }
+
+    /** A dark bird with spread wings and a gold-striped head. */
+    private static void drawBa(ShapeRenderer s, FallenBa e) {
+        float x = e.x(), y = e.y(), flap = 18 * MathUtils.sin(e.time() * 8);
+        int f = e.facing();
+        s.setColor(0.2f, 0.12f, 0.28f, 1);
+        s.triangle(x - 6, y + 4, x - f * 50, y + 30 + flap, x - f * 30, y - 8);
+        s.ellipse(x - 26, y - 14, 52, 28);
+        s.setColor(0.8f, 0.65f, 0.3f, 1);
+        s.circle(x + f * 24, y + 14, 12);
+        s.setColor(1f, 0.25f, 0.25f, 1);
+        s.circle(x + f * 30, y + 16, 2.4f);
     }
 
     /** A pale-blue wisp with a trailing tail, two dark eyes and a flickering glow. */

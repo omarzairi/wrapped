@@ -12,8 +12,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.wrapped.boss.Hazards.Hazard;
+import com.wrapped.boss.Venom;
+import com.wrapped.enemy.ChaosSerpent;
 import com.wrapped.enemy.CrocHatchling;
 import com.wrapped.enemy.Enemy;
+import com.wrapped.enemy.FallenBa;
 import com.wrapped.enemy.GhostSoul;
 import com.wrapped.enemy.JackalBeast;
 import com.wrapped.enemy.ReedLurker;
@@ -27,7 +30,8 @@ import com.wrapped.enemy.Ushabti;
  * lurker rising out of the water as hump, fin, neck and head, Seth's jackal-beast (body, head, tail and four
  * galloping legs) and the sand wraith (hood, wispy body and two clawed hands) with its spinning sand orbs; Anubis's
  * ghost souls (a streaming wisp of a body with reaching hands) and ushabti (stone soldiers peering over a tower shield,
- * spear held behind it).
+ * spear held behind it); Apep's chaos serpents (a coil of body sections rearing a fanged head, with their arcing
+ * venom) and fallen Ba (a pharaoh's head on a dark bird that beats its wings and folds them to dive).
  * Every piece turns about a joint picked on its source image, and child pieces hang from their parent's joint,
  * so a turned tail base carries its tip and a lifted head carries its jaw. Pieces come from
  * {@code assets/enemies/}; when they are missing, {@link MinionRenderer}'s drawn shapes stand in.
@@ -37,6 +41,7 @@ public final class MinionSprites implements Disposable {
     private static final float SCALE = 1.6f;
     private static final float SCARAB_K = 0.068f, WING_K = 0.046f, CROC_K = 0.085f, LEG_K = 0.075f, LURKER_K = 0.065f;
     private static final float JACKAL_K = 0.12f, WRAITH_K = 0.15f, CLAW_K = 0.11f, ORB_SCALE = 1.9f, SOUL_K = 0.1f, USHABTI_K = 0.088f;
+    private static final float SERPENT_K = 0.085f, BA_K = 0.12f, VENOM_WIDTH = 56;
     /** How far below the water line a fully sunk lurker sits, in local units. */
     private static final float LURKER_DEPTH = 70;
 
@@ -52,7 +57,9 @@ public final class MinionSprites implements Disposable {
     private final Part wraithHood, wraithBody, wraithHand, wraithHandFar;
     private final Part soulBody, soulWisp, soulHand, soulHandFar;
     private final Part ushabtiHead, ushabtiTorso, ushabtiShield, ushabtiSpear, ushabtiLeg, ushabtiLegFar;
-    private final Texture orb;
+    private final Part serpentHead, serpentJaw, serpentA, serpentB, serpentC, serpentTail;
+    private final Part baHead, baBody, baWingFront, baWingBack, baTail, baTalons;
+    private final Texture orb, venom, venomSplash;
     private final Vector2 joint = new Vector2(), front = new Vector2(), back = new Vector2();
     private final Rectangle area = new Rectangle(), scissor = new Rectangle();
     private Viewport clip;
@@ -73,10 +80,29 @@ public final class MinionSprites implements Disposable {
         Texture gBody = load("soul_body"), gWisp = load("soul_wisp"), gHand = load("soul_hand_front"), gHandFar = load("soul_hand_back");
         Texture uHead = load("ushabti_head"), uTorso = load("ushabti_torso"), uShield = load("ushabti_shield"), uSpear = load("ushabti_spear");
         Texture uLeg = load("ushabti_leg_front"), uLegFar = load("ushabti_leg_back");
+        Texture xHead = load("serpent_head"), xJaw = load("serpent_jaw"), xA = load("serpent_body_a"), xB = load("serpent_body_b");
+        Texture xC = load("serpent_body_c"), xTail = load("serpent_tail");
+        Texture bHead = load("ba_head"), bBody = load("ba_body"), bWing = load("ba_wing_front"), bWingFar = load("ba_wing_back");
+        Texture bTail = load("ba_tail"), bTalons = load("ba_talons");
         orb = loadFile("boss/fx/seth_orb.png");
+        venom = loadFile("boss/fx/apep_venom.png");
+        venomSplash = loadFile("boss/fx/apep_venom_splash.png");
         textures = new Texture[]{sBody, wFront, wBack, cHead, cJaw, cBody, cTail, cTip, cFront, cFrontFar, cBack, cBackFar,
                 lHead, lNeck, lHump, lFin, jBody, jHead, jTail, jFront, jFrontFar, jBack, jBackFar, wHood, wBody, wHand, wHandFar, orb,
-                gBody, gWisp, gHand, gHandFar, uHead, uTorso, uShield, uSpear, uLeg, uLegFar};
+                gBody, gWisp, gHand, gHandFar, uHead, uTorso, uShield, uSpear, uLeg, uLegFar,
+                xHead, xJaw, xA, xB, xC, xTail, bHead, bBody, bWing, bWingFar, bTail, bTalons, venom, venomSplash};
+        serpentHead = new Part(xHead, 70, 125, SERPENT_K, false);
+        serpentJaw = new Part(xJaw, 12, 52, SERPENT_K, false);
+        serpentA = new Part(xA, 12, 96, SERPENT_K, false);
+        serpentB = new Part(xB, 10, 63, SERPENT_K, false);
+        serpentC = new Part(xC, 8, 37, SERPENT_K, false);
+        serpentTail = new Part(xTail, 6, 40, SERPENT_K, true);
+        baBody = new Part(bBody, 290, 45, BA_K, false);
+        baHead = new Part(bHead, 125, 245, BA_K, false);
+        baWingFront = new Part(bWing, 25, 195, BA_K, true);
+        baWingBack = new Part(bWingFar, 25, 200, BA_K, true);
+        baTail = new Part(bTail, 10, 100, BA_K, true);
+        baTalons = new Part(bTalons, 130, 15, BA_K, false);
         soulBody = new Part(gBody, 230, 260, SOUL_K, false);
         soulWisp = new Part(gWisp, 385, 100, SOUL_K, false);
         soulHand = new Part(gHand, 40, 115, SOUL_K, false);
@@ -138,16 +164,20 @@ public final class MinionSprites implements Disposable {
         return (e instanceof Scarab && scarabBody.tex() != null) || (e instanceof CrocHatchling && body.tex() != null)
                 || (e instanceof ReedLurker && lurkerHead.tex() != null) || (e instanceof JackalBeast && jackalBody.tex() != null)
                 || (e instanceof SandWraith && wraithBody.tex() != null) || (e instanceof GhostSoul && soulBody.tex() != null)
-                || (e instanceof Ushabti && ushabtiTorso.tex() != null);
+                || (e instanceof Ushabti && ushabtiTorso.tex() != null) || (e instanceof ChaosSerpent && serpentA.tex() != null)
+                || (e instanceof FallenBa && baBody.tex() != null);
     }
 
     /** True when this enemy's thrown things are drawn here with it (a wraith's sand orbs) rather than as water bolts. */
     public boolean drawsThrown(Enemy e) {
-        return e instanceof SandWraith && orb != null;
+        return (e instanceof SandWraith && orb != null) || (e instanceof ChaosSerpent && venom != null && venomSplash != null);
     }
 
     public void draw(SpriteBatch batch, Enemy e) {
-        if (drawsThrown(e)) e.hazards().forEach(h -> drawOrb(batch, h));
+        if (drawsThrown(e)) e.hazards().forEach(h -> {
+            if (e instanceof SandWraith) drawOrb(batch, h);
+            else drawVenom(batch, h);
+        });
         if (!e.isAlive() || !draws(e)) return;
         float alpha = e instanceof SandWraith w ? w.opacity() : e instanceof GhostSoul g ? 0.85f * g.flicker() : 1;
         if (e.flash() > 0) batch.setColor(1f, 0.55f, 0.5f, alpha);
@@ -159,6 +189,8 @@ public final class MinionSprites implements Disposable {
         else if (e instanceof SandWraith w) drawWraith(batch, w.x(), w.y(), w.time(), w.facing() < 0, w.opacity(), w.casting());
         else if (e instanceof GhostSoul g) drawSoul(batch, g.x(), g.y(), g.time(), g.facing() < 0);
         else if (e instanceof Ushabti u) drawUshabti(batch, u.x(), u.y(), u.time(), u.facing() < 0, u.marching(), u.jab());
+        else if (e instanceof ChaosSerpent c) drawSerpent(batch, c.x(), c.y(), c.time(), c.facing() < 0, c.rear(), c.spitting());
+        else if (e instanceof FallenBa b) drawBa(batch, b.x(), b.y(), b.time(), b.facing() < 0, b.swoopProgress());
         batch.setColor(1, 1, 1, 1);
     }
 
@@ -236,6 +268,69 @@ public final class MinionSprites implements Disposable {
         place(batch, ushabtiHead, -1.9f, 67.8f + bob, 2 * MathUtils.sin(time * 1.3f), 1);
         place(batch, ushabtiSpear, 8.6f + 30 * thrust, 45.8f - 12 * thrust + bob, -82 * thrust, 1);
         place(batch, ushabtiShield, 6 + 4 * thrust, 47.5f + bob, -3 * thrust, 1);
+    }
+
+    /**
+     * A chaos serpent coiled on (x, y): its tail lies back along the ledge, its body folds back on itself with the
+     * fanged head resting on the coil; rear (0..1) swings the neck up tall, spit (0..1) snaps the jaw and lunges.
+     */
+    public void drawSerpent(SpriteBatch batch, float x, float y, float time, boolean facingLeft, float rear, float spit) {
+        pose(x, y, facingLeft);
+        float r = Interpolation.smooth.apply(MathUtils.clamp(rear, 0, 1)), sway = MathUtils.sin(time * 2.4f), breath = MathUtils.sin(time * 1.7f);
+        float baseX = -25, baseY = 5;
+        place(batch, serpentTail, baseX, baseY, -4 + 5 * sway, 1, 0.85f);
+        float cDeg = MathUtils.lerp(4, 6, r) + 4 * breath;
+        place(batch, serpentC, baseX, baseY, cDeg, 1);
+        end(serpentC, 267, 37, baseX, baseY, cDeg);
+        float bX = joint.x, bY = joint.y, bDeg = MathUtils.lerp(40, 52, r) + 4 * sway;
+        place(batch, serpentB, bX, bY, bDeg, 1);
+        end(serpentB, 313, 63, bX, bY, bDeg);
+        float aX = joint.x, aY = joint.y, aDeg = MathUtils.lerp(170, 96, r) + 5 * sway - 10 * spit;
+        place(batch, serpentA, aX, aY, aDeg, 1);
+        end(serpentA, 460, 96, aX, aY, aDeg);
+        float hX = joint.x, hY = joint.y, hDeg = MathUtils.lerp(-14, -8, r) + 6 * MathUtils.sin(time * 2.4f + 0.8f) - 14 * spit;
+        end(serpentHead, 185, 150, hX, hY, hDeg);
+        place(batch, serpentJaw, joint.x, joint.y, hDeg - 8 - 34 * spit, 1);
+        place(batch, serpentHead, hX, hY, hDeg, 1);
+    }
+
+    /**
+     * A fallen Ba centred on (x, y): wings beat while it hovers and fold back as it dives (swoop 0..1, -1 hovering),
+     * then beat hard on the climb; the body pitches nose-down into the dive and up out of it, talons trailing.
+     */
+    public void drawBa(SpriteBatch batch, float x, float y, float time, boolean facingLeft, float swoop) {
+        pose(x, y, facingLeft);
+        boolean diving = swoop >= 0 && swoop < 0.5f, climbing = swoop >= 0.5f;
+        float pitch = swoop < 0 ? 3 * MathUtils.sin(time * 1.6f) : diving ? -38 * (1 - 2 * swoop) * Math.min(1, swoop * 6) : 26 * (2 - 2 * swoop);
+        float beat = MathUtils.sin(time * (climbing ? 13 : 8)), flap = diving ? 58 : 18 + 34 * beat;
+        end(baBody, 245, 70, 6, -4, pitch);
+        float shX = joint.x, shY = joint.y;
+        place(batch, baWingBack, shX - 3, shY + 2, pitch - flap * 0.85f - 6, 1, 0.7f);
+        end(baBody, 40, 230, 6, -4, pitch);
+        place(batch, baTail, joint.x, joint.y, pitch - 12 + 6 * MathUtils.sin(time * 3), 1);
+        end(baBody, 170, 270, 6, -4, pitch);
+        place(batch, baTalons, joint.x, joint.y, pitch + (diving ? 30 : 8 * MathUtils.sin(time * 2)), 1);
+        place(batch, baBody, 6, -4, pitch, 1);
+        end(baBody, 300, 35, 6, -4, pitch);
+        place(batch, baHead, joint.x, joint.y, -pitch * 0.5f + 3 * MathUtils.sin(time * 2.2f), 1);
+        place(batch, baWingFront, shX, shY, pitch - flap, 1);
+    }
+
+    /** A venom glob flying along its arc (turned with its flight), or the splash it leaves where it lands. */
+    private void drawVenom(SpriteBatch batch, Hazard h) {
+        batch.setColor(1, 1, 1, 1);
+        if (Venom.SPLASH.equals(h.kind())) {
+            float k = MathUtils.clamp(h.age() / h.life(), 0, 1), w = h.width() * 2.4f * (0.7f + 0.4f * k);
+            float hh = w * venomSplash.getHeight() / venomSplash.getWidth();
+            batch.setColor(1, 1, 1, 1 - k * k);
+            batch.draw(venomSplash, h.x() - w / 2, h.y() - hh * 0.12f, w, hh);
+            batch.setColor(1, 1, 1, 1);
+            return;
+        }
+        float w = VENOM_WIDTH * 1.9f, hh = w * venom.getHeight() / venom.getWidth(), cx = h.x(), cy = h.y() + h.height() / 2;
+        float deg = MathUtils.atan2(h.vy(), h.vx()) * MathUtils.radiansToDegrees;
+        batch.draw(venom, cx - w * 0.82f, cy - hh / 2, w * 0.82f, hh / 2, w, hh, 1, 1, deg,
+                0, 0, venom.getWidth(), venom.getHeight(), false, false);
     }
 
     /** A sand orb spinning as it flies, centred on the hazard. */

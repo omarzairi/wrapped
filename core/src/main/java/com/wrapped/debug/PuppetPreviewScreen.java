@@ -34,8 +34,8 @@ import java.util.List;
  */
 public final class PuppetPreviewScreen extends ScreenAdapter {
     private static final float VW = 640, VH = 360;
-    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "desert", "judgment", "seth", "seth-storm", "anubis", "anubis-casts", "anubis-calls", "ammit", "ammit-roar", "priest"};
-    private static final int FIRST_BOSS_PAGE = 5;
+    private static final String[] PAGES = {"scarabs", "hatchlings", "lurkers", "desert", "judgment", "void", "seth", "seth-storm", "anubis", "anubis-casts", "anubis-calls", "ammit", "ammit-roar", "priest"};
+    private static final int FIRST_BOSS_PAGE = 6;
 
     /** Three moments of a god-boss: each the named attack (empty: just standing) caught the given seconds after it starts. */
     private record Strip(String type, String[] attacks, float[] moments) {
@@ -96,6 +96,7 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
             case 2 -> lurkers();
             case 3 -> desert();
             case 4 -> judgment();
+            case 5 -> voidMinions();
             default -> {
                 if (page - FIRST_BOSS_PAGE < STRIPS.length) strip(page - FIRST_BOSS_PAGE);
                 else priests();
@@ -181,6 +182,22 @@ public final class PuppetPreviewScreen extends ScreenAdapter {
             float x = 110 + i * 210;
             sprites.drawUshabti(batch, x, PRIEST_FLOOR, i * 0.13f, false, marching[i], jab[i]);
             shapes.rect(x - 35, PRIEST_FLOOR, 70 + 70 * jab[i], 130);
+        }
+    }
+
+    /** The void minions: a chaos serpent coiled, rearing and spitting (one facing left); a Ba hovering, diving and climbing. */
+    private void voidMinions() {
+        float[] rear = {0, 1, 1}, spit = {0, 0, 1};
+        for (int i = 0; i < 3; i++) {
+            float x = 110 + i * 210;
+            sprites.drawSerpent(batch, x, PRIEST_FLOOR, i * 0.4f, i == 2, rear[i], spit[i]);
+            shapes.rect(x - 40, PRIEST_FLOOR, 80, 46 + 78 * rear[i]);
+        }
+        float[] swoop = {-1, 0.25f, 0.75f};
+        for (int i = 0; i < 3; i++) {
+            float x = 110 + i * 210;
+            sprites.drawBa(batch, x, 250, i * 0.37f, i == 2, swoop[i]);
+            shapes.rect(x - 40, 250 - 32, 80, 64);
         }
     }
 
