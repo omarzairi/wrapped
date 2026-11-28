@@ -4,5 +4,5 @@
   "exits": [{"id": "west", "zone": [-100, 110, 184, 260], "to": "anubis/devourers_den", "entry": "east"}],
   "entries": {"west": {"at": [300, 110]}},
   "boss": {"type": "anubis", "at": [1700, 110], "doors": [[150, 110, 40, 590]]},
-  "props": [{"art": "brazier_blue", "at": [420, 110]}, {"art": "column", "at": [1180, 110]}, {"art": "brazier_blue", "at": [1980, 110]},
-            {"art": "gate", "at": [2200, 110]}] }
+  "props": [{"art": "jackal_seated", "at": [260, 110]}, {"art": "brazier_blue", "at": [420, 110]}, {"art": "feather_stand", "at": [1000, 110]},
+            {"art": "brazier_blue", "at": [1980, 110]}, {"art": "jackal_seated", "at": [2080, 110]}, {"art": "gate", "at": [2200, 110]}] }

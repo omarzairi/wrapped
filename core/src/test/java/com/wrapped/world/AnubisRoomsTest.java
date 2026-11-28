@@ -7,6 +7,7 @@ import com.wrapped.gate.AnubisArenaFactory;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroInput;
 import com.wrapped.record.ThothRecord;
+import com.wrapped.render.PropRenderer;
 import com.wrapped.testutil.EventRecorder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -155,5 +156,27 @@ class AnubisRoomsTest {
         }
         assertTrue(events.all().stream().anyMatch(e -> e instanceof RoomEntered r && r.room().equals("anubis/weighing_chamber")),
                 "reached the weighing chamber; last room " + events.last(RoomEntered.class));
+    }
+    @Test
+    void everyPropInTheHallIsDrawnFromItsOwnArtOrTheSharedSet() {
+        for (String id : catalog.region().rooms()) {
+            for (PropDef prop : catalog.room(id).props()) {
+                assertTrue(PropRenderer.isDecor(prop.art()), id + " has a prop with no drawn height: " + prop.art());
+                boolean art = Files.isRegularFile(ASSETS.resolve("world/anubis/props/" + prop.art() + ".png"))
+                        || Files.isRegularFile(ASSETS.resolve("world/sobek/props/" + prop.art() + ".png"));
+                assertTrue(art, id + " places " + prop.art() + " but no art exists for it");
+            }
+        }
+    }
+
+    @Test
+    void theHallIsDressedInItsOwnJudgmentPieces() {
+        List<String> arts = new ArrayList<>();
+        for (String id : catalog.region().rooms()) catalog.room(id).props().forEach(p -> arts.add(p.art()));
+        for (String piece : new String[]{"canopic_imsety", "canopic_hapy", "canopic_duamutef", "canopic_qebeh", "sarcophagus",
+                "coffin", "feather_stand", "embalming_table", "jackal_lying", "jackal_seated", "offering_table", "scrolls"}) {
+            assertTrue(arts.contains(piece), "the hall never shows its " + piece);
+        }
+        assertFalse(arts.contains("statue_priest"), "Sobek's priest has no place in Anubis's hall");
     }
 }

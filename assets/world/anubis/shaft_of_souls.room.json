@@ -9,5 +9,5 @@
   "entries": {"west": {"at": [180, 1745]}, "from_vault": {"at": [180, 40]}, "from_shrine": {"at": [1100, 40]}},
   "spawns": [{"type": "soul", "at": [900, 1500]}, {"type": "soul", "at": [300, 1000]}, {"type": "soul", "at": [900, 500]}],
   "checkpoints": [{"id": "shaft_floor", "at": [640, 40]}],
-  "props": [{"art": "brazier_blue", "at": [400, 40]}, {"art": "jar", "at": [900, 40]}, {"art": "lantern", "at": [1100, 1300]},
+  "props": [{"art": "brazier_blue", "at": [400, 40]}, {"art": "coffin", "at": [900, 40]}, {"art": "lantern", "at": [1100, 1300]},
             {"art": "lantern", "at": [180, 900]}, {"art": "lantern", "at": [1100, 500]}] }

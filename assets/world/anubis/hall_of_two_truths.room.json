@@ -6,4 +6,6 @@
   "spawns": [{"type": "soul", "at": [1300, 400]}, {"type": "soul", "at": [2000, 420]}],
   "checkpoints": [{"id": "hall_mid", "at": [1250, 40]}],
   "props": [{"art": "gate", "at": [180, 40]}, {"art": "brazier_blue", "at": [480, 40]}, {"art": "column", "at": [700, 40]},
-            {"art": "statue_priest", "at": [1450, 40]}, {"art": "column", "at": [1980, 40]}, {"art": "brazier_blue", "at": [2250, 40]}] }
+            {"art": "canopic_imsety", "at": [960, 40]}, {"art": "canopic_hapy", "at": [1030, 40]}, {"art": "jackal_seated", "at": [1250, 40]},
+            {"art": "feather_stand", "at": [1450, 40]}, {"art": "column", "at": [1980, 40]}, {"art": "brazier_blue", "at": [2250, 40]},
+            {"art": "offering_table", "at": [2390, 40]}] }

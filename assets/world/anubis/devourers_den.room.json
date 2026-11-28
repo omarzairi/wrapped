@@ -5,5 +5,5 @@
             {"id": "east", "zone": [2316, 110, 184, 260], "to": "anubis/anubis_judgment", "entry": "west"}],
   "entries": {"west": {"at": [300, 110]}, "east": {"at": [2100, 110]}},
   "boss": {"type": "ammit", "at": [1700, 110], "doors": [[150, 110, 40, 590], [2210, 110, 40, 590]]},
-  "props": [{"art": "rubble", "at": [520, 110]}, {"art": "ruin_pillar", "at": [1000, 110]}, {"art": "brazier_blue", "at": [1250, 110]},
-            {"art": "rubble", "at": [1900, 110]}] }
+  "props": [{"art": "scrolls", "at": [520, 110]}, {"art": "jackal_lying", "at": [1000, 110]}, {"art": "brazier_blue", "at": [1250, 110]},
+            {"art": "offering_table", "at": [1900, 110]}] }

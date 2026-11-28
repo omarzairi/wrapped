@@ -7,5 +7,5 @@
   "entries": {"west": {"at": [130, 40]}, "east": {"at": [2430, 420]}},
   "spawns": [{"type": "soul", "at": [1100, 450]}, {"type": "soul", "at": [1950, 560]}],
   "checkpoints": [{"id": "weigh_floor", "at": [400, 40]}],
-  "props": [{"art": "brazier_blue", "at": [250, 40]}, {"art": "vase", "at": [560, 40]}, {"art": "jar", "at": [1300, 40]},
-            {"art": "brazier_blue", "at": [2000, 420]}, {"art": "obelisk", "at": [2300, 420]}] }
+  "props": [{"art": "brazier_blue", "at": [250, 40]}, {"art": "canopic_duamutef", "at": [560, 40]}, {"art": "feather_stand", "at": [1300, 40]},
+            {"art": "brazier_blue", "at": [2000, 420]}, {"art": "jackal_seated", "at": [2300, 420]}] }

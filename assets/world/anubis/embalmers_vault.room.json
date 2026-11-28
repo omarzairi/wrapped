@@ -5,5 +5,6 @@
   "entries": {"east": {"at": [1100, 40]}},
   "pickups": [{"id": "anubis_shard", "type": "ankh_shard", "at": [640, 300]}],
   "spawns": [{"type": "ushabti", "at": [300, 40]}],
-  "props": [{"art": "jar", "at": [160, 40]}, {"art": "vase", "at": [250, 40]}, {"art": "chest", "at": [900, 40]},
-            {"art": "gold", "at": [990, 40]}, {"art": "brazier_blue", "at": [560, 40]}, {"art": "rubble", "at": [760, 40]}] }
+  "props": [{"art": "canopic_imsety", "at": [140, 40]}, {"art": "canopic_hapy", "at": [210, 40]}, {"art": "canopic_duamutef", "at": [280, 40]},
+            {"art": "canopic_qebeh", "at": [350, 40]}, {"art": "brazier_blue", "at": [560, 40]}, {"art": "embalming_table", "at": [720, 40]},
+            {"art": "sarcophagus", "at": [930, 40]}, {"art": "scrolls", "at": [1070, 40]}] }

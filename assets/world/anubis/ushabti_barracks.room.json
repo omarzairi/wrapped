@@ -9,5 +9,5 @@
                        [{"type": "soul", "at": [1300, 380]}, {"type": "soul", "at": [1900, 380]}, {"type": "ushabti", "at": [2200, 40]}],
                        [{"type": "ushabti", "at": [2250, 40]}, {"type": "ushabti", "at": [400, 40]}, {"type": "soul", "at": [1200, 400]}]]},
   "checkpoints": [{"id": "barracks_east", "at": [2250, 40]}],
-  "props": [{"art": "statue_priest", "at": [330, 40]}, {"art": "column", "at": [700, 40]}, {"art": "brazier_blue", "at": [1280, 40]},
-            {"art": "column", "at": [1880, 40]}, {"art": "jar", "at": [2050, 40]}, {"art": "vase", "at": [2120, 40]}] }
+  "props": [{"art": "jackal_lying", "at": [330, 40]}, {"art": "column", "at": [700, 40]}, {"art": "brazier_blue", "at": [1280, 40]},
+            {"art": "column", "at": [1880, 40]}, {"art": "coffin", "at": [2050, 40]}, {"art": "coffin", "at": [2150, 40]}] }
