@@ -130,6 +130,17 @@ class ApepTest {
     }
 
     @Test
+    void coilShiftNeverRisesInsideAWall() {
+        BossBody body = body(1025, BASE, 200);
+        body.setBounds(80, 1700);
+        CoilShift shift = new CoilShift(new float[]{505, 1025, 1545, 2065});
+        shift.start(body, 2300);
+        while (!shift.update(body, 2300, DT, hazards)) {
+            assertTrue(body.x + body.halfWidth <= 1700, "his body pokes into the wall: " + (body.x + body.halfWidth));
+        }
+    }
+
+    @Test
     void voidTendrilsStrikeOnTheirMarksOnTheLedges() {
         BossBody body = body(1025, BASE, LEDGE);
         VoidTendrils tendrils = new VoidTendrils(coils);

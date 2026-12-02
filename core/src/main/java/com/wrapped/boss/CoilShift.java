@@ -33,7 +33,7 @@ public final class CoilShift extends TimedPattern {
         } else if (phase == RISE) {
             float best = boss.x;
             for (float r : risings) if (Math.abs(r - heroX) < Math.abs(best - heroX)) best = r;
-            boss.x = best;
+            boss.x = boss.inside(best, boss.halfWidth);
             boss.face(heroX);
             boss.submerged = false;
         }
