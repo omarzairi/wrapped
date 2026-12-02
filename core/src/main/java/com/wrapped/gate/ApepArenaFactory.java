@@ -31,7 +31,9 @@ public final class ApepArenaFactory implements ArenaFactory {
     public static final int APEP_HP = 100, SCORPION_HP = 40;
     /** Apep rises where his room places him and at this distance to either side of it. */
     public static final float RISING_GAP = 520;
-    private static final float APEP_HALF_WIDTH = 120, APEP_HEIGHT = 420, SCORPION_HALF_WIDTH = 150, SCORPION_HEIGHT = 140;
+    /** Apep's body box: as wide as his neck and head reach, as tall as his head rears. */
+    public static final float APEP_HALF_WIDTH = 100;
+    private static final float APEP_HEIGHT = 420, SCORPION_HALF_WIDTH = 150, SCORPION_HEIGHT = 140;
 
     @Override
     public String gateName() {

@@ -113,10 +113,12 @@ class ApepRoomsTest {
         RoomDef coils = catalog.room("apep/apeps_coils");
         Arena arena = Arena.room(coils.width(), coils.height(), coils.solids(), coils.platforms());
         for (float rising : new float[]{coils.boss().x() - ApepArenaFactory.RISING_GAP, coils.boss().x(), coils.boss().x() + ApepArenaFactory.RISING_GAP}) {
-            assertEquals(Float.NEGATIVE_INFINITY, arena.groundBelow(rising, 600), 0, "he rises out of the void at " + rising + ", not through a ledge");
+            for (float x = rising - ApepArenaFactory.APEP_HALF_WIDTH; x <= rising + ApepArenaFactory.APEP_HALF_WIDTH; x += 10) {
+                assertEquals(Float.NEGATIVE_INFINITY, arena.groundBelow(x, 600), 0, "his body at " + x + " comes up through a ledge (rising " + rising + ")");
+            }
             float nearest = Float.MAX_VALUE;
             for (float[] f : footing(coils)) if (f[2] <= 260) nearest = Math.min(nearest, Math.min(Math.abs(f[0] - rising), Math.abs(f[1] - rising)));
-            assertTrue(nearest - 120 <= SLASH_REACH, "a ledge edge " + nearest + " from the rising at " + rising + " is out of a slash's reach");
+            assertTrue(nearest - ApepArenaFactory.APEP_HALF_WIDTH <= SLASH_REACH, "a ledge edge " + nearest + " from the rising at " + rising + " is out of a slash's reach");
         }
     }
 
