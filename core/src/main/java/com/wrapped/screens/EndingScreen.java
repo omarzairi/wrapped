@@ -47,6 +47,7 @@ public final class EndingScreen extends ScreenAdapter {
         this.game = game;
         this.time = startAt;
         camera.setToOrtho(false, VW, VH);
+        game.music().play("ending");
     }
 
     @Override

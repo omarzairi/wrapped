@@ -19,6 +19,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.wrapped.GameConfig;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.combat.CombatResolver;
+import com.wrapped.audio.SoundBoard;
 import com.wrapped.debug.AutoplayScript;
 import com.wrapped.debug.DemoKeys;
 import com.wrapped.debug.FrameCapture;
@@ -210,6 +211,7 @@ public final class WorldScreen extends ScreenAdapter {
         bus.subscribe(AkhAwakened.class, e -> lighting.flash(e.x(), e.y() + 100, 1f));
         bus.subscribe(EyeOfRaUnleashed.class, e -> lighting.flash(e.x(), e.y(), 1f));
         bus.subscribe(RoomEntered.class, e -> onRoomEntered());
+        new SoundBoard(game.audio(), new RandomXS128(9)).listenTo(bus);
         bus.subscribe(BossRoomCleared.class, e -> {
             if (Ending.FINAL_ROOM.equals(e.room())) endingIn = ENDING_DELAY;
         });
@@ -281,6 +283,8 @@ public final class WorldScreen extends ScreenAdapter {
     public void render(float delta) {
         if (script == null && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) paused = !paused;
         if (!paused) simulate(delta);
+        BossFight fight = world.stage().bossFight();
+        game.music().inRoom(catalog.region().id(), fight != null && fight.boss().isAlive());
         if (pendingJump != null) {
             game.jumpTo(pendingJump.region(), pendingJump.room());
             return;
@@ -386,6 +390,7 @@ public final class WorldScreen extends ScreenAdapter {
         }
         keyboard.read(input);
         for (int key : DemoKeys.keys()) if (Gdx.input.isKeyJustPressed(key)) demo(key);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.M)) game.audio().setMuted(!game.audio().muted());
         if (Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
             if (Gdx.graphics.isFullscreen()) Gdx.graphics.setWindowedMode((int) VW, (int) VH);
             else Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
@@ -600,7 +605,7 @@ public final class WorldScreen extends ScreenAdapter {
         batch.setColor(Color.WHITE);
         batch.draw(vignette, 0, 0, VW, VH);
         type.small.setColor(0.8f, 0.75f, 0.65f, 0.7f);
-        type.small.draw(batch, Controls.hint() + "   F11 FULLSCREEN    "
+        type.small.draw(batch, Controls.hint() + "   M SOUND   F11 FULLSCREEN    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
         if (script == null && ThothRecord.getInstance().isDemoInvincible()) {
             type.small.setColor(1f, 0.82f, 0.4f, 0.95f);

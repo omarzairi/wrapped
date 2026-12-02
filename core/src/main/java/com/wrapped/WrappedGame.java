@@ -7,6 +7,9 @@ import com.wrapped.debug.AutoplayScript;
 import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.CaptureScreen;
 import com.wrapped.debug.PuppetPreviewScreen;
+import com.wrapped.audio.AudioOut;
+import com.wrapped.audio.GdxAudio;
+import com.wrapped.audio.MusicDirector;
 import com.wrapped.gate.AnubisArenaFactory;
 import com.wrapped.gate.ApepArenaFactory;
 import com.wrapped.gate.ArenaFactory;
@@ -32,6 +35,25 @@ import java.util.Optional;
  * (straight into a room of any region) and {@code -Ppreview=minions} (puppet close-ups).
  */
 public class WrappedGame extends Game {
+    private final GdxAudio speakers = new GdxAudio();
+    private final MusicDirector music = new MusicDirector(speakers);
+
+    /** The speakers every screen plays its sounds through. */
+    public AudioOut audio() {
+        return speakers;
+    }
+
+    /** Chooses the track: title, region, fight or ending. */
+    public MusicDirector music() {
+        return music;
+    }
+
+    @Override
+    public void render() {
+        super.render();
+        speakers.update(Gdx.graphics.getDeltaTime());
+    }
+
     @Override
     public void create() {
         String preview = System.getProperty("wrapped.preview");
@@ -164,5 +186,6 @@ public class WrappedGame extends Game {
     @Override
     public void dispose() {
         if (getScreen() != null) getScreen().dispose();
+        speakers.dispose();
     }
 }
