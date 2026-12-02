@@ -64,7 +64,7 @@ class ControlsTest {
     @Test
     void theHintNamesTheKeysAsAnAzertyKeyboardShowsThem() {
         String hint = Controls.hint();
-        for (String part : new String[]{"ZQSD", "CLICK", "E BOLT", "X", "SHIFT", "F REST"}) {
+        for (String part : new String[]{"ZQSD", "WASD", "CLICK", "E BOLT", "X", "SHIFT", "F REST"}) {
             assertTrue(hint.contains(part), "the hint shows " + part + ": " + hint);
         }
     }

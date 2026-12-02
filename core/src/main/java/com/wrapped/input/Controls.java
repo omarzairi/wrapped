@@ -49,8 +49,8 @@ public final class Controls {
         return BUTTONS.getOrDefault(action, NONE).clone();
     }
 
-    /** The one-line reminder of the controls shown at the bottom of the screen, with the keys as AZERTY labels them. */
+    /** The one-line reminder of the controls shown at the bottom of the screen; movement is named for AZERTY and QWERTY. */
     public static String hint() {
-        return "ZQSD MOVE   SPACE JUMP   CLICK/J SWORD   S+SWORD POGO   SHIFT/K DASH   E BOLT   X ULT   F REST";
+        return "ZQSD/WASD MOVE   SPACE JUMP   CLICK/J SWORD   S+SWORD POGO   SHIFT/K DASH   E BOLT   X ULT   F REST";
     }
 }

@@ -20,6 +20,7 @@ import com.wrapped.GameConfig;
 import com.wrapped.anim.RigAssets;
 import com.wrapped.combat.CombatResolver;
 import com.wrapped.debug.AutoplayScript;
+import com.wrapped.debug.DemoKeys;
 import com.wrapped.debug.FrameCapture;
 import com.wrapped.debug.AutoplayScripts;
 import com.wrapped.debug.AutoplayStats;
@@ -46,6 +47,7 @@ import com.wrapped.fx.SoftTextures;
 import com.wrapped.gate.ArenaFactory;
 import com.wrapped.hero.Hero;
 import com.wrapped.hero.HeroInput;
+import com.wrapped.hero.stats.Relics;
 import com.wrapped.input.InputLatch;
 import com.wrapped.input.Controls;
 import com.wrapped.input.KeyboardInput;
@@ -161,6 +163,8 @@ public final class WorldScreen extends ScreenAdapter {
     private final AutoplayScript script;
     /** Seconds until the ending plays once Apep has fallen; 0 when it is not coming. */
     private float endingIn;
+    /** A boss room a demo key asked for, entered once this frame is done. */
+    private DemoKeys.Jump pendingJump;
     private final ScriptedInput scripted;
     private final AutoplayStats stats;
     private final Autopilot autopilot;
@@ -229,7 +233,10 @@ public final class WorldScreen extends ScreenAdapter {
             world.setSaver(save::write);
         }
         if (resume != null) world.resume(resume);
-        else world.start(room, entry);
+        else {
+            world.start(room, entry);
+            hero.setStats(Relics.wrapAll(hero.stats(), ThothRecord.getInstance().relics()));
+        }
     }
 
     /** Loads (once) an optional texture; null when the file does not exist, so missing art falls back to stand-ins. */
@@ -274,7 +281,11 @@ public final class WorldScreen extends ScreenAdapter {
     public void render(float delta) {
         if (script == null && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) paused = !paused;
         if (!paused) simulate(delta);
-        if (script == null && endingIn > 0 && (endingIn -= delta) <= 0) {
+        if (pendingJump != null) {
+            game.jumpTo(pendingJump.region(), pendingJump.room());
+            return;
+        }
+        if (script == null && !paused && endingIn > 0 && (endingIn -= delta) <= 0) {
             game.showEnding();
             return;
         }
@@ -354,6 +365,17 @@ public final class WorldScreen extends ScreenAdapter {
         buildLights();
     }
 
+    /** A presenter's hotkey: invincibility, a full sun meter, full health, or a jump into a god's room. */
+    private void demo(int key) {
+        ThothRecord record = ThothRecord.getInstance();
+        switch (DemoKeys.action(key)) {
+            case INVINCIBLE -> record.setDemoInvincible(!record.isDemoInvincible());
+            case FILL_SUN -> hero.sun().fill();
+            case HEAL -> hero.heal(hero.stats().maxHealth());
+            case JUMP -> pendingJump = DemoKeys.jump(key);
+        }
+    }
+
     private void readInput(float realDt) {
         if (script != null) {
             prevScriptTime = scriptTime;
@@ -363,6 +385,7 @@ public final class WorldScreen extends ScreenAdapter {
             return;
         }
         keyboard.read(input);
+        for (int key : DemoKeys.keys()) if (Gdx.input.isKeyJustPressed(key)) demo(key);
         if (Gdx.input.isKeyJustPressed(Input.Keys.F11)) {
             if (Gdx.graphics.isFullscreen()) Gdx.graphics.setWindowedMode((int) VW, (int) VH);
             else Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
@@ -579,6 +602,10 @@ public final class WorldScreen extends ScreenAdapter {
         type.small.setColor(0.8f, 0.75f, 0.65f, 0.7f);
         type.small.draw(batch, Controls.hint() + "   F11 FULLSCREEN    "
                 + Gdx.graphics.getFramesPerSecond() + " fps", 20, 24);
+        if (script == null && ThothRecord.getInstance().isDemoInvincible()) {
+            type.small.setColor(1f, 0.82f, 0.4f, 0.95f);
+            type.small.draw(batch, DemoKeys.hint(), 20, 52);
+        }
         batch.end();
         shapes.setProjectionMatrix(screenProj);
         hud.draw(batch, shapes, hero, bossView.liveBoss(), ThothRecord.getInstance());

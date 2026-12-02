@@ -21,6 +21,12 @@ public final class Relics {
     }
 
     /** Wraps the stats with the relic of that id once; an id no relic answers to (an old save's) changes nothing. */
+    /** Wraps every listed relic onto stats, each once (unknown ids are skipped). */
+    public static HeroStats wrapAll(HeroStats stats, java.util.Collection<String> ids) {
+        for (String id : ids) stats = wrap(stats, id);
+        return stats;
+    }
+
     public static HeroStats wrap(HeroStats stats, String id) {
         Function<HeroStats, RelicDecorator> relic = BY_ID.get(id);
         return relic == null ? stats : RelicDecorator.wrapOnce(stats, relic, id);

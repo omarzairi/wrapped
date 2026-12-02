@@ -88,8 +88,10 @@ class LevelCatalogTest {
         record.addRelic("feather_of_maat");
         assertEquals("BOSSES 0 / 2", LevelCatalog.levels(record, allBuilt).get(3).progress(), "Serket's scorpion and Apep");
         record.markDone("apep/serkets_lair#boss");
-        record.markDone("apep/apeps_coils#boss");
         record.addRelic("eye_of_ra");
+        assertEquals("BOSSES 1 / 2", LevelCatalog.levels(record, allBuilt).get(3).progress(),
+                "the Eye of Ra is wrapped mid-fight, but Apep is not beaten yet");
+        record.markDone("apep/apeps_coils#boss");
         assertEquals("BOSSES 2 / 2  ·  RELIC WRAPPED", LevelCatalog.levels(record, allBuilt).get(3).progress());
     }
 }

@@ -70,6 +70,17 @@ public class WrappedGame extends Game {
         switchTo(new TitleScreen(this));
     }
 
+    /**
+     * A presenter's jump straight into a room (a god's, from the demo keys), wearing every relic the run has won and
+     * keeping demo invincibility as it was.
+     */
+    public void jumpTo(String region, String room) {
+        boolean demo = ThothRecord.getInstance().isDemoInvincible();
+        RoomCatalog catalog = validRegion(region);
+        switchTo(new WorldScreen(this, catalog, factoryFor(region), room, catalog.room(room).firstEntry(), null, null));
+        ThothRecord.getInstance().setDemoInvincible(demo);
+    }
+
     /** The journey's end: the sun rises again, then the credits. */
     public void showEnding() {
         switchTo(new EndingScreen(this));
