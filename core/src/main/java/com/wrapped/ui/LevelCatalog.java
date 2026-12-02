@@ -53,6 +53,7 @@ public final class LevelCatalog {
     private static String progress(Region region, ThothRecord record) {
         long beaten = region.bosses().stream().filter(record::isDone).count();
         String line = "BOSSES " + beaten + " / " + region.bosses().size();
-        return region.relic() != null && record.relics().contains(region.relic()) ? line + "  ·  RELIC WRAPPED" : line;
+        boolean won = beaten == region.bosses().size() && region.relic() != null && record.relics().contains(region.relic());
+        return won ? line + "  ·  RELIC WRAPPED" : line;
     }
 }
