@@ -47,6 +47,7 @@ public final class LevelsScreen extends ScreenAdapter {
         this.game = game;
         for (Level level : levels) arts.add(Art.load(level.art()));
         camera.setToOrtho(false, VW, VH);
+        game.music().play("title");
     }
 
     @Override

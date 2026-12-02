@@ -29,6 +29,13 @@ public final class Ending {
             "ABSTRACT FACTORY  ·  one ArenaFactory per region",
             "MEMENTO  ·  RunMemento, the journey saved and continued",
             "",
+            "MUSIC",
+            "Return of the Mummy, Desert City, Ibn Al-Noor, Tabuk  ·  Kevin MacLeod (incompetech.com), CC BY 4.0",
+            "The Eternal Sands  ·  HitCtrl, CC BY 3.0",
+            "Jrpg Desert Boss Theme  ·  Philémon Weber (Helmet), CC BY 4.0",
+            "Evil Temple Ambiance  ·  HaelDB  ·  Desert Mystic  ·  PolygonDan, CC0",
+            "SOUND EFFECTS  ·  Kenney (kenney.nl), CC0",
+            "",
             "THANK YOU FOR PLAYING");
 
     private Ending() {

@@ -62,6 +62,7 @@ public final class TitleScreen extends ScreenAdapter {
                 new Menu.Item("levels", "LEVELS", true, null),
                 new Menu.Item("quit", "QUIT", true, null)));
         camera.setToOrtho(false, VW, VH);
+        game.music().play("title");
     }
 
     @Override
@@ -161,8 +162,10 @@ public final class TitleScreen extends ScreenAdapter {
     }
 
     private String readInput() {
+        int before = menu.selected();
         if (Gdx.input.isKeyJustPressed(Input.Keys.UP) || Gdx.input.isKeyJustPressed(Input.Keys.W)) menu.move(-1);
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN) || Gdx.input.isKeyJustPressed(Input.Keys.S)) menu.move(1);
+        if (menu.selected() != before) game.audio().play("menu_move", 0.5f, 1);
         viewport.unproject(mouse.set(Gdx.input.getX(), Gdx.input.getY()));
         int hover = -1;
         for (int i = 0; i < menu.items().size(); i++) {
@@ -174,6 +177,7 @@ public final class TitleScreen extends ScreenAdapter {
         boolean click = hover >= 0 && hover == menu.selected() && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
         boolean key = Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)
                 || Gdx.input.isKeyJustPressed(Input.Keys.J);
+        if (key || click) game.audio().play("menu_select", 0.6f, 1);
         return key || click ? menu.press() : null;
     }
 
