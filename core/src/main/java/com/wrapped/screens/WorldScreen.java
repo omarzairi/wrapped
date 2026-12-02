@@ -285,7 +285,7 @@ public final class WorldScreen extends ScreenAdapter {
             game.jumpTo(pendingJump.region(), pendingJump.room());
             return;
         }
-        if (script == null && endingIn > 0 && (endingIn -= delta) <= 0) {
+        if (script == null && !paused && endingIn > 0 && (endingIn -= delta) <= 0) {
             game.showEnding();
             return;
         }
