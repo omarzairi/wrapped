@@ -19,3 +19,6 @@ art-inbox/
 
 # The player's save file (written next to the assets when playing)
 wrapped-save.json
+
+# Validation video workspace (narration script, voice recordings, footage, renders)
+video/
