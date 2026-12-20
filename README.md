@@ -559,7 +559,11 @@ flowchart LR
 
 ## 🎨 Art, sound and credits
 
-All the art, music and sound live in [`assets/`](assets). Music by Kevin MacLeod, HitCtrl, Philémon Weber,
+<a href="assets/world"><img src="docs/media/worlds.jpg" alt="The painted backdrops of the four regions" width="100%"></a>
+
+All the art, music and sound live in [`assets/`](assets): the four regions in [`world/`](assets/world), the prince in
+[`hero/`](assets/hero), the Wardens and Keepers in [`boss/`](assets/boss), the minions in [`enemies/`](assets/enemies),
+menus and relics in [`ui/`](assets/ui) and the soundtrack in [`audio/`](assets/audio). Music by Kevin MacLeod, HitCtrl, Philémon Weber,
 HaelDB and PolygonDan, sound effects by Kenney, fonts Cinzel and Noto Sans Egyptian Hieroglyphs. Every licence
 is in [**CREDITS.md**](CREDITS.md).
 
