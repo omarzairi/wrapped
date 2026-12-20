@@ -4,14 +4,14 @@
 
 # WRAPPED
 
-**A mummy prince. Four gods of the underworld. Nine design patterns holding the whole thing together.**
+**A mummy prince. Four Wardens of the underworld. Nine design patterns holding the whole thing together.**
 
 ![Java 17](https://img.shields.io/badge/Java-17-e8a33d?style=for-the-badge&logo=openjdk&logoColor=white)
 ![LibGDX 1.13.1](https://img.shields.io/badge/LibGDX-1.13.1-c0392b?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/tests-606%20passing-2e8b57?style=for-the-badge)
 ![Patterns](https://img.shields.io/badge/design%20patterns-9-6c3fb5?style=for-the-badge)
 
-[Play it](#-play-it-in-one-command) · [The world](#-the-duat-30-rooms-4-regions) · [The bosses](#-the-gods-and-their-monsters) · [The 9 patterns](#-nine-patterns-and-why-each-one-is-there) · [The proof](#-the-proof-a-whole-feature-zero-lines-of-combat-touched) · [Architecture](#-architecture)
+[Play it](#-play-it-in-one-command) · [The world](#-the-duat-30-rooms-4-regions) · [The bosses](#-the-wardens-and-their-keepers) · [The 9 patterns](#-nine-patterns-and-why-each-one-is-there) · [The proof](#-the-proof-a-whole-feature-zero-lines-of-combat-touched) · [Architecture](#-architecture)
 
 </div>
 
@@ -21,7 +21,7 @@
 
 You wake up wrapped in linen at the bottom of a tomb. You are the **Mummy Prince**, and the sun is gone:
 **Apep**, the serpent of chaos, has swallowed it. To bring back the dawn you have to cross the Duat, the Egyptian
-underworld, and beat the gods who guard it: **Sobek** in his flooded temple, **Seth** in the red desert, **Anubis**
+underworld, and beat the four **Wardens of the Duat** who guard it: **Sobek** in his flooded temple, **Seth** in the red desert, **Anubis**
 in the Hall of Judgment, and finally Apep himself, coiled around the sun in the void.
 
 WRAPPED is a 2D action game in the spirit of Hollow Knight: a world you explore room by room, checkpoints, secrets,
@@ -92,11 +92,12 @@ a room means adding data, not code.
 
 ---
 
-## 🐊 The gods and their monsters
+## 🐊 The Wardens and their Keepers
 
 <img src="docs/media/bosses.jpg" alt="The seven bosses and mini-bosses" width="100%">
 
-Seven fights and **15 phases** in total. Each boss changes its moves as its health drops. Beat a god and you take
+Four **Wardens** rule the Duat, one per region, and three **Keepers** guard the way to them. Seven fights and
+**15 phases** in total: each one changes its moves as its health drops. Beat a Warden and you take
 their **relic**:
 
 | Relic | Taken from | What it does |
@@ -133,7 +134,7 @@ Click any pattern below for the diagram, the real code, and what it bought us.
 
 &nbsp;
 
-**The problem.** A region is not one object, it is a *family*: the arena, the minions, the mini-boss, the god, the
+**The problem.** A region is not one object, it is a *family*: the arena, the minions, the Keeper, the Warden, the
 relic you win and the colour theme all have to belong together. A Sobek crocodile must never show up in Seth's
 desert.
 
@@ -347,7 +348,7 @@ flowchart TD
     classDef leaf fill:#2b1d0e,stroke:#f2d58a,color:#f2d58a
     class legBack,legFront,kilt,cape,head,forearmBack,khopesh leaf
 ```
-<sub>Anubis's rig. The same code animates every puppet in the game, from a scarab to a god.</sub>
+<sub>Anubis's rig. The same code animates every puppet in the game, from a scarab to a Warden.</sub>
 
 ```java
 public interface RigNode {
@@ -437,7 +438,7 @@ The game is literally called **WRAPPED**. The mummy wraps himself in relics. �
 
 &nbsp;
 
-**The problem.** Thoth, the scribe god, keeps the record of the journey: the relics won, the regions cleared, the
+**The problem.** Thoth, the scribe of the Duat, keeps the record of the journey: the relics won, the regions cleared, the
 deaths, the last shrine. The world, the HUD, the bosses and the save screen all read it, and they must never see two
 different versions.
 
@@ -536,7 +537,7 @@ flowchart LR
 |---|---|
 | **Extensibility** | A region is one factory, a phase is one class, an attack is a few hooks. Sound arrived without touching combat. |
 | **Maintainability** | Each rule lives in one place: a form's rules in its state, an attack's rhythm in `TimedPattern`. |
-| **Reusability** | `VenomSpit` serves two bosses. The same rig code animates a scarab and a god. |
+| **Reusability** | `VenomSpit` serves two bosses. The same rig code animates a scarab and a Warden. |
 | **Modularity** | 18 packages, each with one job. The world doesn't know which boss it hosts. |
 | **Separation of responsibilities** | The hero announces a hit; the camera, time, sound and meter decide what to do with it. |
 | **Flexibility** | Relics stack in any order and can be added mid-fight. Phases swap attacks at runtime. |
