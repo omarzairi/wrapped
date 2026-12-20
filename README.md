@@ -558,10 +558,9 @@ flowchart LR
 
 ## 🎨 Art, sound and credits
 
-The art was generated with ChatGPT from prompt packs written for each region ([`docs/art`](docs/art)), then cut into
-pieces, rigged onto bones and animated in the game. Music by Kevin MacLeod, HitCtrl, Philémon Weber, HaelDB and
-PolygonDan; sound effects by Kenney; fonts Cinzel and Noto Sans Egyptian Hieroglyphs. Full licences in
-[**CREDITS.md**](CREDITS.md).
+All the art, music and sound live in [`assets/`](assets). Music by Kevin MacLeod, HitCtrl, Philémon Weber,
+HaelDB and PolygonDan, sound effects by Kenney, fonts Cinzel and Noto Sans Egyptian Hieroglyphs. Every licence
+is in [**CREDITS.md**](CREDITS.md).
 
 Want to go deeper? Each pattern has a one-page walkthrough in [**docs/patterns**](docs/patterns/README.md).
 
